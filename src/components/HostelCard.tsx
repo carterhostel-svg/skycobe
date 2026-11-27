@@ -1,5 +1,4 @@
 import React, { useRef } from 'react';
-import { MapPin, Star, Footprints } from 'lucide-react';
 import { ExtendedProperty } from '../data';
 import { formatPrice } from '../lib/formatPrice';
 import { VaporFavoriteButton } from './VaporFavoriteButton';
@@ -37,29 +36,23 @@ export const HostelCard: React.FC<HostelCardProps> = ({
   const cardImgRef = useRef<HTMLImageElement | null>(null);
 
   return (
-    <article
+    <div 
       onClick={() => onViewDetails(property.id)}
-      className="sk-card group relative w-full overflow-hidden cursor-pointer transition-shadow duration-200 hover:shadow-[var(--shadow-float-val)]"
+      className="group relative w-full rounded-[2.5rem] bg-[#1e2126] transition-all duration-300 overflow-hidden shadow-[0_14px_38px_rgba(0,0,0,0.22)] hover:shadow-[0_20px_50px_rgba(0,0,0,0.32)] cursor-pointer"
     >
-      <div className="relative w-full aspect-[16/11] sm:aspect-[16/9] overflow-hidden bg-[var(--color-surface-2)]">
+      <div className="relative w-full h-[390px] sm:h-[430px] overflow-hidden">
         <img
           ref={cardImgRef}
           src={primaryImage}
           alt={property.name}
           loading="lazy"
           crossOrigin={primaryImage?.startsWith('http') ? 'anonymous' : undefined}
-          className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+          className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
         />
 
-        {/* Subtle top fade keeps the overlay controls legible on bright photos */}
-        <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/30 to-transparent pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#111315]/95 via-[#111315]/55 to-transparent pointer-events-none" />
 
-        <span className="absolute top-3 left-3 z-10 inline-flex items-center gap-1 h-8 pl-2.5 pr-3 rounded-full bg-white/95 text-[#1f2327] text-[13px] font-semibold shadow-sm">
-          <MapPin size={14} className="text-[#00875d]" />
-          {simpleLoc}
-        </span>
-
-        <div className="absolute top-2.5 right-2.5 z-10">
+        <div className="absolute top-6 right-6 z-10">
           <VaporFavoriteButton
             isSaved={isSaved}
             size="lg"
@@ -72,48 +65,39 @@ export const HostelCard: React.FC<HostelCardProps> = ({
             }}
           />
         </div>
-      </div>
 
-      <div className="p-4 sm:p-5 flex flex-col gap-3.5">
-        <div className="flex items-start justify-between gap-3">
-          <h3 className="text-[18px] sm:text-[19px] font-semibold text-[var(--color-text-primary)] tracking-[-0.01em] leading-snug line-clamp-2">
-            {property.name}
-          </h3>
-          {property.rating ? (
-            <span className="shrink-0 inline-flex items-center gap-1 text-[14px] font-semibold text-[var(--color-text-primary)] tabular-nums pt-0.5">
-              <Star size={15} className="fill-amber-400 text-amber-400" />
-              {property.rating}
+        <div className="absolute bottom-6 left-6 right-6 flex flex-col gap-3.5 z-10">
+          <div className="space-y-1">
+            <span className="text-[13px] sm:text-[14px] font-medium text-slate-300 block">
+              {simpleLoc}
             </span>
-          ) : null}
-        </div>
 
-        {property.walkingMin ? (
-          <p className="flex items-center gap-1.5 text-[14px] text-[var(--color-text-secondary)] -mt-1.5">
-            <Footprints size={15} className="shrink-0" />
-            {property.walkingMin} min walk to campus
-          </p>
-        ) : null}
-
-        <div className="flex items-center justify-between gap-4 pt-3.5 border-t border-[var(--color-border-subtle)]">
-          <div className="min-w-0">
-            <span className="block text-[12px] text-[var(--color-text-secondary)] leading-none mb-1">Per semester</span>
-            <span className="text-[20px] font-bold text-[var(--color-text-primary)] tabular-nums whitespace-nowrap leading-none">
-              {formatPrice(property.priceNum, '')}
-            </span>
+            <h3 className="text-[21px] sm:text-[23px] font-semibold text-white tracking-[-0.015em] leading-snug group-hover:text-[#ccff00] transition-colors line-clamp-2">
+              {property.name}
+            </h3>
           </div>
 
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onReserve(property);
-            }}
-            className="sk-btn shrink-0"
-          >
-            Book Now
-          </button>
+          <div className="flex items-center justify-between gap-4 pt-0.5">
+            <div className="flex items-baseline gap-1.5 min-w-0">
+              <span className="text-[19px] sm:text-[21px] font-semibold text-[#ccff00] tabular-nums whitespace-nowrap">
+                {formatPrice(property.priceNum, '')}
+              </span>
+              <span className="text-[13px] text-slate-300 font-normal whitespace-nowrap">/ semester</span>
+            </div>
+
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onReserve(property);
+              }}
+              className="shrink-0 px-7 py-3.5 sm:px-8 sm:py-3.5 rounded-full bg-[#ccff00] hover:bg-[#b8e600] text-[#111315] font-semibold text-[14px] sm:text-[15px] tracking-normal transition-all duration-200 transform hover:scale-[1.03] active:scale-95 shadow-md cursor-pointer whitespace-nowrap"
+            >
+              Book Now
+            </button>
+          </div>
         </div>
       </div>
-    </article>
+    </div>
   );
 };
