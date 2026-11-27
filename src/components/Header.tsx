@@ -19,7 +19,7 @@ export const Header: React.FC = () => {
             to="/" 
             className="flex items-center gap-2.5 group cursor-pointer"
           >
-            <div className="w-9 h-9 rounded-xl bg-[#ccff00] flex items-center justify-center shadow-sm transition-transform group-hover:scale-105">
+            <div className="w-9 h-9 rounded-xl bg-[var(--color-accent)] flex items-center justify-center shadow-sm transition-transform group-hover:scale-105">
               <span className="font-black text-base tracking-tighter text-black">H</span>
             </div>
             <div className="flex flex-col">

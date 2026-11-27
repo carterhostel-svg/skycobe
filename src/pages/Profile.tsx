@@ -1,29 +1,33 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { 
-  CalendarCheck, 
-  ShieldCheck, 
-  MapPin, 
-  Moon, 
-  Sun, 
-  Monitor, 
-  QrCode, 
-  Copy, 
-  Trash2, 
-  Heart, 
-  Compass, 
-  Phone, 
+import {
+  CalendarCheck,
+  ShieldCheck,
+  MapPin,
+  Moon,
+  Sun,
+  QrCode,
+  Copy,
+  Trash2,
+  Heart,
+  Compass,
+  Phone,
   X,
   Sliders,
-  CheckCircle2
+  Pencil,
+  GraduationCap,
+  IdCard,
+  Mail,
+  ChevronRight
 } from 'lucide-react';
+import defaultAvatar from '../assets/images/student_alex_avatar_1793064702975.jpg';
 import { useAppContext } from '../context/AppContext';
 import { useTheme, type ThemeMode } from '../context/ThemeContext';
 import { formatPrice } from '../lib/formatPrice';
 import { HostelBooking } from '../types';
 
 export const Profile: React.FC = () => {
-  const { bookings, cancelBooking, savedProperties, showToast } = useAppContext();
+  const { bookings, cancelBooking, savedProperties, showToast, user, profile } = useAppContext();
   const { resolved, setMode } = useTheme();
   const navigate = useNavigate();
 
@@ -31,15 +35,14 @@ export const Profile: React.FC = () => {
 
   // Student Profile Info
   const student = {
-    name: 'Alex Owusu',
+    name: profile?.full_name || user?.user_metadata?.full_name || 'Alex Owusu',
     id: '10984721',
-    email: 'alex.owusu@ug.edu.gh',
-    phone: '+233 55 123 4567',
-    university: 'University of Ghana, Legon',
+    email: user?.email || 'alex.owusu@ug.edu.gh',
+    phone: profile?.phone || user?.user_metadata?.phone || '+233 55 123 4567',
+    university: profile?.university || user?.user_metadata?.university || 'University of Ghana, Legon',
     department: 'Department of Computer Science',
-    level: 'Level 300',
-    avatar: '/src/assets/images/student_alex_avatar_1793064702975.jpg',
-    cover: '/src/assets/images/campus_quad_cover_1793064715898.jpg',
+    level: user?.user_metadata?.level ? `Level ${user.user_metadata.level}` : 'Level 300',
+    avatar: profile?.avatar_url || user?.user_metadata?.avatar_url || defaultAvatar,
   };
 
   const handleCopy = (text: string, label: string) => {
@@ -57,387 +60,306 @@ export const Profile: React.FC = () => {
     }
   };
 
+  const detailRows = [
+    { icon: GraduationCap, label: 'Institution', value: student.university },
+    { icon: IdCard, label: 'Student ID', value: student.id },
+    { icon: Mail, label: 'Institutional email', value: student.email },
+    { icon: Phone, label: 'Primary contact', value: student.phone },
+  ];
+
+  const preferences = [
+    ['Study habits', 'Quiet study in room · Late night reviews'],
+    ['Sleep schedule', '12:00 AM – 7:30 AM'],
+    ['AC / temperature', 'Prefers AC on during night sleep'],
+    ['Cleaning rota', 'Weekly alternating rota with roommate'],
+  ];
+
   return (
     <div className="w-full min-h-screen bg-[var(--color-bg)] text-[var(--color-text-primary)] font-sans pb-32">
-      
-      <div className="relative w-full h-48 sm:h-60 bg-[var(--color-surface-2)] overflow-hidden">
-        <img
-          src={student.cover}
-          alt="Campus Quad"
-          className="w-full h-full object-cover brightness-[0.82]"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-bg)] via-[var(--color-bg)]/55 to-transparent pointer-events-none" />
-      </div>
+      <div className="max-w-2xl mx-auto px-5 sm:px-6 pt-6 flex flex-col gap-6">
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 -mt-20 relative z-10 w-full flex flex-col gap-8">
-        
-        <div className="bg-[var(--color-surface)] rounded-[2.5rem] p-6 sm:p-8 shadow-[var(--shadow-card-val)] flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-5">
-            <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-3xl overflow-hidden shrink-0 shadow-md bg-[var(--color-surface-2)]">
-              <img
-                src={student.avatar}
-                alt={student.name}
-                className="w-full h-full object-cover"
-              />
-              <span className="absolute bottom-1 right-1 w-4 h-4 rounded-full bg-[#ccff00]" title="Active Student" />
-            </div>
+        <h1 className="text-[24px] font-bold tracking-[-0.015em]">Profile</h1>
 
-            <div>
-              <div className="flex items-center gap-3 flex-wrap">
-                <h1 className="text-[22px] sm:text-[24px] font-semibold text-[var(--color-text-primary)] tracking-[-0.015em]">
-                  {student.name}
-                </h1>
-                <span className="text-[12px] text-[#15803d] font-medium flex items-center gap-1">
-                  <ShieldCheck size={14} /> Verified Student
-                </span>
-              </div>
-
-              <p className="text-[13px] font-medium text-[var(--color-text-primary)] mt-1">
-                {student.department} · {student.level}
-              </p>
-              <p className="text-[12px] text-[var(--color-text-secondary)] mt-0.5 tabular-nums">
-                {student.university} · ID: <span className="text-[var(--color-text-primary)] font-medium">{student.id}</span>
-              </p>
-            </div>
+        {/* ── Identity card ────────────────────────────────────────────── */}
+        <section className="sk-card p-5 flex items-center gap-4">
+          <img
+            src={student.avatar}
+            alt={student.name}
+            className="w-[72px] h-[72px] rounded-full object-cover border border-[var(--color-border)] shrink-0"
+          />
+          <div className="flex-1 min-w-0">
+            <h2 className="text-[19px] font-bold uppercase tracking-[0.01em] leading-tight truncate">{student.name}</h2>
+            <p className="text-[14px] text-[var(--color-text-secondary)] tabular-nums mt-0.5 truncate">{student.phone}</p>
+            <span className="sk-badge mt-2">
+              <ShieldCheck size={13} /> Verified student
+            </span>
           </div>
+          <button
+            type="button"
+            onClick={() => navigate('/edit-profile')}
+            className="sk-iconbtn sk-iconbtn-round w-11 h-11 shrink-0"
+            aria-label="Edit profile"
+            title="Edit profile"
+          >
+            <Pencil size={18} />
+          </button>
+        </section>
 
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => navigate('/saved')}
-              className="px-5 py-3 rounded-full bg-[var(--color-surface-2)] text-[13px] font-semibold text-[var(--color-text-primary)] hover:bg-[var(--color-surface-hover)] transition-colors cursor-pointer flex items-center gap-2 shadow-sm"
-            >
-              <Heart size={14} className="text-rose-500 fill-rose-500" />
-              <span className="tabular-nums">Saved ({savedProperties.length})</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate('/')}
-              className="px-6 py-3 rounded-full bg-[#ccff00] text-[#111315] text-[13px] font-semibold hover:bg-[#b8e600] transition-all cursor-pointer shadow-md flex items-center gap-2"
-            >
-              <Compass size={15} className="text-[#111315]" />
-              <span>Browse Hostels</span>
-            </button>
-          </div>
+        {/* ── Shortcuts ────────────────────────────────────────────────── */}
+        <div className="grid grid-cols-2 gap-3">
+          <button type="button" onClick={() => navigate('/saved')} className="sk-btn sk-btn-soft">
+            <Heart size={17} className="text-rose-500 fill-rose-500" />
+            <span className="tabular-nums">Saved ({savedProperties.length})</span>
+          </button>
+          <button type="button" onClick={() => navigate('/')} className="sk-btn">
+            <Compass size={18} />
+            Browse
+          </button>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          
-          <div className="lg:col-span-2 space-y-6">
-            
-            <div className="flex items-center justify-between pb-1">
-              <div className="flex items-center gap-2">
-                <CalendarCheck size={18} className="text-[var(--color-text-primary)]" />
-                <h2 className="text-[18px] sm:text-[20px] font-semibold text-[var(--color-text-primary)] tracking-[-0.01em]">
-                  My Hostel Reservations
-                </h2>
-              </div>
-              <span className="text-[13px] font-medium text-[var(--color-text-secondary)] tabular-nums">
-                {bookings.length} {bookings.length === 1 ? 'allocation' : 'allocations'}
-              </span>
-            </div>
+        {/* ── Reservations ─────────────────────────────────────────────── */}
+        <section className="flex flex-col gap-3.5">
+          <div className="flex items-center justify-between">
+            <h2 className="sk-section-title flex items-center gap-2">
+              <CalendarCheck size={19} className="text-[var(--color-accent)]" />
+              My reservations
+            </h2>
+            <span className="text-[14px] text-[var(--color-text-secondary)] tabular-nums">
+              {bookings.length} {bookings.length === 1 ? 'booking' : 'bookings'}
+            </span>
+          </div>
 
-            {bookings.length > 0 ? (
-              <div className="space-y-5">
-                {bookings.map((booking) => (
-                  <div
-                    key={booking.id}
-                    className="bg-[var(--color-surface)] rounded-[2rem] p-5 sm:p-6 shadow-[var(--shadow-card-val)] flex flex-col sm:flex-row gap-5"
-                  >
-                    <div className="relative w-full sm:w-44 h-36 rounded-2xl overflow-hidden shrink-0 bg-[var(--color-surface-2)]">
-                      <img
-                        src={booking.propertyImg}
-                        alt={booking.propertyName}
-                        className="w-full h-full object-cover"
-                      />
-                      <span className="absolute top-2.5 left-2.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#ccff00] text-[#111315]">
-                        {booking.status}
-                      </span>
+          {bookings.length > 0 ? (
+            <div className="flex flex-col gap-4">
+              {bookings.map((booking) => (
+                <article key={booking.id} className="sk-card overflow-hidden">
+                  <div className="flex gap-4 p-4">
+                    <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-[12px] overflow-hidden shrink-0 bg-[var(--color-surface-2)]">
+                      <img src={booking.propertyImg} alt={booking.propertyName} className="w-full h-full object-cover" />
                     </div>
 
-                    <div className="flex-1 min-w-0 flex flex-col justify-between">
-                      <div>
-                        <div className="flex items-start justify-between gap-2">
-                          <div>
-                            <h3 className="text-[16px] sm:text-[18px] font-semibold text-[var(--color-text-primary)] leading-snug">
-                              {booking.propertyName}
-                            </h3>
-                            <p className="text-[13px] text-[var(--color-text-secondary)] flex items-center gap-1 mt-0.5">
-                              <MapPin size={13} className="text-[var(--color-text-primary)] shrink-0" />
-                              <span className="truncate">{booking.propertyLoc}</span>
-                            </p>
-                          </div>
-
-                          <div className="text-right">
-                            <span className="text-[11px] text-[var(--color-text-secondary)] block">Ref Code</span>
-                            <div className="text-[13px] font-semibold text-[var(--color-text-primary)] tabular-nums">
-                              {booking.bookingRef}
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-3 mt-4 py-3 bg-[var(--color-surface-2)] rounded-xl px-4 text-[13px]">
-                          <div>
-                            <span className="text-[12px] text-[var(--color-text-secondary)] block">Room</span>
-                            <span className="font-medium text-[var(--color-text-primary)] truncate block mt-0.5">{booking.roomType}</span>
-                          </div>
-                          <div>
-                            <span className="text-[12px] text-[var(--color-text-secondary)] block">Term</span>
-                            <span className="font-medium text-[var(--color-text-primary)] truncate block mt-0.5">{booking.semester}</span>
-                          </div>
-                        </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-start justify-between gap-2">
+                        <h3 className="text-[17px] font-semibold leading-snug">{booking.propertyName}</h3>
+                        <span className="sk-badge shrink-0">{booking.status}</span>
                       </div>
-
-                      <div className="flex items-center justify-between gap-3 mt-4 pt-1">
-                        <div>
-                          <span className="text-[12px] text-[var(--color-text-secondary)] block">Semester Rent</span>
-                          <span className="text-[17px] font-semibold text-[var(--color-text-primary)] tabular-nums">
-                            {formatPrice(booking.totalPrice, '')}
-                          </span>
-                        </div>
-
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => handleCancelReservation(booking.id, booking.propertyName)}
-                            className="p-2.5 rounded-full text-[#b91c1c] hover:bg-red-600/10 transition-colors cursor-pointer"
-                            title="Cancel reservation"
-                          >
-                            <Trash2 size={16} />
-                          </button>
-                          
-                          <button
-                            type="button"
-                            onClick={() => setActiveVoucher(booking)}
-                            className="px-4 py-2 rounded-full bg-[var(--color-island-bg)] hover:bg-[var(--color-island-hover)] text-[13px] font-semibold text-[#ccff00] transition-colors cursor-pointer flex items-center gap-2 shadow-sm"
-                          >
-                            <QrCode size={14} className="text-[#ccff00]" />
-                            <span>Room Voucher</span>
-                          </button>
-                        </div>
-                      </div>
-
+                      <p className="text-[14px] text-[var(--color-text-secondary)] flex items-center gap-1 mt-1">
+                        <MapPin size={14} className="shrink-0 text-[var(--color-accent)]" />
+                        <span className="truncate">{booking.propertyLoc}</span>
+                      </p>
+                      <p className="text-[13px] text-[var(--color-text-secondary)] mt-1.5">
+                        Ref <span className="font-semibold text-[var(--color-text-primary)] tabular-nums">{booking.bookingRef}</span>
+                      </p>
                     </div>
                   </div>
-                ))}
-              </div>
-            ) : (
-              <div className="p-8 rounded-[2rem] bg-[var(--color-surface)] text-center flex flex-col items-center justify-center gap-3 shadow-[var(--shadow-card-val)]">
-                <CalendarCheck size={32} className="text-[var(--color-text-secondary)]" />
-                <h3 className="text-[16px] font-semibold text-[var(--color-text-primary)]">No active room bookings</h3>
-                <p className="text-[13px] text-[var(--color-text-secondary)] max-w-sm leading-relaxed">
-                  You have not reserved a hostel room for Academic Year 2026/2027 yet. Find a verified residence to lock in your semester allocation.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => navigate('/')}
-                  className="mt-2 px-5 py-2.5 rounded-full bg-[#ccff00] hover:bg-[#b8e600] text-[#111315] text-[13px] font-semibold cursor-pointer shadow-md"
-                >
-                  Find Hostels Now
-                </button>
-              </div>
-            )}
 
-            <div className="bg-[var(--color-surface)] rounded-[2rem] p-6 shadow-[var(--shadow-card-val)] space-y-4">
-              <div className="flex items-center justify-between pb-1">
-                <div className="flex items-center gap-2">
-                  <Sliders size={16} className="text-[var(--color-text-primary)]" />
-                  <h3 className="text-[16px] font-semibold text-[var(--color-text-primary)]">
-                    Roommate & Living Preferences
-                  </h3>
-                </div>
-                <span className="text-[12px] font-medium text-[#15803d]">
-                  Profile Active
-                </span>
-              </div>
+                  <dl className="grid grid-cols-2 gap-px bg-[var(--color-border-subtle)] border-y border-[var(--color-border-subtle)] text-[14px]">
+                    <div className="bg-[var(--color-surface)] px-4 py-3">
+                      <dt className="text-[12px] text-[var(--color-text-secondary)]">Room</dt>
+                      <dd className="font-semibold truncate mt-0.5">{booking.roomType}</dd>
+                    </div>
+                    <div className="bg-[var(--color-surface)] px-4 py-3">
+                      <dt className="text-[12px] text-[var(--color-text-secondary)]">Term</dt>
+                      <dd className="font-semibold truncate mt-0.5">{booking.semester}</dd>
+                    </div>
+                  </dl>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[13px]">
-                <div className="p-4 rounded-2xl bg-[var(--color-surface-2)]">
-                  <span className="text-[12px] font-normal text-[var(--color-text-secondary)] block">Study Habits</span>
-                  <p className="font-medium text-[var(--color-text-primary)] mt-1">Quiet study in room · Late night reviews</p>
-                </div>
-                <div className="p-4 rounded-2xl bg-[var(--color-surface-2)]">
-                  <span className="text-[12px] font-normal text-[var(--color-text-secondary)] block">Sleep Schedule</span>
-                  <p className="font-medium text-[var(--color-text-primary)] mt-1 tabular-nums">12:00 AM – 7:30 AM</p>
-                </div>
-                <div className="p-4 rounded-2xl bg-[var(--color-surface-2)]">
-                  <span className="text-[12px] font-normal text-[var(--color-text-secondary)] block">AC / Temperature</span>
-                  <p className="font-medium text-[var(--color-text-primary)] mt-1">Prefers AC on during night sleep</p>
-                </div>
-                <div className="p-4 rounded-2xl bg-[var(--color-surface-2)]">
-                  <span className="text-[12px] font-normal text-[var(--color-text-secondary)] block">Cleaning Rota</span>
-                  <p className="font-medium text-[var(--color-text-primary)] mt-1">Weekly alternating rota with roommate</p>
-                </div>
-              </div>
+                  <div className="flex items-center justify-between gap-3 p-4">
+                    <div>
+                      <span className="text-[12px] text-[var(--color-text-secondary)] block">Semester rent</span>
+                      <span className="text-[19px] font-bold tabular-nums">{formatPrice(booking.totalPrice, '')}</span>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleCancelReservation(booking.id, booking.propertyName)}
+                        className="sk-iconbtn w-11 h-11 text-[var(--color-error)] hover:bg-[var(--color-error-muted)]"
+                        title="Cancel reservation"
+                        aria-label={`Cancel reservation at ${booking.propertyName}`}
+                      >
+                        <Trash2 size={18} />
+                      </button>
+
+                      <button type="button" onClick={() => setActiveVoucher(booking)} className="sk-btn sk-btn-sm">
+                        <QrCode size={16} />
+                        Room voucher
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              ))}
             </div>
-
-          </div>
-
-          <div className="space-y-6">
-            
-            <div className="bg-[var(--color-surface)] rounded-[2rem] p-6 shadow-[var(--shadow-card-val)] space-y-3">
-              <div className="flex items-center justify-between">
-                <h3 className="text-[15px] font-semibold text-[var(--color-text-primary)]">
-                  Appearance
-                </h3>
-                <span className="text-[12px] font-medium text-[var(--color-text-secondary)]">
-                  {resolved === 'light' ? 'Light' : 'Ash'}
-                </span>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-[var(--color-surface-2)]" role="radiogroup" aria-label="App theme">
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={resolved === 'light'}
-                  onClick={() => {
-                    setMode('light');
-                    showToast('Light theme activated');
-                  }}
-                  className={`py-2.5 px-3 rounded-xl text-[13px] font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${
-                    resolved === 'light'
-                      ? 'bg-[#ccff00] text-[#111315] shadow-sm'
-                      : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
-                  }`}
-                >
-                  <Sun size={15} />
-                  <span>Light</span>
-                </button>
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={resolved === 'dark'}
-                  onClick={() => {
-                    setMode('dark');
-                    showToast('Ash theme activated');
-                  }}
-                  className={`py-2.5 px-3 rounded-xl text-[13px] font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${
-                    resolved === 'dark'
-                      ? 'bg-[#ccff00] text-[#111315] shadow-sm'
-                      : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
-                  }`}
-                >
-                  <Moon size={15} />
-                  <span>Ash</span>
-                </button>
-              </div>
-            </div>
-
-            <div className="bg-[var(--color-surface)] rounded-[2rem] p-6 shadow-[var(--shadow-card-val)] space-y-4">
-              <h3 className="text-[15px] font-semibold text-[var(--color-text-primary)]">
-                Student Verification Dossier
-              </h3>
-
-              <div className="space-y-3.5 text-[14px]">
-                <div>
-                  <span className="text-[12px] text-[var(--color-text-secondary)] block mb-0.5">Institution</span>
-                  <span className="font-medium text-[var(--color-text-primary)]">{student.university}</span>
-                </div>
-                <div>
-                  <span className="text-[12px] text-[var(--color-text-secondary)] block mb-0.5">Student ID Number</span>
-                  <span className="font-medium text-[var(--color-text-primary)] tabular-nums">{student.id}</span>
-                </div>
-                <div>
-                  <span className="text-[12px] text-[var(--color-text-secondary)] block mb-0.5">Institutional Email</span>
-                  <span className="font-medium text-[var(--color-text-primary)]">{student.email}</span>
-                </div>
-                <div>
-                  <span className="text-[12px] text-[var(--color-text-secondary)] block mb-0.5">Primary Contact</span>
-                  <span className="font-medium text-[var(--color-text-primary)] tabular-nums">{student.phone}</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-[var(--color-surface)] rounded-[2rem] p-6 shadow-[var(--shadow-card-val)] space-y-3 text-[13px] text-[var(--color-text-secondary)]">
-              <div className="flex items-center gap-2 font-semibold text-[15px] text-[var(--color-text-primary)]">
-                <Phone size={15} className="text-[var(--color-text-primary)]" />
-                <span>Accommodation Warden Helpline</span>
-              </div>
-              <p className="leading-relaxed text-[var(--color-text-secondary)] text-[13px]">
-                Need to verify room keys, report maintenance, or discuss semester payment installments? Contact the student housing desk:
+          ) : (
+            <div className="sk-card py-10 px-6 text-center flex flex-col items-center">
+              <CalendarCheck size={48} strokeWidth={1.5} className="text-[var(--color-accent)] mb-3" />
+              <h3 className="text-[17px] font-semibold">No active room bookings</h3>
+              <p className="text-[14px] text-[var(--color-text-secondary)] max-w-sm mt-1.5 leading-relaxed">
+                You haven't reserved a hostel room for the 2026/2027 academic year yet. Find a verified residence to lock in your semester allocation.
               </p>
-              <div className="pt-1 font-semibold text-[var(--color-text-primary)] text-[16px] tabular-nums">
-                +233 30 294 8810
-              </div>
+              <button type="button" onClick={() => navigate('/')} className="sk-btn mt-5">
+                Find hostels now
+              </button>
             </div>
+          )}
+        </section>
 
+        {/* ── Student details (grouped list, like the reference Settings) ── */}
+        <section className="flex flex-col gap-3">
+          <h2 className="sk-section-title">Student details</h2>
+          <div className="sk-list">
+            {detailRows.map(({ icon: Icon, label, value }) => (
+              <div key={label} className="flex items-center gap-4 px-4 py-3.5">
+                <Icon size={21} className="text-[var(--color-text-secondary)] shrink-0" />
+                <div className="min-w-0">
+                  <div className="text-[13px] text-[var(--color-text-secondary)]">{label}</div>
+                  <div className="text-[16px] font-medium truncate tabular-nums">{value}</div>
+                </div>
+              </div>
+            ))}
           </div>
+        </section>
 
-        </div>
+        {/* ── Living preferences ───────────────────────────────────────── */}
+        <section className="flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <h2 className="sk-section-title flex items-center gap-2">
+              <Sliders size={18} className="text-[var(--color-accent)]" />
+              Roommate &amp; living preferences
+            </h2>
+          </div>
+          <div className="sk-list">
+            {preferences.map(([label, value]) => (
+              <div key={label} className="px-4 py-3.5">
+                <div className="text-[13px] text-[var(--color-text-secondary)]">{label}</div>
+                <div className="text-[16px] font-medium mt-0.5">{value}</div>
+              </div>
+            ))}
+          </div>
+        </section>
 
+        {/* ── Appearance ───────────────────────────────────────────────── */}
+        <section className="flex flex-col gap-3">
+          <h2 className="sk-section-title">Appearance</h2>
+          <div
+            className="grid grid-cols-2 gap-1.5 p-1.5 rounded-[var(--radius-card)] bg-[var(--color-surface)] border border-[var(--color-border)]"
+            role="radiogroup"
+            aria-label="App theme"
+          >
+            {([
+              ['light', 'Light', Sun, 'Light theme activated'],
+              ['dark', 'Dark', Moon, 'Dark theme activated'],
+            ] as const).map(([mode, label, Icon, toast]) => {
+              const active = resolved === mode;
+              return (
+                <button
+                  key={mode}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => {
+                    setMode(mode as ThemeMode);
+                    showToast(toast);
+                  }}
+                  className={`h-11 rounded-[12px] text-[15px] font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors ${
+                    active
+                      ? 'bg-[var(--color-accent-muted)] text-[var(--color-accent-ink)]'
+                      : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
+                  }`}
+                >
+                  <Icon size={17} />
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* ── Helpline ─────────────────────────────────────────────────── */}
+        <a
+          href="tel:+233302948810"
+          className="sk-card p-4 flex items-center gap-4 hover:bg-[var(--color-surface-2)] transition-colors"
+        >
+          <span className="w-11 h-11 rounded-full bg-[var(--color-accent-muted)] text-[var(--color-accent-ink)] flex items-center justify-center shrink-0">
+            <Phone size={19} />
+          </span>
+          <span className="flex-1 min-w-0">
+            <span className="block text-[16px] font-semibold">Accommodation warden helpline</span>
+            <span className="block text-[14px] text-[var(--color-text-secondary)] mt-0.5">
+              Room keys, maintenance or payment instalments · <span className="text-[var(--color-accent-ink)] font-semibold tabular-nums">+233 30 294 8810</span>
+            </span>
+          </span>
+          <ChevronRight size={20} className="text-[var(--color-text-secondary)] shrink-0" />
+        </a>
+
+        <p className="text-center text-[14px] text-[var(--color-text-secondary)] leading-relaxed pt-2">
+          Made in <span aria-label="Ghana">🇬🇭</span> with <span aria-label="love">❤️</span><br />
+          SKYCOBE · Student housing
+        </p>
       </div>
 
+      {/* ── Voucher modal ───────────────────────────────────────────────── */}
       {activeVoucher && (
-        <div className="fixed inset-0 z-[300] flex items-center justify-center p-4 bg-black/60 backdrop-blur-md">
-          <div 
-            className="relative w-full max-w-md bg-[var(--color-modal-bg)] rounded-[2.5rem] shadow-2xl p-6 sm:p-8 animate-in fade-in zoom-in-95 duration-200"
+        <div
+          className="fixed inset-0 z-[300] flex items-end sm:items-center justify-center sm:p-4 bg-black/55 backdrop-blur-[2px]"
+          onClick={() => setActiveVoucher(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Student room voucher"
+        >
+          <div
+            className="relative w-full max-w-md bg-[var(--color-modal-bg)] rounded-t-[24px] sm:rounded-[24px] shadow-[var(--shadow-float-val)] overflow-hidden animate-fadeIn"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between pb-4">
-              <div>
-                <span className="text-[12px] font-medium text-[#15803d] dark:text-emerald-400">
-                  Verified Allocation
-                </span>
-                <h3 className="text-[20px] font-semibold text-[var(--color-modal-text)] tracking-[-0.01em]">
-                  Student Room Voucher
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setActiveVoucher(null)}
-                className="w-9 h-9 rounded-full bg-[var(--color-modal-inset)] flex items-center justify-center text-[var(--color-modal-subtext)] hover:text-[var(--color-modal-text)] cursor-pointer"
-              >
-                <X size={18} />
+            <div className="grid grid-cols-[48px_1fr_48px] items-center px-3 py-2 border-b border-[var(--color-border)]">
+              <span />
+              <h3 className="text-[18px] font-medium text-center">Room voucher</h3>
+              <button type="button" onClick={() => setActiveVoucher(null)} aria-label="Close" className="sk-iconbtn justify-self-end">
+                <X size={22} />
               </button>
             </div>
 
-            <div className="py-4 flex flex-col items-center text-center">
-              <div className="p-4 bg-white rounded-2xl shadow-md mb-4">
-                <div className="w-36 h-36 bg-[#181b1f] p-2 rounded-xl flex items-center justify-center text-white">
-                  <QrCode size={110} />
+            <div className="p-5 sm:p-6 flex flex-col items-center text-center">
+              <span className="sk-badge mb-4"><ShieldCheck size={13} /> Verified allocation</span>
+
+              <div className="p-4 bg-white rounded-[16px] border border-[var(--color-border)] mb-4">
+                <div className="w-36 h-36 bg-[#1f2427] rounded-[10px] flex items-center justify-center text-white">
+                  <QrCode size={112} />
                 </div>
               </div>
 
-              <span className="text-[12px] text-[var(--color-modal-subtext)]">Voucher Code</span>
-              <div className="inline-flex items-center gap-2 mt-1.5 px-4 py-1.5 rounded-full bg-[#181b1f] text-[#ccff00] text-[20px] font-semibold tabular-nums">
+              <span className="text-[13px] text-[var(--color-modal-subtext)]">Voucher code</span>
+              <div className="inline-flex items-center gap-2.5 mt-1.5 px-4 h-11 rounded-full bg-[var(--color-accent-muted)] text-[var(--color-accent-ink)] text-[20px] font-bold tabular-nums">
                 <span>{activeVoucher.bookingRef}</span>
                 <button
                   type="button"
                   onClick={() => handleCopy(activeVoucher.bookingRef, 'Voucher code')}
-                  className="text-white hover:text-[#ccff00] cursor-pointer"
+                  className="hover:opacity-70 cursor-pointer"
                   title="Copy code"
+                  aria-label="Copy voucher code"
                 >
-                  <Copy size={16} />
+                  <Copy size={17} />
                 </button>
               </div>
 
-              <div className="w-full mt-6 p-4 rounded-2xl bg-[var(--color-modal-inset)] text-left text-[13px] space-y-2.5">
-                <div className="flex justify-between gap-3">
-                  <span className="text-[var(--color-modal-subtext)]">Hostel</span>
-                  <span className="font-semibold text-[var(--color-modal-text)] text-right">{activeVoucher.propertyName}</span>
-                </div>
-                <div className="flex justify-between gap-3">
-                  <span className="text-[var(--color-modal-subtext)]">Room</span>
-                  <span className="font-medium text-[var(--color-modal-text)] text-right">{activeVoucher.roomType}</span>
-                </div>
-                <div className="flex justify-between gap-3">
-                  <span className="text-[var(--color-modal-subtext)]">Student</span>
-                  <span className="font-medium text-[var(--color-modal-text)] text-right tabular-nums">{activeVoucher.studentName} ({activeVoucher.studentId})</span>
-                </div>
-                <div className="flex justify-between gap-3">
-                  <span className="text-[var(--color-modal-subtext)]">Check-in</span>
-                  <span className="font-medium text-[var(--color-modal-text)] text-right tabular-nums">{activeVoucher.checkInDate}</span>
-                </div>
+              <div className="w-full mt-6 sk-list text-left text-[15px]">
+                {[
+                  ['Hostel', activeVoucher.propertyName],
+                  ['Room', activeVoucher.roomType],
+                  ['Student', `${activeVoucher.studentName} (${activeVoucher.studentId})`],
+                  ['Check-in', activeVoucher.checkInDate],
+                ].map(([k, v]) => (
+                  <div key={k} className="flex justify-between gap-4 px-4 py-3">
+                    <span className="text-[var(--color-modal-subtext)]">{k}</span>
+                    <span className="font-semibold text-right">{v}</span>
+                  </div>
+                ))}
               </div>
-            </div>
 
-            <button
-              type="button"
-              onClick={() => setActiveVoucher(null)}
-              className="w-full py-4 rounded-full bg-[#ccff00] text-[#111315] text-[14px] font-semibold hover:bg-[#b8e600] transition-colors cursor-pointer shadow-md mt-2"
-            >
-              Close Voucher
-            </button>
+              <button type="button" onClick={() => setActiveVoucher(null)} className="sk-btn sk-btn-block mt-6">
+                Close voucher
+              </button>
+            </div>
           </div>
         </div>
       )}

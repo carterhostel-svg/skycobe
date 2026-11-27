@@ -392,7 +392,7 @@ export const Explore: React.FC = () => {
                   type="button"
                   onClick={() => {
                     const nextLabel =
-                      resolved === 'dark' ? 'Light theme' : 'Ash theme';
+                      resolved === 'dark' ? 'Light theme' : 'Dark theme';
                     toggleTheme();
                     showToast(`Switched to ${nextLabel}`);
                   }}
@@ -445,7 +445,7 @@ export const Explore: React.FC = () => {
                 aria-label="Filter hostels"
                 className={`w-10 h-10 rounded-full flex items-center justify-center transition cursor-pointer shrink-0 ${
                   showFilterPanel
-                    ? 'bg-[#ccff00] text-[#111315] shadow-sm'
+                    ? 'bg-[var(--color-button)] text-[var(--color-button-text)] shadow-sm'
                     : 'bg-[var(--color-surface-2)] text-[var(--color-text-primary)] hover:bg-[var(--color-surface-hover)]'
                 }`}
               >
@@ -498,7 +498,8 @@ export const Explore: React.FC = () => {
                     step={500}
                     value={maxBudget}
                     onChange={(e) => setMaxBudget(Number(e.target.value))}
-                    className="w-full accent-[#181b1f] cursor-pointer"
+                    className="sk-range"
+                    style={{ '--fill': `${((maxBudget - 2500) / (9500 - 2500)) * 100}%` } as React.CSSProperties}
                   />
                 </div>
                 <div className="space-y-1">
@@ -517,7 +518,8 @@ export const Explore: React.FC = () => {
                     step={1}
                     value={maxWalkMin}
                     onChange={(e) => setMaxWalkMin(Number(e.target.value))}
-                    className="w-full accent-[#181b1f] cursor-pointer"
+                    className="sk-range"
+                    style={{ '--fill': `${((maxWalkMin - 3) / (15 - 3)) * 100}%` } as React.CSSProperties}
                   />
                 </div>
               </div>
@@ -543,7 +545,7 @@ export const Explore: React.FC = () => {
                     setMaxBudget(9500);
                     setMaxWalkMin(15);
                   }}
-                  className="mt-3 px-4 py-2 rounded-full bg-[#ccff00] text-[#111315] text-[12px] font-semibold cursor-pointer"
+                  className="mt-3 px-4 py-2 rounded-full bg-[var(--color-button)] text-[var(--color-button-text)] text-[12px] font-semibold cursor-pointer"
                 >
                   Reset Filters
                 </button>
@@ -559,13 +561,13 @@ export const Explore: React.FC = () => {
                       cardRefs.current[String(property.id)] = el;
                     }}
                     onClick={() => handleSelectHostel(property, 16)}
-                    className={`p-3 rounded-[20px] transition-all cursor-pointer flex gap-3 ${
+                    className={`p-3 rounded-[20px] border-2 transition-all cursor-pointer flex gap-3 ${
                       isSelected
-                        ? 'bg-[var(--color-island-bg)] text-white shadow-md'
-                        : 'bg-[var(--color-surface-2)] hover:bg-[var(--color-surface-hover)] text-[var(--color-text-primary)]'
+                        ? 'bg-[var(--color-accent-muted)] border-[var(--color-accent)] text-[var(--color-text-primary)]'
+                        : 'bg-[var(--color-surface)] border-[var(--color-border)] hover:border-[var(--color-border-strong)] text-[var(--color-text-primary)]'
                     }`}
                   >
-                    <div className="relative w-20 h-20 rounded-2xl overflow-hidden shrink-0 bg-[#1e2126]">
+                    <div className="relative w-20 h-20 rounded-2xl overflow-hidden shrink-0 bg-[var(--color-surface-2)]">
                       <img
                         src={property.img}
                         alt={property.name}
@@ -579,7 +581,7 @@ export const Explore: React.FC = () => {
                           <h3
                             className={`text-[14px] font-semibold leading-snug line-clamp-1 ${
                               isSelected
-                                ? 'text-white'
+                                ? 'text-[var(--color-text-primary)]'
                                 : 'text-[var(--color-text-primary)]'
                             }`}
                           >
@@ -600,7 +602,7 @@ export const Explore: React.FC = () => {
                                 isSaved
                                   ? 'fill-rose-500 text-rose-500'
                                   : isSelected
-                                  ? 'text-slate-300'
+                                  ? 'text-[var(--color-text-secondary)]'
                                   : 'text-[var(--color-text-secondary)]'
                               }
                             />
@@ -609,7 +611,7 @@ export const Explore: React.FC = () => {
                         <p
                           className={`text-[12px] truncate mt-0.5 tabular-nums ${
                             isSelected
-                              ? 'text-slate-300'
+                              ? 'text-[var(--color-text-secondary)]'
                               : 'text-[var(--color-text-secondary)]'
                           }`}
                         >
@@ -622,7 +624,7 @@ export const Explore: React.FC = () => {
                         <span
                           className={`text-[14px] font-semibold tabular-nums ${
                             isSelected
-                              ? 'text-[#ccff00]'
+                              ? 'text-[var(--color-accent-ink)]'
                               : 'text-[var(--color-text-primary)]'
                           }`}
                         >
@@ -638,7 +640,7 @@ export const Explore: React.FC = () => {
                             }}
                             className={`px-2.5 py-1.5 rounded-full text-[11px] font-semibold transition cursor-pointer whitespace-nowrap ${
                               isSelected
-                                ? 'bg-white/10 text-white hover:bg-white/20'
+                                ? 'bg-[var(--color-surface)] text-[var(--color-text-primary)] hover:opacity-85'
                                 : 'bg-[var(--color-surface)] text-[var(--color-text-primary)] hover:opacity-85'
                             }`}
                           >
@@ -650,7 +652,7 @@ export const Explore: React.FC = () => {
                               e.stopPropagation();
                               handleOpenBooking(property);
                             }}
-                            className="px-3 py-1.5 rounded-full bg-[#ccff00] hover:bg-[#b8e600] text-[#111315] text-[11px] font-semibold transition cursor-pointer whitespace-nowrap"
+                            className="px-3 py-1.5 rounded-full bg-[var(--color-button)] hover:bg-[var(--color-button-hover)] text-[var(--color-button-text)] text-[11px] font-semibold transition cursor-pointer whitespace-nowrap"
                           >
                             Book
                           </button>
@@ -702,9 +704,9 @@ export const Explore: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsMobileListOpen(true)}
-            className="h-11 px-4 rounded-full bg-[#111315] text-white text-[13px] font-semibold shadow-[0_6px_22px_rgba(17,19,21,0.2)] flex items-center gap-1.5 shrink-0 cursor-pointer whitespace-nowrap"
+            className="h-11 px-4 rounded-full bg-[var(--color-button)] text-[var(--color-button-text)] text-[13px] font-semibold shadow-[0_6px_22px_rgba(17,19,21,0.2)] flex items-center gap-1.5 shrink-0 cursor-pointer whitespace-nowrap"
           >
-            <List size={15} className="text-[#ccff00]" />
+            <List size={15} />
             <span className="tabular-nums">List ({visibleHostels.length})</span>
           </button>
         </div>
@@ -727,7 +729,7 @@ export const Explore: React.FC = () => {
                 >
                   <span>{campus.label}</span>
                   {isActive && (
-                    <span className="absolute bottom-0 left-0 right-0 h-[3px] rounded-full bg-[#a8d800]" />
+                    <span className="absolute bottom-0 left-0 right-0 h-[3px] rounded-full bg-[var(--color-accent)]" />
                   )}
                 </button>
               );
@@ -747,11 +749,11 @@ export const Explore: React.FC = () => {
             aria-label="Toggle campus landmarks"
             className={`h-9 px-3 rounded-full text-[12px] font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap ${
               showLandmarks
-                ? 'bg-[#111315] text-white'
+                ? 'bg-[var(--color-button)] text-[var(--color-button-text)]'
                 : 'text-[#3c4043] hover:bg-[#f1f3f4]'
             }`}
           >
-            <Layers size={14} className={showLandmarks ? 'text-[#ccff00]' : ''} />
+            <Layers size={14} />
             <span className="hidden sm:inline">Places</span>
           </button>
 
@@ -762,14 +764,11 @@ export const Explore: React.FC = () => {
             aria-label="Toggle walking distance rings"
             className={`h-9 px-3 rounded-full text-[12px] font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap ${
               showWalkRings
-                ? 'bg-[#111315] text-white'
+                ? 'bg-[var(--color-button)] text-[var(--color-button-text)]'
                 : 'text-[#3c4043] hover:bg-[#f1f3f4]'
             }`}
           >
-            <Footprints
-              size={14}
-              className={showWalkRings ? 'text-[#ccff00]' : ''}
-            />
+            <Footprints size={14} />
             <span className="hidden sm:inline">Walk Zone</span>
           </button>
         </div>
@@ -833,7 +832,7 @@ export const Explore: React.FC = () => {
 
       {/* ── 6. DESKTOP BOTTOM-RIGHT SPOTLIGHT CARD (CLEARS NAV DOCK) ────────── */}
       {!activeLandmark && selectedHostel && (
-        <div className="hidden lg:flex items-center justify-between gap-3 absolute bottom-5 right-5 z-20 w-[336px] rounded-[24px] bg-[#181b1f]/96 backdrop-blur-xl p-3.5 shadow-[0_16px_42px_rgba(17,19,21,0.28)]">
+        <div className="hidden lg:flex items-center justify-between gap-3 absolute bottom-5 right-5 z-20 w-[336px] rounded-[20px] bg-[var(--color-surface)]/97 border border-[var(--color-border)] backdrop-blur-xl p-3.5 shadow-[var(--shadow-float-val)]">
           <div className="flex items-center gap-3 min-w-0">
             <img
               src={selectedHostel.img}
@@ -841,14 +840,14 @@ export const Explore: React.FC = () => {
               className="w-12 h-12 rounded-2xl object-cover shrink-0"
             />
             <div className="min-w-0">
-              <span className="text-[11px] text-slate-300 block truncate tabular-nums">
+              <span className="text-[11px] text-[var(--color-text-secondary)] block truncate tabular-nums">
                 {formatSimpleLocation(selectedHostel.loc)} ·{' '}
                 {selectedHostel.walkingMin || 5}m walk
               </span>
-              <h4 className="text-[14px] font-semibold text-white truncate">
+              <h4 className="text-[14px] font-semibold text-[var(--color-text-primary)] truncate">
                 {selectedHostel.name}
               </h4>
-              <span className="text-[13px] font-semibold text-[#ccff00] tabular-nums">
+              <span className="text-[13px] font-bold text-[var(--color-accent-ink)] tabular-nums">
                 {formatPrice(selectedHostel.priceNum, '/sem')}
               </span>
             </div>
@@ -858,14 +857,14 @@ export const Explore: React.FC = () => {
             <button
               type="button"
               onClick={() => handleOpenDetails(selectedHostel.id)}
-              className="px-3 py-2 rounded-full bg-white/10 hover:bg-white/20 text-white text-[12px] font-semibold transition cursor-pointer"
+              className="px-3.5 py-2 rounded-full bg-[var(--color-surface-2)] hover:bg-[var(--color-surface-hover)] text-[var(--color-text-primary)] text-[12px] font-semibold transition cursor-pointer"
             >
               View
             </button>
             <button
               type="button"
               onClick={() => handleOpenBooking(selectedHostel)}
-              className="px-3.5 py-2 rounded-full bg-[#ccff00] hover:bg-[#b8e600] text-[#111315] text-[12px] font-semibold transition cursor-pointer"
+              className="px-3.5 py-2 rounded-full bg-[var(--color-button)] hover:bg-[var(--color-button-hover)] text-[var(--color-button-text)] text-[12px] font-semibold transition cursor-pointer"
             >
               Book
             </button>
@@ -900,13 +899,13 @@ export const Explore: React.FC = () => {
         </div>
       ) : selectedHostel ? (
         <div className="lg:hidden absolute bottom-[88px] left-3 right-3 z-20">
-          <div className="rounded-[24px] bg-[#181b1f]/96 backdrop-blur-xl p-3.5 shadow-[0_14px_36px_rgba(17,19,21,0.28)] flex items-center justify-between gap-2.5">
+          <div className="rounded-[20px] bg-[var(--color-surface)]/97 border border-[var(--color-border)] backdrop-blur-xl p-3.5 shadow-[var(--shadow-float-val)] flex items-center justify-between gap-2.5">
             {visibleHostels.length > 1 && (
               <button
                 type="button"
                 onClick={() => handleCycleHostel(-1)}
                 aria-label="Previous hostel"
-                className="w-9 h-9 rounded-full bg-white/10 text-white flex items-center justify-center shrink-0 cursor-pointer"
+                className="w-9 h-9 rounded-full bg-[var(--color-surface-2)] text-[var(--color-text-primary)] flex items-center justify-center shrink-0 cursor-pointer"
               >
                 <ChevronLeft size={16} />
               </button>
@@ -922,14 +921,14 @@ export const Explore: React.FC = () => {
                 className="w-12 h-12 rounded-2xl object-cover shrink-0"
               />
               <div className="min-w-0">
-                <span className="text-[11px] text-slate-300 block truncate tabular-nums">
+                <span className="text-[11px] text-[var(--color-text-secondary)] block truncate tabular-nums">
                   {formatSimpleLocation(selectedHostel.loc)} ·{' '}
                   {selectedHostel.walkingMin || 5} min walk
                 </span>
-                <h4 className="text-[14px] font-semibold text-white truncate">
+                <h4 className="text-[14px] font-semibold text-[var(--color-text-primary)] truncate">
                   {selectedHostel.name}
                 </h4>
-                <span className="text-[13px] font-semibold text-[#ccff00] tabular-nums">
+                <span className="text-[13px] font-bold text-[var(--color-accent-ink)] tabular-nums">
                   {formatPrice(selectedHostel.priceNum, '/sem')}
                 </span>
               </div>
@@ -939,7 +938,7 @@ export const Explore: React.FC = () => {
               <button
                 type="button"
                 onClick={() => handleOpenBooking(selectedHostel)}
-                className="px-4 py-2.5 rounded-full bg-[#ccff00] hover:bg-[#b8e600] text-[#111315] text-[12px] font-semibold transition cursor-pointer whitespace-nowrap"
+                className="px-4 py-2.5 rounded-full bg-[var(--color-button)] hover:bg-[var(--color-button-hover)] text-[var(--color-button-text)] text-[12px] font-semibold transition cursor-pointer whitespace-nowrap"
               >
                 Book
               </button>
@@ -948,7 +947,7 @@ export const Explore: React.FC = () => {
                   type="button"
                   onClick={() => handleCycleHostel(1)}
                   aria-label="Next hostel"
-                  className="w-9 h-9 rounded-full bg-white/10 text-white flex items-center justify-center shrink-0 cursor-pointer"
+                  className="w-9 h-9 rounded-full bg-[var(--color-surface-2)] text-[var(--color-text-primary)] flex items-center justify-center shrink-0 cursor-pointer"
                 >
                   <ChevronRight size={16} />
                 </button>
@@ -995,10 +994,10 @@ export const Explore: React.FC = () => {
                       handleSelectHostel(property, 16);
                       setIsMobileListOpen(false);
                     }}
-                    className={`p-3 rounded-[20px] flex gap-3 cursor-pointer ${
+                    className={`p-3 rounded-[20px] border-2 flex gap-3 cursor-pointer ${
                       isSelected
-                        ? 'bg-[var(--color-island-bg)] text-white'
-                        : 'bg-[var(--color-surface-2)] text-[var(--color-text-primary)]'
+                        ? 'bg-[var(--color-accent-muted)] border-[var(--color-accent)] text-[var(--color-text-primary)]'
+                        : 'bg-[var(--color-surface)] border-[var(--color-border)] text-[var(--color-text-primary)]'
                     }`}
                   >
                     <img
@@ -1014,7 +1013,7 @@ export const Explore: React.FC = () => {
                         <p
                           className={`text-[12px] truncate mt-0.5 tabular-nums ${
                             isSelected
-                              ? 'text-slate-300'
+                              ? 'text-[var(--color-text-secondary)]'
                               : 'text-[var(--color-text-secondary)]'
                           }`}
                         >
@@ -1026,7 +1025,7 @@ export const Explore: React.FC = () => {
                         <span
                           className={`text-[14px] font-semibold tabular-nums ${
                             isSelected
-                              ? 'text-[#ccff00]'
+                              ? 'text-[var(--color-accent-ink)]'
                               : 'text-[var(--color-text-primary)]'
                           }`}
                         >
@@ -1039,7 +1038,7 @@ export const Explore: React.FC = () => {
                             setIsMobileListOpen(false);
                             handleOpenBooking(property);
                           }}
-                          className="px-3.5 py-1.5 rounded-full bg-[#ccff00] text-[#111315] text-[12px] font-semibold cursor-pointer"
+                          className="px-3.5 py-1.5 rounded-full bg-[var(--color-button)] text-[var(--color-button-text)] text-[12px] font-semibold cursor-pointer"
                         >
                           Book
                         </button>

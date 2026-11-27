@@ -177,7 +177,7 @@ export const PhotoModal: React.FC<PhotoModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
       <div 
-        className="bg-card-bg w-full max-w-lg rounded-2xl shadow-2xl border border-border-subtle overflow-hidden flex flex-col max-h-[90vh]"
+        className="bg-card-bg w-full max-w-lg rounded-[24px] shadow-[var(--shadow-float-val)] border border-[var(--color-border)] overflow-hidden flex flex-col max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
@@ -308,7 +308,7 @@ export const PhotoModal: React.FC<PhotoModalProps> = ({
                   </p>
                 </div>
                 {selectedFile && (
-                  <div className="mt-2 text-xs font-medium text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+                  <div className="mt-2 text-xs font-medium text-[var(--color-accent-ink)] bg-[var(--color-accent-muted)] px-3 py-1 rounded-full">
                     Selected: {selectedFile.name} ({(selectedFile.size / 1024).toFixed(0)} KB)
                   </div>
                 )}
@@ -344,7 +344,7 @@ export const PhotoModal: React.FC<PhotoModalProps> = ({
                         />
                         {isSelected && (
                           <div className="absolute inset-0 bg-[var(--color-button)]/20 flex items-center justify-center">
-                            <div className="w-6 h-6 rounded-full bg-[var(--color-button)] text-white flex items-center justify-center shadow">
+                            <div className="w-6 h-6 rounded-full bg-[var(--color-button)] text-[var(--color-button-text)] flex items-center justify-center shadow">
                               <Check size={14} strokeWidth={3} />
                             </div>
                           </div>
@@ -394,7 +394,7 @@ export const PhotoModal: React.FC<PhotoModalProps> = ({
             type="button"
             onClick={onClose}
             disabled={isLoading}
-            className="px-4 py-2.5 rounded-xl border border-border-subtle font-semibold text-sm text-text-secondary hover:bg-card-bg transition-colors"
+            className="px-5 h-11 rounded-full border border-[var(--color-border-strong)] font-semibold text-[15px] text-[var(--color-text-primary)] hover:bg-[var(--color-surface-2)] transition-colors"
           >
             Cancel
           </button>
@@ -402,7 +402,7 @@ export const PhotoModal: React.FC<PhotoModalProps> = ({
             type="button"
             onClick={handleSave}
             disabled={isLoading}
-            className="px-6 py-2.5 rounded-xl bg-[var(--color-button)] hover:bg-[var(--color-button-hover)] text-white font-bold text-sm shadow-md transition-all active:scale-[0.98] flex items-center gap-2 disabled:opacity-60"
+            className="px-6 h-11 rounded-full bg-[var(--color-button)] hover:bg-[var(--color-button-hover)] text-[var(--color-button-text)] font-semibold text-[15px] transition-all active:scale-[0.98] flex items-center gap-2 disabled:opacity-60"
           >
             {isLoading ? (
               <>

@@ -24,31 +24,31 @@ export const VirtualTour: React.FC = () => {
       <div className="w-full pb-20">
         <div className="max-w-screen-xl mx-auto px-5 py-6">
           <div className="text-center mb-8">
-            <div className="w-16 h-16 bg-[var(--color-island-bg)] text-[#ccff00] rounded-[20px] flex items-center justify-center mx-auto mb-4 shadow-md">
+            <div className="w-16 h-16 bg-[var(--color-accent-muted)] text-[var(--color-accent-ink)] rounded-full flex items-center justify-center mx-auto mb-4">
               <Video size={32} />
             </div>
-            <h2 className="text-[1.2rem] font-semibold text-[var(--color-text-primary)] mb-2">Explore Look-Alikes</h2>
-            <p className="text-sm text-[var(--color-text-secondary)]">Experience video walkthroughs of top-rated student properties before making a decision.</p>
+            <h2 className="text-[22px] font-bold tracking-[-0.01em] text-[var(--color-text-primary)] mb-2">Explore look-alikes</h2>
+            <p className="text-[15px] text-[var(--color-text-secondary)] max-w-md mx-auto leading-relaxed">Experience video walkthroughs of top-rated student properties before making a decision.</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {featuredTours.map((property) => (
-              <div key={property.id} className="bg-[var(--color-surface)] rounded-[20px] overflow-hidden transition-all shadow-[var(--shadow-card-val)] flex flex-col cursor-pointer hover:-translate-y-1 hover:shadow-md group" onClick={() => setSelectedVideo(property.img)}>
+              <div key={property.id} className="sk-card overflow-hidden transition-shadow flex flex-col cursor-pointer hover:shadow-[var(--shadow-float-val)] group" onClick={() => setSelectedVideo(property.img)}>
                 <div className="relative h-[200px] w-full">
                   <img src={property.img} alt={property.name} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
                   <div className="absolute inset-0 bg-black/30 flex items-center justify-center group-hover:bg-black/20 transition-colors">
-                    <div className="w-14 h-14 bg-[#181b1f]/75 backdrop-blur-md rounded-full flex items-center justify-center text-[#ccff00] pl-1 shadow-lg">
+                    <div className="w-14 h-14 bg-white/95 rounded-full flex items-center justify-center text-[#00875d] pl-1 shadow-lg">
                       <Play size={24} fill="currentColor" />
                     </div>
                   </div>
-                  <div className="absolute top-3 left-3 bg-[#ccff00] text-[#111315] text-[11px] font-semibold px-3 py-1 rounded-full">
+                  <div className="absolute top-3 left-3 bg-white/95 text-[#00875d] text-[12px] font-semibold px-3 py-1 rounded-full shadow-sm">
                     Featured
                   </div>
                 </div>
                 <div className="p-4 flex flex-col gap-1">
-                  <h3 className="text-[1.05rem] font-semibold text-[var(--color-text-primary)]">{property.name}</h3>
-                  <div className="flex items-center text-[0.8rem] text-[var(--color-text-secondary)] gap-1">
-                    <MapPin size={12} className="text-[var(--color-text-primary)]" /> {property.loc}
+                  <h3 className="text-[17px] font-semibold text-[var(--color-text-primary)]">{property.name}</h3>
+                  <div className="flex items-center text-[14px] text-[var(--color-text-secondary)] gap-1">
+                    <MapPin size={14} className="text-[var(--color-accent)]" /> {property.loc}
                   </div>
                 </div>
               </div>
@@ -79,7 +79,7 @@ export const VirtualTour: React.FC = () => {
           <div className="p-6 text-center">
             <button 
               onClick={() => { setSelectedVideo(null); navigate("/details"); }}
-              className="bg-[#ccff00] hover:bg-[#b8e600] text-black font-bold py-4 px-8 rounded-full w-full max-w-[300px] active:scale-95 transition-transform cursor-pointer"
+              className="sk-btn sk-btn-block max-w-[300px]"
             >
               Book this room
             </button>

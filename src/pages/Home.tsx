@@ -1,22 +1,17 @@
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { 
-  Search, 
-  SlidersHorizontal, 
-  Bell, 
-  Sparkles, 
-  Compass, 
-  ShieldCheck, 
-  Zap, 
-  Droplets, 
-  Filter,
+import {
+  Search,
+  SlidersHorizontal,
+  Bell,
+  Zap,
+  Snowflake,
   X,
   Building2,
-  CheckCircle2,
-  Star,
   Sun,
   Moon
 } from 'lucide-react';
+import defaultAvatar from '../assets/images/student_alex_avatar_1793064702975.jpg';
 import { useAppContext } from '../context/AppContext';
 import { useTheme } from '../context/ThemeContext';
 import { ExtendedProperty } from '../data';
@@ -32,7 +27,12 @@ const CATEGORIES = [
 ];
 
 export const Home: React.FC = () => {
-  const { properties, savedProperties, toggleSave, setSelectedPropertyId, showToast } = useAppContext();
+  const { properties, savedProperties, toggleSave, setSelectedPropertyId, showToast, user, profile } = useAppContext();
+  const displayName: string =
+    profile?.full_name || user?.user_metadata?.full_name || 'Alex Owusu';
+  const firstName = displayName.split(' ')[0];
+  const avatarSrc: string =
+    profile?.avatar_url || user?.user_metadata?.avatar_url || defaultAvatar;
   const { resolved, toggle } = useTheme();
   const navigate = useNavigate();
 
@@ -127,75 +127,90 @@ export const Home: React.FC = () => {
     navigate('/details');
   };
 
+  const toggleTheme = () => {
+    const nextLabel = resolved === 'dark' ? 'Light theme' : 'Dark theme';
+    toggle();
+    showToast(`Switched to ${nextLabel}`);
+  };
+
+  const resetAdvanced = () => {
+    setMaxBudget(9000);
+    setMaxWalkingMin(15);
+    setRequireGenerator(false);
+    setRequireAc(false);
+  };
+
   return (
     <div className="w-full min-h-screen bg-[var(--color-bg)] text-[var(--color-text-primary)]">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-4 pb-32 flex flex-col gap-6">
+      <div className="max-w-5xl mx-auto px-5 sm:px-6 pt-5 pb-32 flex flex-col gap-5">
 
-        <div className="flex items-center justify-between pt-1">
-          <div 
+        {/* ── Top bar: identity + quick actions ─────────────────────────── */}
+        <header className="flex items-center justify-between">
+          <button
+            type="button"
             onClick={() => navigate('/profile')}
-            className="flex items-center gap-3.5 cursor-pointer group"
+            className="flex items-center gap-3 text-left cursor-pointer group"
+            aria-label="Open profile"
           >
-            <div className="relative">
+            <span className="relative">
               <img
-                src="/src/assets/images/student_alex_avatar_1793064702975.jpg"
-                alt="Alex Owusu"
-                className="w-12 h-12 rounded-full object-cover transition-opacity group-hover:opacity-90 shadow-sm"
+                src={avatarSrc}
+                alt={displayName}
+                className="w-12 h-12 rounded-full object-cover border border-[var(--color-border)]"
               />
-              <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-[#ccff00]" />
-            </div>
-            <div className="flex flex-col">
-              <span className="text-[12px] text-[var(--color-text-secondary)] font-normal leading-tight">Hi Alex</span>
-              <span className="text-[18px] font-semibold text-[var(--color-text-primary)] tracking-[-0.015em] leading-snug group-hover:opacity-75 transition-opacity">
-                Welcome Back
+              <span className="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-[var(--color-accent)] ring-2 ring-[var(--color-bg)]" />
+            </span>
+            <span className="flex flex-col">
+              <span className="text-[13px] text-[var(--color-text-secondary)] leading-tight">Hi {firstName}</span>
+              <span className="text-[19px] font-semibold text-[var(--color-text-primary)] tracking-[-0.01em] leading-snug">
+                Welcome back
               </span>
-            </div>
-          </div>
+            </span>
+          </button>
 
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => {
-                const nextLabel = resolved === 'dark' ? 'Light theme' : 'Ash theme';
-                toggle();
-                showToast(`Switched to ${nextLabel}`);
-              }}
-              className="w-11 h-11 rounded-full bg-[var(--color-surface)] flex items-center justify-center text-[var(--color-text-primary)] hover:bg-[var(--color-surface-hover)] transition-all cursor-pointer shadow-[var(--shadow-widget-val)]"
-              aria-label={resolved === 'dark' ? 'Switch to Light theme' : 'Switch to Ash theme'}
-              title={resolved === 'dark' ? 'Switch to Light theme' : 'Switch to Ash theme'}
+              onClick={toggleTheme}
+              className="sk-iconbtn sk-iconbtn-round w-11 h-11"
+              aria-label={resolved === 'dark' ? 'Switch to Light theme' : 'Switch to Dark theme'}
+              title={resolved === 'dark' ? 'Switch to Light theme' : 'Switch to Dark theme'}
             >
-              {resolved === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+              {resolved === 'dark' ? <Sun size={19} /> : <Moon size={19} />}
             </button>
 
             <button
               type="button"
               onClick={() => navigate('/profile')}
-              className="relative w-11 h-11 rounded-full bg-[var(--color-surface)] flex items-center justify-center text-[var(--color-text-primary)] hover:bg-[var(--color-surface-hover)] transition-all cursor-pointer shadow-[var(--shadow-widget-val)]"
+              className="sk-iconbtn sk-iconbtn-round w-11 h-11 relative"
               aria-label="Notifications"
             >
-              <Bell size={18} className="text-[var(--color-text-primary)]" />
-              <span className="absolute top-2.5 right-2.5 w-2.5 h-2.5 rounded-full bg-[#f43f5e]" />
+              <Bell size={19} />
+              <span className="absolute top-2.5 right-3 w-2.5 h-2.5 rounded-full bg-[var(--color-required)] ring-2 ring-[var(--color-surface)]" />
             </button>
           </div>
-        </div>
+        </header>
 
-        <div className="relative flex items-center gap-3">
-          <div className="flex-1 flex items-center gap-3 px-5 py-3.5 rounded-full bg-[var(--color-surface)] focus-within:bg-[var(--color-elevated)] transition-all shadow-[var(--shadow-widget-val)]">
-            <Search size={19} className="text-[var(--color-text-secondary)] shrink-0" />
+        {/* ── Search + filter ───────────────────────────────────────────── */}
+        <div className="flex items-center gap-3">
+          <div className="relative flex-1">
+            <Search size={19} className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--color-text-secondary)] pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search hostels, university or area..."
-              className="w-full bg-transparent text-[15px] text-[var(--color-text-primary)] placeholder-[var(--color-text-disabled)] outline-none font-normal"
+              placeholder="Search hostel or area"
+              aria-label="Search hostels"
+              className="sk-input pl-11 pr-11"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] p-1 text-[13px] cursor-pointer"
+                aria-label="Clear search"
+                className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-2)] cursor-pointer"
               >
-                ✕
+                <X size={16} />
               </button>
             )}
           </div>
@@ -203,141 +218,120 @@ export const Home: React.FC = () => {
           <button
             type="button"
             onClick={() => setShowFilterDrawer(!showFilterDrawer)}
-            className={`w-12 h-12 rounded-full flex items-center justify-center transition-all cursor-pointer shrink-0 ${
-              showFilterDrawer
-                ? 'bg-[#ccff00] text-[#111315] shadow-md'
-                : 'bg-[var(--color-surface)] text-[var(--color-text-primary)] hover:bg-[var(--color-surface-hover)] shadow-[var(--shadow-widget-val)]'
-            }`}
             aria-label="Filter Options"
+            aria-expanded={showFilterDrawer}
+            className={`w-12 h-12 rounded-full flex items-center justify-center shrink-0 cursor-pointer border transition-colors ${
+              showFilterDrawer
+                ? 'bg-[var(--color-button)] text-[var(--color-button-text)] border-transparent'
+                : 'bg-[var(--color-surface)] text-[var(--color-text-primary)] border-[var(--color-border)] hover:bg-[var(--color-surface-2)]'
+            }`}
           >
-            <SlidersHorizontal size={18} />
+            <SlidersHorizontal size={19} />
           </button>
         </div>
 
+        {/* ── Advanced filters ──────────────────────────────────────────── */}
         {showFilterDrawer && (
-          <div className="p-6 rounded-[2rem] bg-[var(--color-surface)] animate-fadeIn flex flex-col gap-5 shadow-[var(--shadow-card-val)]">
+          <section className="sk-card p-5 animate-fadeIn flex flex-col gap-5" aria-label="Refine search">
             <div className="flex items-center justify-between">
-              <span className="text-[15px] font-semibold text-[var(--color-text-primary)] flex items-center gap-2">
-                <Filter size={15} className="text-[var(--color-text-primary)]" />
-                <span>Refine Search & Rates</span>
-              </span>
+              <h2 className="sk-section-title">Refine search</h2>
               <button
                 type="button"
-                onClick={() => {
-                  setMaxBudget(9000);
-                  setMaxWalkingMin(15);
-                  setRequireGenerator(false);
-                  setRequireAc(false);
-                }}
-                className="text-[13px] font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition cursor-pointer"
+                onClick={resetAdvanced}
+                className="text-[15px] font-semibold text-[var(--color-accent-ink)] hover:underline cursor-pointer"
               >
-                Reset All
+                Reset all
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-              <div className="flex flex-col gap-1.5">
-                <div className="flex justify-between items-center text-[14px]">
-                  <span className="text-[var(--color-text-secondary)] font-normal">Max Budget</span>
-                  <span className="text-[15px] text-[var(--color-text-primary)] font-semibold tabular-nums">GH₵ {maxBudget.toLocaleString()}</span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div className="flex flex-col gap-2">
+                <div className="flex justify-between items-baseline">
+                  <label htmlFor="max-budget" className="text-[15px] font-semibold">Max budget</label>
+                  <span className="text-[15px] text-[var(--color-accent-ink)] font-bold tabular-nums">GH₵ {maxBudget.toLocaleString()}</span>
                 </div>
                 <input
+                  id="max-budget"
                   type="range"
                   min="2000"
                   max="12000"
                   step="500"
                   value={maxBudget}
                   onChange={(e) => setMaxBudget(Number(e.target.value))}
-                  className="w-full accent-[#181b1f] cursor-pointer"
+                  className="sk-range"
+                  style={{ '--fill': `${((maxBudget - 2000) / (12000 - 2000)) * 100}%` } as React.CSSProperties}
                 />
               </div>
 
-              <div className="flex flex-col gap-1.5">
-                <div className="flex justify-between items-center text-[14px]">
-                  <span className="text-[var(--color-text-secondary)] font-normal">Max Walk</span>
-                  <span className="text-[15px] text-[var(--color-text-primary)] font-semibold tabular-nums">{maxWalkingMin} mins</span>
+              <div className="flex flex-col gap-2">
+                <div className="flex justify-between items-baseline">
+                  <label htmlFor="max-walk" className="text-[15px] font-semibold">Max walk</label>
+                  <span className="text-[15px] text-[var(--color-accent-ink)] font-bold tabular-nums">{maxWalkingMin} mins</span>
                 </div>
                 <input
+                  id="max-walk"
                   type="range"
                   min="3"
                   max="20"
                   step="1"
                   value={maxWalkingMin}
                   onChange={(e) => setMaxWalkingMin(Number(e.target.value))}
-                  className="w-full accent-[#181b1f] cursor-pointer"
+                  className="sk-range"
+                  style={{ '--fill': `${((maxWalkingMin - 3) / (20 - 3)) * 100}%` } as React.CSSProperties}
                 />
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-6 pt-1">
+            <div className="flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
+                aria-pressed={requireGenerator}
                 onClick={() => setRequireGenerator(!requireGenerator)}
-                className={`relative py-2 text-[15px] transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap ${
-                  requireGenerator
-                    ? 'text-[var(--color-text-primary)] font-semibold'
-                    : 'text-[var(--color-text-secondary)] font-normal hover:text-[var(--color-text-primary)]'
-                }`}
+                className="sk-chip"
               >
                 <Zap size={15} />
-                <span>Standby Generator</span>
-                {requireGenerator && (
-                  <span className="absolute bottom-0 left-0 right-0 h-[3px] rounded-full bg-[var(--color-accent-bar)]" />
-                )}
+                Standby generator
               </button>
-
               <button
                 type="button"
+                aria-pressed={requireAc}
                 onClick={() => setRequireAc(!requireAc)}
-                className={`relative py-2 text-[15px] transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap ${
-                  requireAc
-                    ? 'text-[var(--color-text-primary)] font-semibold'
-                    : 'text-[var(--color-text-secondary)] font-normal hover:text-[var(--color-text-primary)]'
-                }`}
+                className="sk-chip"
               >
-                <span>Air Conditioned</span>
-                {requireAc && (
-                  <span className="absolute bottom-0 left-0 right-0 h-[3px] rounded-full bg-[var(--color-accent-bar)]" />
-                )}
+                <Snowflake size={15} />
+                Air conditioned
               </button>
             </div>
-          </div>
+          </section>
         )}
 
-        <div className="overflow-x-auto scrollbar-hide -mx-4 px-4 sm:mx-0 sm:px-0">
-          <div className="flex items-center gap-6 sm:gap-8 pb-1">
-            {CATEGORIES.map((cat) => {
-              const isActive = activeCategory === cat.id;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => setActiveCategory(cat.id)}
-                  className={`relative py-2.5 text-[16px] sm:text-[17px] whitespace-nowrap shrink-0 transition-colors duration-200 cursor-pointer flex items-center ${
-                    isActive
-                      ? 'text-[var(--color-text-primary)] font-semibold'
-                      : 'text-[var(--color-text-secondary)] font-normal hover:text-[var(--color-text-primary)]'
-                  }`}
-                >
-                  <span>{cat.label}</span>
-                  {isActive && (
-                    <span className="absolute bottom-0 left-0 right-0 h-[3px] rounded-full bg-[var(--color-accent-bar)]" />
-                  )}
-                </button>
-              );
-            })}
+        {/* ── Campus chips ──────────────────────────────────────────────── */}
+        <div className="overflow-x-auto scrollbar-hide -mx-5 px-5 sm:mx-0 sm:px-0" role="tablist" aria-label="Campus">
+          <div className="flex items-center gap-2.5 pb-0.5">
+            {CATEGORIES.map((cat) => (
+              <button
+                key={cat.id}
+                type="button"
+                role="tab"
+                aria-selected={activeCategory === cat.id}
+                data-active={activeCategory === cat.id}
+                onClick={() => setActiveCategory(cat.id)}
+                className="sk-chip"
+              >
+                {cat.label}
+              </button>
+            ))}
           </div>
         </div>
 
-        <div id="popular-hostels-section" className="flex items-center justify-between pt-2">
-          <div className="flex items-baseline gap-2">
-            <h2 className="text-[20px] sm:text-[22px] font-semibold text-[var(--color-text-primary)] tracking-[-0.015em]">
-              Popular Hostels
-            </h2>
-            <span className="text-[13px] font-medium text-[var(--color-text-secondary)] tabular-nums">
-              ({filteredProperties.length})
+        {/* ── Section header ────────────────────────────────────────────── */}
+        <div id="popular-hostels-section" className="flex items-center justify-between pt-1">
+          <h2 className="text-[20px] font-bold tracking-[-0.01em]">
+            Popular Hostels
+            <span className="ml-2 text-[14px] font-medium text-[var(--color-text-secondary)] tabular-nums">
+              {filteredProperties.length}
             </span>
-          </div>
+          </h2>
 
           <button
             type="button"
@@ -345,18 +339,19 @@ export const Home: React.FC = () => {
               setActiveCategory('all');
               setSearchQuery('');
             }}
-            className="text-[13px] sm:text-[14px] font-semibold text-[var(--color-text-primary)] hover:underline cursor-pointer"
+            className="text-[15px] font-semibold text-[var(--color-accent-ink)] hover:underline cursor-pointer"
           >
-            View All
+            View all
           </button>
         </div>
 
+        {/* ── Results ───────────────────────────────────────────────────── */}
         {filteredProperties.length === 0 ? (
-          <div className="py-16 text-center rounded-[2.5rem] bg-[var(--color-surface)] p-8 flex flex-col items-center shadow-[var(--shadow-card-val)]">
-            <Building2 size={40} className="text-[var(--color-text-secondary)] mb-3" />
-            <h3 className="text-[18px] font-semibold text-[var(--color-text-primary)]">No hostels matched your filters</h3>
-            <p className="text-[14px] text-[var(--color-text-secondary)] max-w-sm mt-1">
-              Try expanding your search query, increasing your budget, or clearing university filter.
+          <div className="py-14 px-6 text-center flex flex-col items-center">
+            <Building2 size={52} strokeWidth={1.5} className="text-[var(--color-accent)] mb-4" />
+            <h3 className="text-[18px] font-semibold">No hostels matched your filters</h3>
+            <p className="text-[15px] text-[var(--color-text-secondary)] max-w-sm mt-1.5 leading-relaxed">
+              Try widening your search, raising your budget, or clearing the campus filter.
             </p>
             <button
               type="button"
@@ -366,13 +361,13 @@ export const Home: React.FC = () => {
                 setMaxBudget(9000);
                 setMaxWalkingMin(15);
               }}
-              className="mt-4 px-5 py-2.5 rounded-full bg-[#ccff00] hover:bg-[#b8e600] text-[#111315] font-semibold text-[13px] cursor-pointer shadow-md"
+              className="sk-btn mt-5"
             >
-              Reset Filters
+              Reset filters
             </button>
           </div>
         ) : (
-          <div className="flex flex-col gap-8 sm:gap-10">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {filteredProperties.map((property, idx) => (
               <HostelCard
                 key={property.id}

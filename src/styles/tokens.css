@@ -1,144 +1,157 @@
 /* src/styles/tokens.css */
 /* ─────────────────────────────────────────────────────────────────────────── */
-/* HAVEN · SKYCOBE Campus Living Design System Tokens                          */
-/* Light Theme (Mineral Alabaster + Electric Lemon Green #ccff00)            */
-/* Ash Theme (Signature Ash #bababa + Electric Lemon Green #ccff00)            */
+/* SKYCOBE Design System Tokens                                                */
+/* Adapted from the Tap N Go GH app: Figtree type, emerald green, white cards  */
+/* with hairline borders on a soft grey canvas, pill-shaped primary actions.   */
+/*                                                                             */
+/* Token NAMES are unchanged from the previous system so every component keeps */
+/* working — only the values (and a few additions) changed.                    */
 /* ─────────────────────────────────────────────────────────────────────────── */
 
 :root,
 [data-theme="light"] {
-  /* ── Light Theme: Mineral Alabaster & Lemon Green ──────────────────────── */
-  --color-bg:               #f4f5f2; /* Soft mineral off-white harmonized for #ccff00 */
-  --color-surface:          #ffffff; /* Crisp borderless white card surface */
-  --color-surface-2:        #eaede7; /* Pale botanical stone chip / input surface */
-  --color-surface-hover:    #e1e5dd; /* Hover fill for stone chips & buttons */
+  /* ── Canvas & surfaces ─────────────────────────────────────────────────── */
+  --color-bg:               #f4f5f5; /* soft grey canvas — cards pop off it */
+  --color-surface:          #ffffff; /* card surface */
+  --color-surface-2:        #f1f3f3; /* inputs, chips, inset rows */
+  --color-surface-hover:    #e8ebeb;
   --color-elevated:         #ffffff;
-  --color-cover-fade:       #f4f5f2;
-  --color-overlay:          rgba(17, 19, 21, 0.55);
+  --color-cover-fade:       #f4f5f5;
+  --color-overlay:          rgba(20, 24, 26, 0.55);
 
-  /* ── Contrast Islands (Nav dock, selected tiers, overlay anchors) ──────── */
-  --color-island-bg:        #181b1f;
-  --color-island-hover:     #24282e;
+  /* ── Contrast islands (dark chips / overlays) ──────────────────────────── */
+  --color-island-bg:        #1f2427;
+  --color-island-hover:     #2a3034;
   --color-island-text:      #ffffff;
-  --color-island-muted:     #b4bcc6;
+  --color-island-muted:     #b4bcc2;
 
-  /* ── Modal Surfaces (Crisp white modal in Light theme) ─────────────────── */
+  /* ── Modal surfaces ────────────────────────────────────────────────────── */
   --color-modal-bg:         #ffffff;
-  --color-modal-header:     #f4f5f2;
-  --color-modal-inset:      #f1f3ee;
-  --color-modal-inset-hover:#e7eae2;
-  --color-modal-text:       #111315;
-  --color-modal-subtext:    #4b525c;
-  --color-modal-accent:     #435900; /* High-contrast olive-lime ink on light surfaces */
+  --color-modal-header:     #ffffff;
+  --color-modal-inset:      #f4f5f5;
+  --color-modal-inset-hover:#eaeded;
+  --color-modal-text:       #1f2327;
+  --color-modal-subtext:    #6b737a;
+  --color-modal-accent:     #00875d;
 
-  /* ── Borders & Hairlines (Borderless Aesthetic) ────────────────────────── */
-  --color-border:           transparent;
-  --color-border-subtle:    transparent;
-  --color-border-strong:    transparent;
+  /* ── Hairline borders (the reference app's signature) ──────────────────── */
+  --color-border:           #e6e9e9;
+  --color-border-subtle:    #eef0f0;
+  --color-border-strong:    #d3d8d8;
 
-  /* ── Typography (3-Tier Slate/Charcoal Ink Hierarchy) ──────────────────── */
-  --color-text-primary:     #111315;
-  --color-text-secondary:   #4b525c;
-  --color-text-muted-card:  #4b525c;
-  --color-text-disabled:    #6f7782;
+  /* ── Text ──────────────────────────────────────────────────────────────── */
+  --color-text-primary:     #1f2327;
+  --color-text-secondary:   #6b737a;
+  --color-text-muted-card:  #6b737a;
+  --color-text-disabled:    #b9bfc3; /* placeholders */
   --color-text-inverse:     #ffffff;
-  --color-heading:          #111315;
+  --color-heading:          #1f2327;
 
-  /* ── Brand Signature Accent (Electric Lemon Green) ─────────────────────── */
-  --color-accent:           #ccff00;
-  --color-accent-hover:     #b8e600;
-  --color-accent-bar:       #b0dc00; /* Crisp lemon-green underline on light alabaster */
-  --color-accent-muted:     #ecf4cb;
-  --color-accent-ink:       #435900;
-  --color-accent-text:      #111315;
+  /* ── Brand: Emerald ────────────────────────────────────────────────────── */
+  --color-accent:           #00b37a; /* icons, fills, rings, active states     */
+  --color-accent-hover:     #009e6b;
+  --color-accent-bar:       #00b37a; /* tab underline                          */
+  --color-accent-muted:     #e1f5ec; /* mint tint — active nav pill, chips     */
+  --color-accent-ink:       #00875d; /* green TEXT on white (AA 4.5:1)         */
+  --color-accent-text:      #ffffff;
+  --color-on-accent:        #ffffff;
 
-  /* ── Secondary Highlight ───────────────────────────────────────────────── */
-  --color-highlight:        #ccff00;
-  --color-highlight-muted:  #ecf4cb;
-  --color-on-highlight:     #111315;
+  /* ── Secondary highlight (kept for compatibility) ──────────────────────── */
+  --color-highlight:        #00b37a;
+  --color-highlight-muted:  #e1f5ec;
+  --color-on-highlight:     #ffffff;
 
-  /* ── Functional Status Tones ───────────────────────────────────────────── */
-  --color-success:          #15803d;
+  /* ── Status ────────────────────────────────────────────────────────────── */
+  --color-success:          #00875d;
   --color-warning:          #b45309;
-  --color-error:            #b91c1c;
+  --color-error:            #d92d20;
+  --color-error-muted:      #fdecea;
   --color-info:             #0369a1;
+  --color-required:         #e5242b; /* red asterisk on required labels */
 
-  /* ── Component Surfaces ────────────────────────────────────────────────── */
-  --color-nav-bg:           rgba(24, 27, 31, 0.96);
+  /* ── Components ────────────────────────────────────────────────────────── */
+  --color-nav-bg:           rgba(255, 255, 255, 0.97);
   --color-card-bg:          #ffffff;
-  --color-input-bg:         #eaede7;
-  --color-header-bg:        rgba(244, 245, 242, 0.94);
+  --color-input-bg:         #ffffff;
+  --color-header-bg:        rgba(244, 245, 245, 0.94);
 
-  /* ── Primary Action Buttons (Zero Lemon Glow — Crisp Neutral Shadows) ──── */
-  --color-button:           #ccff00;
-  --color-button-hover:     #b8e600;
-  --color-button-text:      #111315;
-  --shadow-button:          0 4px 14px rgba(17, 19, 21, 0.12);
-  --shadow-widget-val:      0 2px 10px rgba(17, 19, 21, 0.05);
-  --shadow-card-val:        0 12px 32px rgba(17, 19, 21, 0.07);
-  --shadow-float-val:       0 16px 40px rgba(17, 19, 21, 0.14);
+  /* ── Primary action (white text on this = 4.5:1) ───────────────────────── */
+  --color-button:           #00875d;
+  --color-button-hover:     #007a54;
+  --color-button-text:      #ffffff;
+  --shadow-button:          0 6px 16px rgba(0, 135, 93, 0.22);
+  --shadow-widget-val:      0 1px 2px rgba(20, 24, 26, 0.04);
+  --shadow-card-val:        0 1px 2px rgba(20, 24, 26, 0.04);
+  --shadow-float-val:       0 12px 32px rgba(20, 24, 26, 0.12);
+
+  /* ── Shape ─────────────────────────────────────────────────────────────── */
+  --radius-card:            16px;
+  --radius-input:           12px;
+  --radius-pill:            999px;
 }
 
 [data-theme="dark"] {
-  /* ── Ash Theme: Signature Ash Silver (#bababa) & Lemon Green ───────────── */
-  --color-bg:               #bababa;
-  --color-surface:          #d2d2d2;
-  --color-surface-2:        #dcdcdc;
-  --color-surface-hover:    #e5e5e5;
-  --color-elevated:         #e4e4e4;
-  --color-cover-fade:       #bababa;
-  --color-overlay:          rgba(20, 22, 25, 0.65);
+  --color-bg:               #0e1211;
+  --color-surface:          #171c1b;
+  --color-surface-2:        #1e2524;
+  --color-surface-hover:    #273030;
+  --color-elevated:         #1c2221;
+  --color-cover-fade:       #0e1211;
+  --color-overlay:          rgba(0, 0, 0, 0.65);
 
-  --color-island-bg:        #22252a;
-  --color-island-hover:     #2d3138;
+  --color-island-bg:        #0a0d0c;
+  --color-island-hover:     #1e2524;
   --color-island-text:      #ffffff;
-  --color-island-muted:     #cbd5e1;
+  --color-island-muted:     #a3aeab;
 
-  --color-modal-bg:         #24282c;
-  --color-modal-header:     #1a1d20;
-  --color-modal-inset:      #1d2125;
-  --color-modal-inset-hover:#262b32;
-  --color-modal-text:       #ffffff;
-  --color-modal-subtext:    #cbd5e1;
-  --color-modal-accent:     #ccff00;
+  --color-modal-bg:         #171c1b;
+  --color-modal-header:     #171c1b;
+  --color-modal-inset:      #1e2524;
+  --color-modal-inset-hover:#273030;
+  --color-modal-text:       #eef2f1;
+  --color-modal-subtext:    #9aa6a3;
+  --color-modal-accent:     #2fd39b;
 
-  --color-border:           transparent;
-  --color-border-subtle:    transparent;
-  --color-border-strong:    transparent;
+  --color-border:           #2a3332;
+  --color-border-subtle:    #222a29;
+  --color-border-strong:    #3a4544;
 
-  --color-text-primary:     #111315;
-  --color-text-secondary:   #3b4048;
-  --color-text-muted-card:  #4b525c;
-  --color-text-disabled:    #5c636e;
-  --color-text-inverse:     #ffffff;
-  --color-heading:          #111315;
+  --color-text-primary:     #eef2f1;
+  --color-text-secondary:   #9aa6a3;
+  --color-text-muted-card:  #9aa6a3;
+  --color-text-disabled:    #5f6b68;
+  --color-text-inverse:     #0e1211;
+  --color-heading:          #eef2f1;
 
-  --color-accent:           #ccff00;
-  --color-accent-hover:     #b8e600;
-  --color-accent-bar:       #ccff00;
-  --color-accent-muted:     rgba(204, 255, 0, 0.25);
-  --color-accent-ink:       #111315;
-  --color-accent-text:      #111315;
+  --color-accent:           #19c98f;
+  --color-accent-hover:     #2fd39b;
+  --color-accent-bar:       #19c98f;
+  --color-accent-muted:     rgba(25, 201, 143, 0.16);
+  --color-accent-ink:       #2fd39b;
+  --color-accent-text:      #04130d;
+  --color-on-accent:        #04130d;
 
-  --color-highlight:        #ccff00;
-  --color-highlight-muted:  rgba(204, 255, 0, 0.25);
-  --color-on-highlight:     #111315;
+  --color-highlight:        #19c98f;
+  --color-highlight-muted:  rgba(25, 201, 143, 0.16);
+  --color-on-highlight:     #04130d;
 
-  --color-success:          #15803d;
-  --color-warning:          #b45309;
-  --color-error:            #b91c1c;
-  --color-info:             #0369a1;
+  --color-success:          #2fd39b;
+  --color-warning:          #f5a524;
+  --color-error:            #ff6b61;
+  --color-error-muted:      rgba(255, 107, 97, 0.14);
+  --color-info:             #5eb8f0;
+  --color-required:         #ff6b61;
 
-  --color-nav-bg:           rgba(30, 33, 38, 0.95);
-  --color-card-bg:          #d2d2d2;
-  --color-input-bg:         #dcdcdc;
-  --color-header-bg:        rgba(186, 186, 186, 0.94);
+  --color-nav-bg:           rgba(23, 28, 27, 0.97);
+  --color-card-bg:          #171c1b;
+  --color-input-bg:         #171c1b;
+  --color-header-bg:        rgba(14, 18, 17, 0.94);
 
-  --color-button:           #ccff00;
-  --color-button-hover:     #b8e600;
-  --color-button-text:      #111315;
-  --shadow-button:          0 6px 20px rgba(0, 0, 0, 0.16);
-  --shadow-widget-val:      0 2px 10px rgba(0, 0, 0, 0.06);
-  --shadow-card-val:        0 10px 30px rgba(0, 0, 0, 0.12);
-  --shadow-float-val:       0 16px 40px rgba(0, 0, 0, 0.20);
+  --color-button:           #19c98f;
+  --color-button-hover:     #2fd39b;
+  --color-button-text:      #04130d;
+  --shadow-button:          0 6px 18px rgba(25, 201, 143, 0.25);
+  --shadow-widget-val:      none;
+  --shadow-card-val:        none;
+  --shadow-float-val:       0 14px 36px rgba(0, 0, 0, 0.5);
 }

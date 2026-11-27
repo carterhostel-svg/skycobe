@@ -33,39 +33,35 @@ export const Saved: React.FC = () => {
 
   return (
     <div className="w-full min-h-screen bg-[var(--color-bg)] text-[var(--color-text-primary)] font-sans">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-6 pb-36 flex flex-col gap-8">
-        
-        <div className="flex items-center justify-between pb-2">
+      <div className="max-w-5xl mx-auto px-5 sm:px-6 pt-6 pb-32 flex flex-col gap-5">
+
+        <header className="flex items-center justify-between gap-3">
           <div>
-            <span className="text-[12px] font-medium text-[var(--color-text-secondary)] block mb-0.5">
-              Shortlist
-            </span>
-            <div className="flex items-baseline gap-2">
-              <h1 className="text-[22px] sm:text-[24px] font-semibold text-[var(--color-text-primary)] tracking-[-0.015em]">
-                Saved Hostels
-              </h1>
+            <p className="text-[13px] text-[var(--color-text-secondary)] leading-tight">Shortlist</p>
+            <h1 className="text-[24px] font-bold tracking-[-0.015em] leading-tight">
+              Saved hostels
               {savedList.length > 0 && (
-                <span className="text-[13px] font-medium text-[var(--color-text-secondary)] tabular-nums">
-                  ({savedList.length})
+                <span className="ml-2 text-[14px] font-medium text-[var(--color-text-secondary)] tabular-nums align-middle">
+                  {savedList.length}
                 </span>
               )}
-            </div>
+            </h1>
           </div>
 
           {savedList.length > 0 && (
             <button
               type="button"
               onClick={handleClearAll}
-              className="px-4 py-2 text-[13px] font-medium text-[#b91c1c] hover:text-[#991b1b] hover:bg-red-600/10 rounded-full transition-colors cursor-pointer flex items-center gap-1.5"
+              className="sk-btn sk-btn-sm sk-btn-danger-soft"
             >
-              <Trash2 size={14} />
-              <span>Clear</span>
+              <Trash2 size={15} />
+              Clear all
             </button>
           )}
-        </div>
+        </header>
 
         {savedList.length > 0 ? (
-          <div className="flex flex-col gap-8 sm:gap-10">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {savedList.map((property) => (
               <HostelCard
                 key={property.id}
@@ -78,21 +74,19 @@ export const Saved: React.FC = () => {
             ))}
           </div>
         ) : (
-          <div className="py-20 text-center rounded-[2.5rem] bg-[var(--color-surface)] p-8 flex flex-col items-center shadow-[var(--shadow-card-val)]">
-            <div className="w-16 h-16 rounded-full bg-[var(--color-surface-2)] flex items-center justify-center text-[var(--color-text-primary)] mb-4">
-              <Heart size={26} className="text-[var(--color-text-primary)]" />
-            </div>
-            <h2 className="text-[18px] font-semibold text-[var(--color-text-primary)]">No saved hostels yet</h2>
-            <p className="text-[14px] text-[var(--color-text-secondary)] max-w-sm mt-2 leading-relaxed">
-              Browse student hostels across Legon, Ayeduase, and Cape Coast and tap the heart icon to shortlist.
+          <div className="pt-20 pb-10 px-6 text-center flex flex-col items-center">
+            <Heart size={56} strokeWidth={1.5} className="text-[var(--color-accent)] mb-4" />
+            <h2 className="text-[18px] font-semibold">You have no saved hostels</h2>
+            <p className="text-[15px] text-[var(--color-text-secondary)] max-w-xs mt-1.5 leading-relaxed">
+              Browse student hostels across Legon, Ayeduase and Cape Coast, then tap the heart to shortlist.
             </p>
             <button
               type="button"
               onClick={() => navigate('/')}
-              className="mt-6 px-6 py-3 rounded-full bg-[#ccff00] hover:bg-[#b8e600] text-[#111315] font-semibold text-[14px] transition cursor-pointer flex items-center gap-2 shadow-md"
+              className="sk-btn mt-6"
             >
-              <Compass size={16} />
-              <span>Explore Hostels</span>
+              <Compass size={18} />
+              Explore hostels
             </button>
           </div>
         )}

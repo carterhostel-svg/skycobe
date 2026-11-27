@@ -160,7 +160,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
 
           {/* Location */}
           <div className="flex items-center gap-1.5 text-xs text-slate-400 font-semibold uppercase tracking-wider mt-1.5">
-            <MapPin size={13} className="shrink-0 text-[#ccff00]" />
+            <MapPin size={13} className="shrink-0 text-[var(--color-accent)]" />
             <span className="truncate">{formatSimpleLocation(property.loc)}</span>
           </div>
 

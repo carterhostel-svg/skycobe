@@ -2,7 +2,7 @@ import { useNavigate } from "react-router-dom";
 import React, { useState, useEffect } from "react";
 import { Pannellum } from "pannellum-react";
 import {
-  ChevronLeft,
+  ArrowLeft,
   Phone,
   ShieldCheck,
   Star,
@@ -128,31 +128,15 @@ export const Details: React.FC = () => {
     }
   };
 
+  const isPanoView = currentImg >= (property.images?.length || 1);
+
   return (
     <div className="w-full min-h-screen bg-[var(--color-bg)] text-[var(--color-text-primary)]">
-      <div className="max-w-2xl mx-auto px-4 sm:px-6 pt-4 pb-36 flex flex-col gap-6">
+      <div className="max-w-2xl mx-auto px-5 sm:px-6 pt-4 pb-40 flex flex-col gap-6">
 
-        <div className="flex items-center justify-between z-20">
-          <button
-            type="button"
-            onClick={() => navigate(-1)}
-            className="w-12 h-12 rounded-full bg-[var(--color-surface)] flex items-center justify-center text-[var(--color-text-primary)] hover:bg-[var(--color-surface-hover)] transition cursor-pointer shadow-[var(--shadow-widget-val)]"
-            aria-label="Back"
-          >
-            <ChevronLeft size={22} />
-          </button>
-
-          <VaporFavoriteButton
-            isSaved={isSaved}
-            size="lg"
-            tone="surface"
-            ariaLabel={isSaved ? "Remove from wishlist" : "Save to wishlist"}
-            onToggle={() => toggleSave(property.id)}
-          />
-        </div>
-
-        <div className="relative w-full h-[340px] sm:h-[400px] rounded-[2.5rem] overflow-hidden bg-[#1e2126] shadow-[0_16px_42px_rgba(0,0,0,0.18)]">
-          {currentImg >= (property.images?.length || 1) ? (
+        {/* ── Hero ─────────────────────────────────────────────────────── */}
+        <div className="relative w-full h-[300px] sm:h-[380px] rounded-[20px] overflow-hidden bg-[var(--color-island-bg)] border border-[var(--color-border)]">
+          {isPanoView ? (
             <Pannellum
               width="100%"
               height="100%"
@@ -166,38 +150,59 @@ export const Details: React.FC = () => {
             <img
               src={allMedia[currentImg]}
               alt={property.name}
-              className="w-full h-full object-cover transition-transform duration-500"
+              className="w-full h-full object-cover"
             />
           )}
 
-          <div className="absolute inset-0 bg-gradient-to-t from-[#141619] via-[#141619]/50 to-transparent pointer-events-none" />
+          <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/35 to-transparent pointer-events-none" />
 
-          {currentImg >= (property.images?.length || 1) && (
-            <div className="absolute top-4 left-4 px-3.5 py-1.5 rounded-full text-[12px] font-semibold bg-[#ccff00] text-[#111315] shadow-lg">
-              360° Interactive View
-            </div>
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            className="absolute top-3 left-3 z-10 w-11 h-11 rounded-full bg-white/95 text-[#1f2327] flex items-center justify-center shadow-sm cursor-pointer hover:bg-white transition-colors"
+            aria-label="Back"
+          >
+            <ArrowLeft size={22} />
+          </button>
+
+          <div className="absolute top-2.5 right-2.5 z-10">
+            <VaporFavoriteButton
+              isSaved={isSaved}
+              size="lg"
+              tone="overlay"
+              ariaLabel={isSaved ? "Remove from wishlist" : "Save to wishlist"}
+              onToggle={() => toggleSave(property.id)}
+            />
+          </div>
+
+          {isPanoView && (
+            <span className="absolute bottom-3 left-3 z-10 px-3.5 h-8 inline-flex items-center rounded-full text-[13px] font-semibold bg-[var(--color-button)] text-[var(--color-button-text)] shadow-md pointer-events-none">
+              360° interactive view
+            </span>
           )}
+        </div>
 
-          <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between gap-4 z-10">
-            <div className="flex-1 pr-2">
-              <span className="text-[13px] font-normal text-slate-300 block mb-0.5">
-                {formatSimpleLocation(property.loc)}
-              </span>
-              <h1 className="text-[22px] sm:text-[26px] font-semibold text-white tracking-[-0.015em] leading-snug drop-shadow-md">
-                {property.name}
-              </h1>
+        {/* ── Title + price ────────────────────────────────────────────── */}
+        <div className="flex items-start justify-between gap-4 -mt-1">
+          <div className="min-w-0">
+            <h1 className="text-[24px] sm:text-[26px] font-bold tracking-[-0.015em] leading-tight">
+              {property.name}
+            </h1>
+            <p className="flex items-center gap-1.5 mt-1.5 text-[15px] text-[var(--color-text-secondary)]">
+              <MapPin size={15} className="shrink-0 text-[var(--color-accent)]" />
+              {formatSimpleLocation(property.loc)}
+            </p>
+          </div>
+          <div className="text-right shrink-0">
+            <div className="text-[24px] sm:text-[26px] font-bold tabular-nums leading-tight text-[var(--color-accent-ink)]">
+              {formatPrice(property.priceNum, '')}
             </div>
-
-            <div className="text-right shrink-0">
-              <div className="text-[22px] sm:text-[26px] font-semibold text-[#ccff00] tracking-[-0.015em] tabular-nums">
-                {formatPrice(property.priceNum, '')}
-              </div>
-              <span className="text-[12px] font-normal text-slate-300 block">/ semester</span>
-            </div>
+            <span className="text-[13px] text-[var(--color-text-secondary)]">per semester</span>
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-3">
+        {/* ── Media thumbnails ─────────────────────────────────────────── */}
+        <div className="grid grid-cols-3 gap-3 -mt-1">
           {allMedia.slice(0, 3).map((media, idx) => {
             const isPano = idx >= (property.images?.length || 1);
             const isSelected = currentImg === idx;
@@ -206,20 +211,18 @@ export const Details: React.FC = () => {
                 key={idx}
                 type="button"
                 onClick={() => setCurrentImg(idx)}
-                className={`relative h-20 rounded-2xl overflow-hidden transition-all cursor-pointer group ${
+                aria-label={isPano ? '360 degree view' : `Photo ${idx + 1}`}
+                aria-pressed={isSelected}
+                className={`relative h-20 rounded-[14px] overflow-hidden cursor-pointer transition-all ${
                   isSelected
-                    ? "ring-2 ring-[var(--color-text-primary)] shadow-md scale-[1.02]"
-                    : "opacity-80 hover:opacity-100 hover:scale-[1.01]"
+                    ? "ring-2 ring-[var(--color-accent)] ring-offset-2 ring-offset-[var(--color-bg)]"
+                    : "opacity-75 hover:opacity-100"
                 }`}
               >
-                <img
-                  src={media}
-                  alt={`Thumbnail ${idx + 1}`}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                />
+                <img src={media} alt="" className="w-full h-full object-cover" />
                 {isPano && (
-                  <span className="absolute inset-0 bg-[#141619]/60 flex items-center justify-center text-[11px] font-medium text-white">
-                    360° View
+                  <span className="absolute inset-0 bg-black/55 flex items-center justify-center text-[12px] font-semibold text-white">
+                    360° view
                   </span>
                 )}
               </button>
@@ -227,156 +230,126 @@ export const Details: React.FC = () => {
           })}
         </div>
 
+        {/* ── Quick stats ──────────────────────────────────────────────── */}
         <div className="grid grid-cols-3 gap-3">
-          <div className="bg-[var(--color-surface)] rounded-2xl p-3.5 flex items-center gap-3 shadow-[var(--shadow-widget-val)]">
-            <div className="w-8 h-8 rounded-full bg-[#ccff00] text-[#111315] flex items-center justify-center shrink-0">
-              <Clock size={16} strokeWidth={2.2} />
-            </div>
-            <div className="flex flex-col min-w-0">
-              <span className="text-[14px] font-semibold text-[var(--color-text-primary)] truncate tabular-nums">
-                {property.walkingMin ? `${property.walkingMin} mins` : '6-10 min'}
+          {[
+            { icon: Clock, value: property.walkingMin ? `${property.walkingMin} mins` : '6-10 min', label: 'Walk' },
+            { icon: MapPin, value: property.walkingMin ? `${property.walkingMin * 60}m` : '350m', label: 'Distance' },
+            { icon: Star, value: `${property.rating}`, label: 'Rating', fill: true },
+          ].map(({ icon: Icon, value, label, fill }) => (
+            <div key={label} className="sk-card p-3.5 flex flex-col items-start gap-2.5">
+              <span className="w-9 h-9 rounded-full bg-[var(--color-accent-muted)] text-[var(--color-accent-ink)] flex items-center justify-center">
+                <Icon size={17} strokeWidth={2.1} className={fill ? 'fill-current' : ''} />
               </span>
-              <span className="text-[12px] text-[var(--color-text-secondary)] font-normal truncate">Duration</span>
-            </div>
-          </div>
-
-          <div className="bg-[var(--color-surface)] rounded-2xl p-3.5 flex items-center gap-3 shadow-[var(--shadow-widget-val)]">
-            <div className="w-8 h-8 rounded-full bg-[#ccff00] text-[#111315] flex items-center justify-center shrink-0">
-              <MapPin size={16} strokeWidth={2.2} />
-            </div>
-            <div className="flex flex-col min-w-0">
-              <span className="text-[14px] font-semibold text-[var(--color-text-primary)] truncate tabular-nums">
-                {property.walkingMin ? `${property.walkingMin * 60}m` : '350m'}
+              <span className="flex flex-col min-w-0">
+                <span className="text-[16px] font-bold tabular-nums truncate leading-tight">{value}</span>
+                <span className="text-[13px] text-[var(--color-text-secondary)]">{label}</span>
               </span>
-              <span className="text-[12px] text-[var(--color-text-secondary)] font-normal truncate">Distance</span>
             </div>
-          </div>
-
-          <div className="bg-[var(--color-surface)] rounded-2xl p-3.5 flex items-center gap-3 shadow-[var(--shadow-widget-val)]">
-            <div className="w-8 h-8 rounded-full bg-[#ccff00] text-[#111315] flex items-center justify-center shrink-0">
-              <Star size={16} strokeWidth={2.2} className="fill-[#111315]" />
-            </div>
-            <div className="flex flex-col min-w-0">
-              <span className="text-[14px] font-semibold text-[var(--color-text-primary)] truncate tabular-nums">
-                {property.rating}★
-              </span>
-              <span className="text-[12px] text-[var(--color-text-secondary)] font-normal truncate">Rating</span>
-            </div>
-          </div>
+          ))}
         </div>
 
-        <div className="flex flex-col gap-2.5">
-          <h2 className="text-[18px] sm:text-[20px] font-semibold text-[var(--color-text-primary)] tracking-[-0.01em]">
-            About hostel
-          </h2>
-          <p className="text-[14px] sm:text-[15px] text-[var(--color-text-secondary)] leading-relaxed font-normal">
-            {property.desc || 
+        {/* ── About ────────────────────────────────────────────────────── */}
+        <section className="flex flex-col gap-2.5">
+          <h2 className="sk-section-title">About this hostel</h2>
+          <p className="text-[15px] text-[var(--color-text-secondary)] leading-relaxed">
+            {property.desc ||
               `${property.name} offers premium student accommodation designed for academic focus, comfort, and peace of mind.`}
           </p>
+          <span className="sk-badge self-start">
+            <ShieldCheck size={14} />
+            Verified campus residence
+          </span>
+        </section>
 
-          <div className="flex items-center gap-2 pt-1">
-            <span className="inline-flex items-center gap-1.5 text-[#15803d] text-[13px] font-medium">
-              <ShieldCheck size={15} />
-              <span>Verified Campus Residence</span>
-            </span>
-          </div>
-        </div>
+        {/* ── Room tiers ───────────────────────────────────────────────── */}
+        <section className="flex flex-col gap-3">
+          <h2 className="sk-section-title">Available room tiers</h2>
 
-        <div className="flex flex-col gap-3 pt-2">
-          <h3 className="text-[16px] font-semibold text-[var(--color-text-primary)] tracking-[-0.01em]">
-            Available Room Tiers
-          </h3>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="flex flex-col gap-3" role="radiogroup" aria-label="Room tier">
             {roomsToDisplay.map((room: any, idx: number) => {
               const isSelected = activeRoomMode === idx;
               return (
                 <button
                   key={idx}
                   type="button"
+                  role="radio"
+                  aria-checked={isSelected}
                   onClick={() => setActiveRoomMode(idx)}
-                  className={`p-4 rounded-2xl text-left transition-all cursor-pointer flex flex-col justify-between min-h-[110px] ${
+                  className={`w-full p-4 rounded-[var(--radius-card)] text-left cursor-pointer flex items-center gap-4 border-2 transition-colors ${
                     isSelected
-                      ? "bg-[var(--color-island-bg)] text-white shadow-lg ring-2 ring-[#ccff00]"
-                      : "bg-[var(--color-surface)] hover:bg-[var(--color-surface-hover)] text-[var(--color-text-primary)] shadow-[var(--shadow-widget-val)]"
+                      ? "border-[var(--color-accent)] bg-[var(--color-accent-muted)]"
+                      : "border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-border-strong)]"
                   }`}
                 >
-                  <div>
-                    <div className={`text-[14px] font-semibold flex items-center justify-between ${isSelected ? 'text-white' : 'text-[var(--color-text-primary)]'}`}>
-                      <span>{room.name}</span>
-                      {isSelected && <span className="w-2 h-2 rounded-full bg-[#ccff00]" />}
-                    </div>
-                    <span className={`text-[12px] font-normal block mt-1 ${isSelected ? 'text-slate-300' : 'text-[var(--color-text-secondary)]'}`}>
-                      {room.occ} • {room.size}
-                    </span>
-                  </div>
+                  <span
+                    className={`w-6 h-6 rounded-full shrink-0 flex items-center justify-center border-2 ${
+                      isSelected
+                        ? "bg-[var(--color-accent)] border-[var(--color-accent)] text-[var(--color-on-accent)]"
+                        : "border-[var(--color-border-strong)]"
+                    }`}
+                  >
+                    {isSelected && <Check size={14} strokeWidth={3} />}
+                  </span>
 
-                  <div className="mt-3 flex items-baseline justify-between">
-                    <span className={`text-[15px] font-semibold tabular-nums ${isSelected ? 'text-[#ccff00]' : 'text-[var(--color-text-primary)]'}`}>
-                      {room.price}
+                  <span className="flex-1 min-w-0">
+                    <span className="block text-[16px] font-semibold leading-snug">{room.name}</span>
+                    <span className="block text-[13px] text-[var(--color-text-secondary)] mt-0.5">
+                      {room.occ} · {room.size}
                     </span>
-                    <span className={`text-[11px] font-medium ${isSelected ? 'text-emerald-400' : 'text-[#15803d]'}`}>
-                      {room.avail}
-                    </span>
-                  </div>
+                  </span>
+
+                  <span className="text-right shrink-0">
+                    <span className="block text-[16px] font-bold tabular-nums">{room.price}</span>
+                    <span className="block text-[12px] font-semibold text-[var(--color-accent-ink)]">{room.avail}</span>
+                  </span>
                 </button>
               );
             })}
           </div>
-        </div>
+        </section>
 
-        <div className="p-5 rounded-2xl bg-[var(--color-surface)] flex flex-col gap-3 shadow-[var(--shadow-widget-val)]">
-          <span className="text-[13px] font-medium text-[var(--color-text-secondary)]">
-            Included Hostel Amenities
-          </span>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-[13px]">
-            <div className="flex items-center gap-2 text-[var(--color-text-primary)] font-medium">
-              <span className="w-6 h-6 rounded-full bg-[var(--color-island-bg)] flex items-center justify-center shrink-0">
-                <Zap size={13} className="text-[#ccff00]" />
-              </span>
-              <span>Standby Generator</span>
-            </div>
-            <div className="flex items-center gap-2 text-[var(--color-text-primary)] font-medium">
-              <span className="w-6 h-6 rounded-full bg-[var(--color-island-bg)] flex items-center justify-center shrink-0">
-                <Droplets size={13} className="text-sky-400" />
-              </span>
-              <span>Borehole Water</span>
-            </div>
-            <div className="flex items-center gap-2 text-[var(--color-text-primary)] font-medium">
-              <span className="w-6 h-6 rounded-full bg-[var(--color-island-bg)] flex items-center justify-center shrink-0">
-                <Wifi size={13} className="text-indigo-300" />
-              </span>
-              <span>Wi-Fi Internet</span>
-            </div>
-            <div className="flex items-center gap-2 text-[var(--color-text-primary)] font-medium">
-              <span className="w-6 h-6 rounded-full bg-[var(--color-island-bg)] flex items-center justify-center shrink-0">
-                <ShieldCheck size={13} className="text-emerald-400" />
-              </span>
-              <span>24/7 Security</span>
-            </div>
+        {/* ── Amenities ────────────────────────────────────────────────── */}
+        <section className="sk-card p-5 flex flex-col gap-4">
+          <h2 className="sk-section-title">Included amenities</h2>
+          <div className="grid grid-cols-2 gap-x-4 gap-y-4">
+            {[
+              { icon: Zap, label: 'Standby generator' },
+              { icon: Droplets, label: 'Borehole water' },
+              { icon: Wifi, label: 'Wi-Fi internet' },
+              { icon: ShieldCheck, label: '24/7 security' },
+            ].map(({ icon: Icon, label }) => (
+              <div key={label} className="flex items-center gap-3 text-[15px] font-medium">
+                <span className="w-9 h-9 rounded-full bg-[var(--color-accent-muted)] text-[var(--color-accent-ink)] flex items-center justify-center shrink-0">
+                  <Icon size={17} />
+                </span>
+                <span>{label}</span>
+              </div>
+            ))}
           </div>
-        </div>
+        </section>
 
       </div>
 
-      <div className="fixed bottom-0 left-0 right-0 z-40 bg-[var(--color-header-bg)] backdrop-blur-2xl py-4 px-4 sm:px-6 shadow-[0_-10px_30px_rgba(0,0,0,0.08)]">
-        <div className="max-w-2xl mx-auto flex items-center gap-3">
+      {/* ── Docked action bar ───────────────────────────────────────────── */}
+      <div className="fixed bottom-0 inset-x-0 z-40 bg-[var(--color-nav-bg)] backdrop-blur-xl border-t border-[var(--color-border)] px-5 sm:px-6 pt-3 pb-safe">
+        <div className="max-w-2xl mx-auto flex items-center gap-3 pb-3">
           <button
             type="button"
             onClick={handleShare}
-            className="w-14 h-14 rounded-full bg-[var(--color-surface)] flex items-center justify-center text-[var(--color-text-primary)] hover:bg-[var(--color-surface-hover)] transition cursor-pointer shadow-[var(--shadow-widget-val)] shrink-0"
+            className="w-12 h-12 rounded-full border border-[var(--color-border-strong)] flex items-center justify-center text-[var(--color-text-primary)] hover:bg-[var(--color-surface-2)] transition-colors cursor-pointer shrink-0"
             aria-label="Share property"
             title="Share property"
           >
-            <Share2 size={20} className="text-[var(--color-text-primary)]" />
+            <Share2 size={20} />
           </button>
 
           <button
             type="button"
             onClick={() => setBookingModalOpen(true)}
-            className="flex-1 py-4 px-6 rounded-full bg-[#ccff00] hover:bg-[#b8e600] text-[#111315] font-semibold text-[15px] tracking-normal transition-all duration-200 transform hover:scale-[1.02] active:scale-98 shadow-[var(--shadow-button)] cursor-pointer flex items-center justify-center gap-2"
+            className="sk-btn sk-btn-block flex-1"
           >
-            <span>Book Now</span>
+            Book now
           </button>
         </div>
       </div>

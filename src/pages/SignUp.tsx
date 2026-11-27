@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { motion, AnimatePresence } from "motion/react";
-import { Mail, Eye, EyeOff, User, Lock, ArrowLeft, Gift, GraduationCap, Hotel } from "lucide-react";
+import { Eye, EyeOff, ArrowLeft, GraduationCap, Hotel } from "lucide-react";
 import { FcGoogle } from "react-icons/fc";
 import { useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import { supabase, getAuthRedirectUrl, isSupabaseConfigured } from "../lib/supabase";
@@ -30,91 +30,70 @@ const signUpSchema = z.object({
 type SignInData = z.infer<typeof signInSchema>;
 type SignUpData = z.infer<typeof signUpSchema>;
 
-// ─── Circuit divider SVG ──────────────────────────────────────────────────────
+// ─── Divider ──────────────────────────────────────────────────────────────────
 function CircuitDivider() {
   return (
-    <div className="flex items-center gap-3 my-6">
+    <div className="flex items-center gap-3 my-5">
       <div className="flex-1 h-px bg-[var(--color-border)]"></div>
-      <span className="text-[var(--color-text-secondary)] text-sm font-medium px-2">or</span>
+      <span className="text-[var(--color-text-secondary)] text-[14px] px-1">or</span>
       <div className="flex-1 h-px bg-[var(--color-border)]"></div>
     </div>
   );
 }
 
 // ─── Logo ─────────────────────────────────────────────────────────────────────
-function SkyCobeLogo() {
+function SkyCobeLogo({ subtitle }: { subtitle: string }) {
   return (
-    <div className="flex flex-col items-center mb-6">
-      {/* Outer glow ring */}
-      <div className="relative mb-5">
-        <div
-          className="w-[88px] h-[88px] rounded-[22px] flex items-center justify-center relative overflow-hidden bg-[var(--color-surface)] border border-[var(--color-accent-muted)] shadow-sm"
-        >
-          {/* Concentric square rings */}
-          {[72, 60, 48].map((size, i) => (
-            <div
-              key={i}
-              className="absolute rounded-[14px] border border-[var(--color-accent-muted)]"
-              style={{
-                width: size,
-                height: size,
-                opacity: 0.5 + i * 0.2
-              }}
-            />
-          ))}
-          {/* S lettermark */}
-          <span
-            className="relative z-10 text-4xl font-black tracking-tighter text-[var(--color-accent)]"
-          >
-            S
-          </span>
-        </div>
+    <div className="flex flex-col items-center text-center mb-7">
+      <div className="w-16 h-16 rounded-[18px] flex items-center justify-center bg-[var(--color-accent)] text-[var(--color-on-accent)] mb-4">
+        <span className="text-[34px] font-bold leading-none tracking-tighter">S</span>
       </div>
-
-      <h1
-        className="text-[1.2rem] font-semibold tracking-tight text-[var(--color-text-primary)]"
-      >
-        Welcome to <span className="text-[var(--color-accent)]">SKYCOBE</span>
+      <h1 className="text-[24px] font-bold tracking-[-0.015em] text-[var(--color-text-primary)]">
+        Welcome to SKYCOBE
       </h1>
+      <p className="text-[15px] text-[var(--color-text-secondary)] mt-1.5">{subtitle}</p>
     </div>
   );
 }
 
-// ─── Input field ──────────────────────────────────────────────────────────────
+// ─── Labelled input (reference pattern: bold label · red asterisk · 48px field) ─
 const AuthInput = React.forwardRef<HTMLInputElement, {
-  icon: React.ReactNode;
+  label: string;
+  required?: boolean;
   placeholder: string;
   type?: string;
   trailing?: React.ReactNode;
   error?: string;
 } & React.InputHTMLAttributes<HTMLInputElement>>(({
-  icon,
+  label,
+  required = false,
   placeholder,
   type = "text",
   trailing,
   error,
+  id,
   ...rest
 }, ref) => {
+  const inputId = id || `auth-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
   return (
     <div className="mb-4 text-left">
-      <div
-        className="flex items-center gap-3 px-4 h-[52px] rounded-xl relative bg-[var(--color-surface)] border transition-all"
-        style={{
-          borderColor: error ? "var(--color-error)" : "var(--color-border)",
-        }}
-      >
-        <span className="text-[var(--color-text-secondary)] flex-shrink-0">{icon}</span>
+      <label htmlFor={inputId} className="sk-label">
+        {label}
+        {required && <span className="sk-req">*</span>}
+      </label>
+      <div className="relative">
         <input
           {...rest}
+          id={inputId}
           ref={ref}
           type={type}
           placeholder={placeholder}
-          className="flex-1 bg-transparent text-[var(--color-text-primary)] placeholder-[var(--color-text-disabled)] text-[16px] outline-none"
-          style={{ fontSize: 16 }}
+          aria-invalid={!!error}
+          className={`sk-input ${trailing ? 'pr-12' : ''}`}
         />
-        {trailing && <span className="flex-shrink-0">{trailing}</span>}
+        {trailing && <span className="absolute right-3 top-1/2 -translate-y-1/2">{trailing}</span>}
       </div>
-      {error && <p className="text-red-400 text-xs mt-1 pl-1 text-left">{error}</p>}
+      {error && <p className="text-[var(--color-error)] text-[13px] mt-1.5">{error}</p>}
     </div>
   );
 });
@@ -125,11 +104,39 @@ function PrimaryBtn({ children, loading, className = "", ...rest }: { children: 
     <button
       {...rest}
       disabled={loading || rest.disabled}
-      className={`w-full h-[52px] rounded-xl font-semibold text-[15px] tracking-wide transition-all duration-200 hover:opacity-90 active:scale-[0.98] disabled:opacity-60 flex items-center justify-center cursor-pointer bg-[var(--color-button)] text-white shadow-sm ${className}`}
+      className={`sk-btn sk-btn-block ${className}`}
     >
       {loading ? (
-        <span className="inline-block w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+        <span className="inline-block w-5 h-5 border-2 border-current/30 border-t-current rounded-full animate-spin" aria-label="Loading" />
       ) : children}
+    </button>
+  );
+}
+
+// ─── Show / hide password toggle ──────────────────────────────────────────────
+function EyeToggle({ shown, onToggle }: { shown: boolean; onToggle: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-label={shown ? 'Hide password' : 'Show password'}
+      className="w-9 h-9 rounded-full flex items-center justify-center text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-2)] cursor-pointer"
+    >
+      {shown ? <EyeOff size={18} /> : <Eye size={18} />}
+    </button>
+  );
+}
+
+// ─── Google button ────────────────────────────────────────────────────────────
+function GoogleBtn({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="sk-btn sk-btn-block sk-btn-outline"
+    >
+      <FcGoogle size={22} />
+      Continue with Google
     </button>
   );
 }
@@ -302,31 +309,29 @@ export function SignUp() {
   };
 
   return (
-    <div
-      className="min-h-[100dvh] w-full flex flex-col items-center relative overflow-y-auto bg-[var(--color-bg)] text-[var(--color-text-primary)] py-8"
-    >
-      {/* Card */}
-      <div
-        className="my-auto relative w-full max-w-sm mx-4 px-7 py-8 rounded-3xl z-10 bg-[var(--color-card-bg)] border border-[var(--color-border)] shadow-float"
-      >
-        {/* Back button — only on signup */}
+    <div className="min-h-[100dvh] w-full flex flex-col items-center bg-[var(--color-bg)] text-[var(--color-text-primary)] py-6 sm:py-10 px-5">
+      <div className="relative w-full max-w-md my-auto sk-card px-5 sm:px-8 py-8">
+
+        {/* Back arrow — signup only (plain icon, like the reference header) */}
         <AnimatePresence>
           {mode === "signup" && (
             <motion.button
+              type="button"
               initial={{ opacity: 0, x: -8 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -8 }}
               onClick={() => setMode("signin")}
-              className="absolute top-5 left-5 w-9 h-9 rounded-full flex items-center justify-center z-20 cursor-pointer"
-              style={{ border: "1px solid rgba(100,116,139,0.3)", background: "rgba(15,23,36,0.8)" }}
+              className="sk-iconbtn absolute top-3 left-3 z-20"
               aria-label="Back to sign in"
             >
-              <ArrowLeft size={16} className="text-[var(--color-text-secondary)]" />
+              <ArrowLeft size={24} strokeWidth={1.9} />
             </motion.button>
           )}
         </AnimatePresence>
 
-        <SkyCobeLogo />
+        <SkyCobeLogo
+          subtitle={mode === "signin" ? "Sign in to find your perfect student room" : "Create your account to get started"}
+        />
 
         <AnimatePresence mode="wait">
           {/* ── SIGN IN ── */}
@@ -338,44 +343,28 @@ export function SignUp() {
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.2 }}
             >
-              <p className="text-center text-[var(--color-text-secondary)] text-sm mb-5 tracking-wide">Sign in with</p>
-
-              {/* Google primary */}
-              <button
-                type="button"
-                onClick={handleGoogleAuth}
-                className="w-full h-[52px] rounded-xl flex items-center justify-center gap-3 mb-3 font-medium text-white text-[15px] transition-all hover:opacity-90 active:scale-[0.98] cursor-pointer"
-                style={{
-                  background: "rgba(15,23,36,0.8)",
-                  border: "1px solid rgba(59,130,246,0.5)",
-                  boxShadow: "0 0 0 1px rgba(59,130,246,0.1)",
-                }}
-              >
-                <FcGoogle size={22} />
-                Continue with Google
-              </button>
+              <GoogleBtn onClick={handleGoogleAuth} />
 
               <CircuitDivider />
 
-              {/* Email/username input */}
-              <form onSubmit={signInForm.handleSubmit(onSignIn)}>
+              <form onSubmit={signInForm.handleSubmit(onSignIn)} noValidate>
                 <AuthInput
-                  icon={<Mail size={18} />}
-                  placeholder="Email or Username"
+                  label="Email or username"
+                  required
+                  placeholder="e.g. alex@st.ug.edu.gh"
+                  autoComplete="username"
                   error={signInForm.formState.errors.emailOrUsername?.message}
                   {...signInForm.register("emailOrUsername")}
                 />
-                
+
                 <AuthInput
-                  icon={<Lock size={18} />}
-                  placeholder="Password"
+                  label="Password"
+                  required
+                  placeholder="Enter your password"
+                  autoComplete="current-password"
                   type={showPassword ? "text" : "password"}
                   error={signInForm.formState.errors.password?.message}
-                  trailing={
-                    <button type="button" onClick={() => setShowPassword(v => !v)} className="text-[#64748b] cursor-pointer">
-                      {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                    </button>
-                  }
+                  trailing={<EyeToggle shown={showPassword} onToggle={() => setShowPassword(v => !v)} />}
                   {...signInForm.register("password")}
                 />
 
@@ -384,23 +373,23 @@ export function SignUp() {
                 </PrimaryBtn>
               </form>
 
-              <p className="text-center text-[11px] text-[var(--color-text-secondary)] mt-4 leading-relaxed">
+              <p className="text-center text-[13px] text-[var(--color-text-secondary)] mt-5 leading-relaxed">
                 By signing in, you agree to our{" "}
-                <a href="#" className="text-slate-900 hover:underline">Terms of Use</a>
+                <a href="#" className="text-[var(--color-accent-ink)] font-medium hover:underline">Terms of Use</a>
                 {", "}
-                <a href="#" className="text-slate-900 hover:underline">Privacy Policy</a>
+                <a href="#" className="text-[var(--color-accent-ink)] font-medium hover:underline">Privacy Policy</a>
                 {", and "}
-                <a href="#" className="text-slate-900 hover:underline">Cookies Policy</a>.
+                <a href="#" className="text-[var(--color-accent-ink)] font-medium hover:underline">Cookies Policy</a>.
               </p>
 
-              <p className="text-center text-[var(--color-text-secondary)] text-sm mt-4">
+              <p className="text-center text-[var(--color-text-secondary)] text-[15px] mt-5">
                 Don't have an account?{" "}
                 <button
                   type="button"
                   onClick={() => setMode("signup")}
-                  className="text-[var(--color-accent)] font-medium hover:underline cursor-pointer"
+                  className="text-[var(--color-accent-ink)] font-semibold hover:underline cursor-pointer"
                 >
-                  [Sign up]
+                  Sign up
                 </button>
               </p>
             </motion.div>
@@ -415,145 +404,120 @@ export function SignUp() {
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.2 }}
             >
-              {/* Role Selection Toggle */}
-              <div className="mb-5 text-left">
-                <span className="text-[11px] font-bold text-[var(--color-text-secondary)] uppercase tracking-wider block mb-2">
-                  Select Account Type
-                </span>
-                <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-border)]">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedSignupRole('student')}
-                    className={`py-2.5 px-3 rounded-xl flex items-center justify-center gap-2 text-xs font-bold transition-all cursor-pointer ${
-                      selectedSignupRole === 'student'
-                        ? 'bg-[var(--color-button)] text-white shadow-sm'
-                        : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-white/5'
-                    }`}
-                  >
-                    <GraduationCap size={16} />
-                    <span>Student</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedSignupRole('manager')}
-                    className={`py-2.5 px-3 rounded-xl flex items-center justify-center gap-2 text-xs font-bold transition-all cursor-pointer ${
-                      selectedSignupRole === 'manager'
-                        ? 'bg-[var(--color-button)] text-white shadow-sm'
-                        : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-white/5'
-                    }`}
-                  >
-                    <Hotel size={16} />
-                    <span>Hostel Owner</span>
-                  </button>
+              {/* Account type */}
+              <fieldset className="mb-5 text-left">
+                <legend className="sk-label">Account type<span className="sk-req">*</span></legend>
+                <div className="grid grid-cols-2 gap-3" role="radiogroup">
+                  {([
+                    ['student', 'Student', GraduationCap, 'Browse verified hostels'],
+                    ['manager', 'Hostel owner', Hotel, 'List rooms & manage bookings'],
+                  ] as const).map(([value, label, Icon, hint]) => {
+                    const active = selectedSignupRole === value;
+                    return (
+                      <button
+                        key={value}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => setSelectedSignupRole(value)}
+                        className={`p-3.5 rounded-[var(--radius-input)] text-left cursor-pointer border-2 transition-colors ${
+                          active
+                            ? 'border-[var(--color-accent)] bg-[var(--color-accent-muted)]'
+                            : 'border-[var(--color-border)] hover:border-[var(--color-border-strong)]'
+                        }`}
+                      >
+                        <Icon size={22} className={active ? 'text-[var(--color-accent-ink)]' : 'text-[var(--color-text-secondary)]'} />
+                        <span className="block text-[15px] font-semibold mt-2">{label}</span>
+                        <span className="block text-[12px] text-[var(--color-text-secondary)] mt-0.5 leading-snug">{hint}</span>
+                      </button>
+                    );
+                  })}
                 </div>
-                <p className="text-[11px] text-[var(--color-text-secondary)] mt-1.5 px-1">
-                  {selectedSignupRole === 'student'
-                    ? '🎓 Browse verified hostels and find campus rooms.'
-                    : '🏨 List rooms, set semester prices, and manage bookings.'}
-                </p>
-              </div>
+              </fieldset>
 
-              <p className="text-center text-[var(--color-text-secondary)] text-sm mb-4 tracking-wide">
-                Sign up as <span className="font-semibold text-[var(--color-accent)]">{selectedSignupRole === 'student' ? 'Student' : 'Hostel Owner'}</span> with
-              </p>
-
-              {/* Google primary */}
-              <button
-                type="button"
-                onClick={handleGoogleAuth}
-                className="w-full h-[52px] rounded-xl flex items-center justify-center gap-3 mb-3 font-medium text-white text-[15px] transition-all hover:opacity-90 active:scale-[0.98] cursor-pointer"
-                style={{
-                  background: "rgba(15,23,36,0.8)",
-                  border: "1px solid rgba(59,130,246,0.5)",
-                  boxShadow: "0 0 0 1px rgba(59,130,246,0.1)",
-                }}
-              >
-                <FcGoogle size={22} />
-                Continue with Google
-              </button>
+              <GoogleBtn onClick={handleGoogleAuth} />
 
               <CircuitDivider />
 
-              <form onSubmit={signUpForm.handleSubmit(onSignUp)} className="space-y-0">
+              <form onSubmit={signUpForm.handleSubmit(onSignUp)} noValidate>
                 <AuthInput
-                  icon={<User size={18} />}
-                  placeholder="Full Name"
+                  label="Full name"
+                  required
+                  placeholder="e.g. Alex Owusu"
+                  autoComplete="name"
                   error={signUpForm.formState.errors.fullName?.message}
                   {...signUpForm.register("fullName")}
                 />
                 <AuthInput
-                  icon={<Mail size={18} />}
-                  placeholder="Email Address"
+                  label="Email address"
+                  required
+                  placeholder="e.g. alex@st.ug.edu.gh"
                   type="email"
+                  autoComplete="email"
                   error={signUpForm.formState.errors.email?.message}
                   {...signUpForm.register("email")}
                 />
                 <AuthInput
-                  icon={<Lock size={18} />}
-                  placeholder="Password"
+                  label="Password"
+                  required
+                  placeholder="At least 6 characters"
+                  autoComplete="new-password"
                   type={showPassword ? "text" : "password"}
                   error={signUpForm.formState.errors.password?.message}
-                  trailing={
-                    <button type="button" onClick={() => setShowPassword(v => !v)} className="text-[#64748b] cursor-pointer">
-                      {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                    </button>
-                  }
+                  trailing={<EyeToggle shown={showPassword} onToggle={() => setShowPassword(v => !v)} />}
                   {...signUpForm.register("password")}
                 />
                 <AuthInput
-                  icon={<Lock size={18} />}
-                  placeholder="Confirm Password"
+                  label="Confirm password"
+                  required
+                  placeholder="Re-enter your password"
+                  autoComplete="new-password"
                   type={showConfirm ? "text" : "password"}
                   error={signUpForm.formState.errors.confirmPassword?.message}
-                  trailing={
-                    <button type="button" onClick={() => setShowConfirm(v => !v)} className="text-[#64748b] cursor-pointer">
-                      {showConfirm ? <EyeOff size={16} /> : <Eye size={16} />}
-                    </button>
-                  }
+                  trailing={<EyeToggle shown={showConfirm} onToggle={() => setShowConfirm(v => !v)} />}
                   {...signUpForm.register("confirmPassword")}
                 />
-
                 <AuthInput
-                  icon={<Gift size={18} />}
-                  placeholder="Referral Code (Optional)"
+                  label="Referral code"
+                  placeholder="Optional"
                   error={signUpForm.formState.errors.referralCode?.message}
                   {...signUpForm.register("referralCode")}
                 />
 
                 <div className="pt-2">
                   <PrimaryBtn type="submit" loading={loading}>
-                    Create Account
+                    Create account
                   </PrimaryBtn>
                 </div>
               </form>
 
-              <p className="text-center text-[11px] text-[var(--color-text-secondary)] mt-4 leading-relaxed">
+              <p className="text-center text-[13px] text-[var(--color-text-secondary)] mt-5 leading-relaxed">
                 By creating an account, you agree to our{" "}
-                <a href="#" className="text-slate-900 hover:underline">Terms of Use</a>
+                <a href="#" className="text-[var(--color-accent-ink)] font-medium hover:underline">Terms of Use</a>
                 {" and "}
-                <a href="#" className="text-slate-900 hover:underline">Privacy Policy</a>.
+                <a href="#" className="text-[var(--color-accent-ink)] font-medium hover:underline">Privacy Policy</a>.
               </p>
 
-              <p className="text-center text-[var(--color-text-secondary)] text-sm mt-4">
+              <p className="text-center text-[var(--color-text-secondary)] text-[15px] mt-5">
                 Already have an account?{" "}
                 <button
                   type="button"
                   onClick={() => setMode("signin")}
-                  className="text-[var(--color-accent)] font-medium hover:underline cursor-pointer"
+                  className="text-[var(--color-accent-ink)] font-semibold hover:underline cursor-pointer"
                 >
-                  [Sign in]
+                  Sign in
                 </button>
               </p>
             </motion.div>
           )}
         </AnimatePresence>
 
-        {/* Quick Demo Access banner for seamless previewing in AI Studio */}
-        <div className="mt-8 pt-4 border-t border-[var(--color-border)] text-center">
-          <p className="text-[11px] font-semibold text-[var(--color-text-secondary)] uppercase tracking-wider mb-2.5">
-            Instant Preview Access
+        {/* Quick demo access (unchanged behaviour) */}
+        <div className="mt-8 pt-5 border-t border-[var(--color-border)] text-center">
+          <p className="text-[13px] font-semibold text-[var(--color-text-secondary)] mb-3">
+            Instant preview access
           </p>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-3">
             <button
               type="button"
               onClick={() => {
@@ -561,10 +525,10 @@ export function SignUp() {
                 toast.success("Welcome, Student!");
                 navigate('/student/dashboard', { replace: true });
               }}
-              className="py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 text-xs font-bold bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-accent)] hover:border-[var(--color-accent)] transition-all cursor-pointer shadow-xs"
+              className="sk-btn sk-btn-sm sk-btn-soft"
             >
-              <GraduationCap size={15} />
-              <span>Demo Student</span>
+              <GraduationCap size={17} />
+              Demo student
             </button>
             <button
               type="button"
@@ -573,13 +537,17 @@ export function SignUp() {
                 toast.success("Welcome, Hostel Owner!");
                 navigate('/manager/dashboard', { replace: true });
               }}
-              className="py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 text-xs font-bold bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-accent)] hover:border-[var(--color-accent)] transition-all cursor-pointer shadow-xs"
+              className="sk-btn sk-btn-sm sk-btn-soft"
             >
-              <Hotel size={15} />
-              <span>Demo Host</span>
+              <Hotel size={17} />
+              Demo host
             </button>
           </div>
         </div>
+
+        <p className="text-center text-[13px] text-[var(--color-text-secondary)] mt-6">
+          Made in <span aria-label="Ghana">🇬🇭</span> with <span aria-label="love">❤️</span>
+        </p>
       </div>
     </div>
   );

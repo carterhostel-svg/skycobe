@@ -158,27 +158,25 @@ export const EditProfile: React.FC = () => {
     }
   };
 
-  const InputField = ({ label, icon: Icon, id, type: inputType, placeholder, error }: any) => (
-    <div className="flex flex-col gap-1.5 w-full mb-4">
-      <label htmlFor={id} className="text-[0.7rem] font-bold text-[var(--color-text-secondary)] uppercase tracking-wider ml-1">
-        {label}
+  const InputField = ({ label, id, type: inputType, placeholder, error }: any) => (
+    <div className="flex flex-col w-full mb-4">
+      <label htmlFor={id} className="sk-label">
+        {label}<span className="sk-req">*</span>
       </label>
-      <div className="relative flex items-center">
-        <Icon className="absolute left-3.5 text-[var(--color-text-disabled)]" size={16} />
-        <input
-          {...register(id)}
-          type={inputType}
-          id={id}
-          placeholder={placeholder}
-          className={`w-full bg-card-bg border ${error ? 'border-red-500' : 'border-transparent'} rounded-[14px] py-3.5 pl-10 pr-4 outline-none focus:border-[var(--color-accent)]-500 focus:ring-[3px] focus:ring-[var(--color-accent)]/10 text-[0.9rem] transition-all shadow-sm font-medium`}
-        />
-      </div>
-      {error && <p className="text-red-500 text-xs mt-1 ml-1 font-medium">{error.message}</p>}
+      <input
+        {...register(id)}
+        type={inputType}
+        id={id}
+        placeholder={placeholder}
+        aria-invalid={!!error}
+        className="sk-input"
+      />
+      {error && <p className="text-[var(--color-error)] text-[13px] mt-1.5">{error.message}</p>}
     </div>
   );
 
   return (
-    <div className="w-full flex flex-col bg-app-bg font-sans relative animate-in fade-in slide-in-from-bottom-4 duration-300">
+    <div className="w-full min-h-screen flex flex-col bg-[var(--color-bg)] text-[var(--color-text-primary)] font-sans relative animate-fadeIn">
       <div className="max-w-xl mx-auto w-full flex flex-col flex-1">
         <PageHeader 
           title={isCompleting ? 'Complete Profile' : 'Edit Profile'}
@@ -186,69 +184,68 @@ export const EditProfile: React.FC = () => {
           onBack={() => navigate(-1)}
         />
 
-        <div className="px-5 pb-8">
+        <div className="px-5 pb-10 pt-2">
           {isCompleting && (
-            <div className="bg-[var(--color-accent)]/10 p-4 rounded-xl mb-6 border border-[var(--color-accent)]/20">
-              <p className="text-sm text-[var(--color-accent)] font-medium">
+            <div className="bg-[var(--color-accent-muted)] p-4 rounded-[var(--radius-input)] mb-6 border border-[var(--color-accent)]">
+              <p className="text-[14px] text-[var(--color-accent-ink)] font-medium leading-relaxed">
                 We need a little more information to set up your {role} account properly before you can continue.
               </p>
             </div>
           )}
 
           {/* Photos Header Card */}
-          <div className="bg-card-bg rounded-2xl shadow-sm border border-border-subtle overflow-hidden mb-6">
+          <div className="sk-card overflow-hidden mb-6">
             {/* Cover Banner */}
-            <div className="h-32 w-full relative bg-slate-200 group">
-              <img 
-                src={coverUrl} 
-                alt="Cover Preview" 
-                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.01]" 
+            <div className="h-32 w-full relative bg-[var(--color-surface-2)]">
+              <img
+                src={coverUrl}
+                alt="Cover preview"
+                className="w-full h-full object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/30"></div>
-              <button 
+              <button
                 type="button"
                 onClick={() => setPhotoModalState({ isOpen: true, type: 'cover' })}
-                className="absolute top-3 right-3 px-3 py-1.5 bg-black/60 hover:bg-black/80 backdrop-blur-md rounded-full flex items-center gap-1.5 text-white transition-all shadow-md active:scale-95"
+                className="absolute top-3 right-3 h-9 px-3.5 bg-white/95 text-[#1f2327] rounded-full flex items-center gap-1.5 shadow-sm hover:bg-white transition-colors cursor-pointer text-[13px] font-semibold"
               >
-                <Camera size={13} className="stroke-[2.5]" />
-                <span className="text-[11px] font-bold">Change Cover</span>
+                <Camera size={15} />
+                Change cover
               </button>
             </div>
 
             {/* Avatar section */}
-            <div className="px-5 pb-4 pt-1 flex items-end justify-between">
-              <div className="relative -mt-12 flex items-end gap-3">
-                <div 
-                  onClick={() => setPhotoModalState({ isOpen: true, type: 'avatar' })}
-                  className="w-20 h-20 rounded-full border-4 border-card-bg overflow-hidden relative shadow-md bg-[var(--color-button)]/10 cursor-pointer group"
-                >
-                  <img 
-                    src={avatarUrl} 
-                    alt="Avatar" 
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                  <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                    <Camera size={18} className="text-white drop-shadow" />
-                  </div>
-                </div>
+            <div className="px-5 pb-5 flex items-end gap-4">
+              <button
+                type="button"
+                onClick={() => setPhotoModalState({ isOpen: true, type: 'avatar' })}
+                aria-label="Change profile photo"
+                className="relative -mt-10 w-[84px] h-[84px] rounded-full border-4 border-[var(--color-card-bg)] overflow-hidden bg-[var(--color-surface-2)] cursor-pointer group shrink-0"
+              >
+                <img
+                  src={avatarUrl}
+                  alt="Avatar"
+                  className="w-full h-full object-cover"
+                />
+                <span className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                  <Camera size={20} className="text-white" />
+                </span>
+              </button>
 
-                <div className="mb-1">
-                  <button
-                    type="button"
-                    onClick={() => setPhotoModalState({ isOpen: true, type: 'avatar' })}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--color-button)] hover:underline"
-                  >
-                    <Camera size={13} />
-                    <span>Change Profile Photo</span>
-                  </button>
-                  <p className="text-[11px] text-text-muted mt-0.5">Click photo or cover to update</p>
-                </div>
+              <div className="pb-1">
+                <button
+                  type="button"
+                  onClick={() => setPhotoModalState({ isOpen: true, type: 'avatar' })}
+                  className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-[var(--color-accent-ink)] hover:underline cursor-pointer"
+                >
+                  <Camera size={16} />
+                  Change profile photo
+                </button>
+                <p className="text-[13px] text-[var(--color-text-secondary)] mt-0.5">Tap the photo or cover to update</p>
               </div>
             </div>
           </div>
 
           <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col mt-2">
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 sm:gap-3">
               <InputField label="First Name" icon={User} id="firstName" type="text" placeholder="First name" error={errors.firstName} />
               <InputField label="Last Name" icon={User} id="lastName" type="text" placeholder="Last name" error={errors.lastName} />
             </div>
@@ -256,26 +253,24 @@ export const EditProfile: React.FC = () => {
             <InputField label="Phone / WhatsApp" icon={Phone} id="phone" type="tel" placeholder="+233 50 123 4567" error={errors.phone} />
 
             {role === 'student' && (
-              <div className="flex flex-col gap-4">
+              <div className="flex flex-col">
                 <InputField label="University" icon={BookOpen} id="university" type="text" placeholder="e.g. KNUST, UG" error={errors.university} />
                 <InputField label="Level" icon={Layers} id="level" type="text" placeholder="e.g. 200, 300" error={errors.level} />
               </div>
             )}
 
-            <div className="mt-6 mb-4">
+            <div className="mt-4">
               <button
                 type="submit"
                 disabled={isLoading}
-                className={`w-full text-white font-bold text-[0.95rem] py-4 rounded-[14px] shadow-lg transition-transform active:scale-[0.98] flex justify-center items-center gap-2 ${
-                  role === 'manager' ? 'bg-teal shadow-teal/25 hover:bg-[var(--color-button)]' : 'bg-[var(--color-button)] shadow-indigo/25 hover:bg-[var(--color-button-hover)]'
-                } ${isLoading ? 'opacity-70 cursor-not-allowed' : ''}`}
+                className="sk-btn sk-btn-block"
               >
                 {isLoading ? (
-                  <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  <span className="w-5 h-5 border-2 border-current/30 border-t-current rounded-full animate-spin" aria-label="Saving" />
                 ) : (
                   <>
                     <Save size={18} />
-                    {isCompleting ? 'Save & Continue' : 'Save Changes'}
+                    {isCompleting ? 'Save & continue' : 'Save changes'}
                   </>
                 )}
               </button>

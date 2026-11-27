@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { X, CheckCircle2, ShieldCheck, MapPin, Award, ArrowRight, Copy } from 'lucide-react';
+import { X, CheckCircle2, ShieldCheck, MapPin, Award, ArrowRight, Copy, ChevronDown } from 'lucide-react';
 import { ExtendedProperty } from '../data';
 import { useAppContext } from '../context/AppContext';
 import { formatPrice } from '../lib/formatPrice';
@@ -17,16 +17,16 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   onClose,
   property,
 }) => {
-  const { addBooking, showToast } = useAppContext();
+  const { addBooking, showToast, profile } = useAppContext();
   const navigate = useNavigate();
 
   const [selectedTierIndex, setSelectedTierIndex] = useState(0);
   const [semester, setSemester] = useState('First Semester (Academic Year 2026/2027)');
   const [roommatePref, setRoommatePref] = useState<'match' | 'friend' | 'single'>('match');
   const [friendId, setFriendId] = useState('');
-  const [studentName, setStudentName] = useState('Alex Owusu');
+  const [studentName, setStudentName] = useState(profile?.full_name || 'Alex Owusu');
   const [studentId, setStudentId] = useState('10984721');
-  const [studentPhone, setStudentPhone] = useState('+233 55 123 4567');
+  const [studentPhone, setStudentPhone] = useState(profile?.phone || '+233 55 123 4567');
   const [submitting, setSubmitting] = useState(false);
   const [confirmedBooking, setConfirmedBooking] = useState<any>(null);
 
@@ -78,297 +78,295 @@ export const BookingModal: React.FC<BookingModalProps> = ({
     }
   };
 
+  const tierLabel = (type: string) =>
+    type === '1-in-a-room' ? '1 in a room' : type === '2-in-a-room' ? '2 in a room' : '4 in a room';
+
   return (
-    <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/65 backdrop-blur-md overflow-y-auto">
-      <div 
-        className="relative w-full max-w-xl bg-[var(--color-modal-bg)] rounded-[2.5rem] shadow-2xl overflow-hidden my-8 animate-in fade-in zoom-in-95 duration-200 text-[var(--color-modal-text)]"
+    <div
+      className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center sm:p-4 bg-black/55 backdrop-blur-[2px] overflow-y-auto"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Reserve a room"
+    >
+      <div
+        className="relative w-full max-w-xl bg-[var(--color-modal-bg)] rounded-t-[24px] sm:rounded-[24px] shadow-[var(--shadow-float-val)] overflow-hidden sm:my-8 max-h-[94dvh] sm:max-h-none flex flex-col text-[var(--color-modal-text)] animate-fadeIn"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-6 sm:px-8 py-5 bg-[var(--color-modal-header)]">
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#ccff00]" />
-            <span className="text-[13px] font-medium text-[var(--color-modal-subtext)]">
-              Direct Hostel Room Allocation
-            </span>
-          </div>
+        {/* Header — reference pattern: centered title, plain controls */}
+        <div className="grid grid-cols-[48px_1fr_48px] items-center px-3 py-2 border-b border-[var(--color-border)] shrink-0">
+          <span />
+          <h2 className="text-[18px] font-medium text-center">
+            {confirmedBooking ? 'Reservation confirmed' : 'Reserve a room'}
+          </h2>
           <button
             type="button"
             onClick={onClose}
-            className="w-9 h-9 rounded-full bg-[var(--color-modal-inset)] flex items-center justify-center text-[var(--color-modal-subtext)] hover:text-[var(--color-modal-text)] transition-colors cursor-pointer"
+            aria-label="Close"
+            className="sk-iconbtn justify-self-end"
           >
-            <X size={18} />
+            <X size={22} />
           </button>
         </div>
 
+        <div className="overflow-y-auto">
         {confirmedBooking ? (
-          <div className="p-6 sm:p-8 flex flex-col items-center text-center">
-            <div className="w-14 h-14 rounded-full bg-emerald-500/15 text-[#15803d] dark:text-emerald-400 flex items-center justify-center mb-4">
-              <CheckCircle2 size={32} />
+          <div className="p-5 sm:p-7 flex flex-col items-center text-center">
+            <div className="w-16 h-16 rounded-full bg-[var(--color-accent-muted)] text-[var(--color-accent)] flex items-center justify-center mb-4">
+              <CheckCircle2 size={36} />
             </div>
 
-            <span className="text-[12px] font-medium text-[#15803d] dark:text-emerald-400">
-              Room Allocation Locked
-            </span>
-            <h2 className="text-[22px] font-semibold text-[var(--color-modal-text)] mt-1 mb-2 tracking-[-0.015em]">
-              Reservation Confirmed
-            </h2>
-            <p className="text-[13px] text-[var(--color-modal-subtext)] max-w-md mb-6 leading-relaxed">
+            <h3 className="text-[22px] font-bold tracking-[-0.01em] mb-1.5">Room locked in</h3>
+            <p className="text-[15px] text-[var(--color-modal-subtext)] max-w-md mb-6 leading-relaxed">
               Your room at <strong className="font-semibold text-[var(--color-modal-text)]">{property.name}</strong> is reserved for {semester}. Your room key voucher has been generated.
             </p>
 
-            <div className="w-full bg-[var(--color-modal-inset)] rounded-2xl p-5 mb-6 text-left">
-              <div className="flex items-center justify-between pb-3">
+            <div className="w-full sk-card text-left divide-y divide-[var(--color-border-subtle)] mb-6">
+              <div className="flex items-center justify-between gap-3 p-4">
                 <div>
-                  <span className="text-[12px] font-normal text-[var(--color-modal-subtext)]">Booking Reference</span>
-                  <div className="text-[15px] font-semibold text-[var(--color-modal-text)] flex items-center gap-2 mt-0.5 tabular-nums">
+                  <span className="text-[13px] text-[var(--color-modal-subtext)]">Booking reference</span>
+                  <div className="text-[17px] font-bold flex items-center gap-2 mt-0.5 tabular-nums">
                     <span>{confirmedBooking.bookingRef}</span>
                     <button
                       type="button"
                       onClick={() => handleCopyCode(confirmedBooking.bookingRef)}
-                      className="text-[var(--color-modal-accent)] hover:opacity-80 cursor-pointer"
+                      className="text-[var(--color-accent-ink)] hover:opacity-80 cursor-pointer"
                       title="Copy code"
+                      aria-label="Copy booking reference"
                     >
-                      <Copy size={13} />
+                      <Copy size={15} />
                     </button>
                   </div>
                 </div>
-                <div className="text-right">
-                  <span className="text-[12px] font-normal text-[var(--color-modal-subtext)]">Check-in</span>
-                  <div className="text-[13px] font-medium text-[var(--color-modal-text)] mt-0.5 tabular-nums">{confirmedBooking.checkInDate}</div>
-                </div>
+                <span className="sk-badge">Confirmed</span>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 py-3 bg-[var(--color-modal-bg)] px-4 rounded-xl text-[13px] my-2">
+              <div className="grid grid-cols-2 gap-3 p-4 text-[14px]">
                 <div>
-                  <span className="text-[11px] text-[var(--color-modal-subtext)] block">Student Name</span>
-                  <span className="font-medium text-[var(--color-modal-text)]">{studentName} ({studentId})</span>
+                  <span className="text-[13px] text-[var(--color-modal-subtext)] block">Student</span>
+                  <span className="font-semibold">{studentName}</span>
+                  <span className="block text-[13px] text-[var(--color-modal-subtext)] tabular-nums">{studentId}</span>
                 </div>
                 <div>
-                  <span className="text-[11px] text-[var(--color-modal-subtext)] block">Room Configuration</span>
-                  <span className="font-medium text-[var(--color-modal-text)]">{activeTier.label}</span>
+                  <span className="text-[13px] text-[var(--color-modal-subtext)] block">Room</span>
+                  <span className="font-semibold">{activeTier.label}</span>
                 </div>
-              </div>
-
-              <div className="flex items-center justify-between pt-2">
                 <div>
-                  <span className="text-[11px] text-[var(--color-modal-subtext)] block">Total Semester Fee</span>
-                  <span className="text-[16px] font-semibold text-[var(--color-modal-accent)] tabular-nums">{formatPrice(totalAmount, '')}</span>
+                  <span className="text-[13px] text-[var(--color-modal-subtext)] block">Check-in</span>
+                  <span className="font-semibold tabular-nums">{confirmedBooking.checkInDate}</span>
                 </div>
-                <span className="px-3 py-1 rounded-full text-[11px] font-medium bg-emerald-500/15 text-[#15803d] dark:text-emerald-400">
-                  Confirmed
-                </span>
+                <div>
+                  <span className="text-[13px] text-[var(--color-modal-subtext)] block">Total fee</span>
+                  <span className="font-bold text-[var(--color-accent-ink)] tabular-nums">{formatPrice(totalAmount, '')}</span>
+                </div>
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-3 w-full">
+            <div className="flex flex-col gap-3 w-full">
               <button
                 type="button"
                 onClick={() => {
                   onClose();
                   navigate('/profile');
                 }}
-                className="flex-1 py-3.5 px-5 rounded-full bg-[#ccff00] text-[#111315] text-[13px] font-semibold flex items-center justify-center gap-2 hover:bg-[#b8e600] transition cursor-pointer shadow-md"
+                className="sk-btn sk-btn-block"
               >
-                <span>View in My Bookings</span>
-                <ArrowRight size={14} className="text-[#111315]" />
+                View in my bookings
+                <ArrowRight size={18} />
               </button>
-              <button
-                type="button"
-                onClick={onClose}
-                className="py-3 px-5 rounded-full bg-[var(--color-modal-inset)] text-[13px] font-medium text-[var(--color-modal-subtext)] hover:text-[var(--color-modal-text)] cursor-pointer"
-              >
-                Continue Browsing
+              <button type="button" onClick={onClose} className="sk-btn sk-btn-block sk-btn-soft">
+                Continue browsing
               </button>
             </div>
           </div>
         ) : (
-          <form onSubmit={handleConfirmReservation} className="p-6 sm:p-8 flex flex-col gap-5">
-            
-            <div className="flex items-center gap-3.5 p-3.5 rounded-2xl bg-[var(--color-modal-inset)]">
+          <form onSubmit={handleConfirmReservation} className="p-5 sm:p-7 flex flex-col gap-6">
+
+            {/* Property summary */}
+            <div className="sk-card flex items-center gap-3.5 p-3">
               <img
                 src={property.img}
                 alt={property.name}
-                className="w-14 h-14 rounded-xl object-cover shrink-0"
+                className="w-16 h-16 rounded-[12px] object-cover shrink-0"
               />
               <div className="min-w-0 flex-1">
-                <h3 className="text-[15px] font-semibold text-[var(--color-modal-text)] truncate">
-                  {property.name}
-                </h3>
-                <p className="text-[12px] text-[var(--color-modal-subtext)] flex items-center gap-1 mt-0.5 truncate">
-                  <MapPin size={12} className="shrink-0 text-[var(--color-modal-accent)]" />
-                  <span>{property.loc}</span>
+                <h3 className="text-[16px] font-semibold truncate">{property.name}</h3>
+                <p className="text-[13px] text-[var(--color-modal-subtext)] flex items-center gap-1 mt-0.5 truncate">
+                  <MapPin size={13} className="shrink-0 text-[var(--color-accent)]" />
+                  <span className="truncate">{property.loc}</span>
                 </p>
-                <div className="flex items-center gap-3 mt-1 text-[11px]">
-                  <span className="text-[#15803d] dark:text-emerald-400 font-medium flex items-center gap-1">
-                    <ShieldCheck size={12} /> Verified Direct
-                  </span>
-                </div>
+                <span className="sk-badge mt-1.5">
+                  <ShieldCheck size={12} /> Verified direct
+                </span>
               </div>
             </div>
 
-            <div>
-              <label className="text-[12px] font-medium text-[var(--color-modal-subtext)] mb-2 block">
-                1. Select Room Occupancy Tier
-              </label>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            {/* 1 · Tier */}
+            <fieldset>
+              <legend className="sk-label">Room occupancy<span className="sk-req">*</span></legend>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5" role="radiogroup">
                 {roomTiers.map((tier, idx) => {
                   const isSelected = selectedTierIndex === idx;
                   return (
                     <button
                       key={tier.type}
                       type="button"
+                      role="radio"
+                      aria-checked={isSelected}
                       onClick={() => setSelectedTierIndex(idx)}
-                      className={`p-3.5 rounded-2xl text-left transition-all cursor-pointer flex flex-col justify-between ${
+                      className={`p-3.5 rounded-[var(--radius-input)] text-left cursor-pointer border-2 transition-colors ${
                         isSelected
-                          ? 'bg-[var(--color-island-bg)] text-white ring-2 ring-[#ccff00] shadow-md'
-                          : 'bg-[var(--color-modal-inset)] hover:bg-[var(--color-modal-inset-hover)] text-[var(--color-modal-text)]'
+                          ? 'border-[var(--color-accent)] bg-[var(--color-accent-muted)]'
+                          : 'border-[var(--color-border)] bg-[var(--color-modal-bg)] hover:border-[var(--color-border-strong)]'
                       }`}
                     >
-                      <div>
-                        <div className={`text-[13px] font-semibold ${isSelected ? 'text-white' : 'text-[var(--color-modal-text)]'}`}>
-                          {tier.type === '1-in-a-room' ? '1 in a Room' : tier.type === '2-in-a-room' ? '2 in a Room' : '4 in a Room'}
+                      <div className="flex items-center justify-between gap-3 sm:block">
+                        <div>
+                          <div className="text-[15px] font-semibold">{tierLabel(tier.type)}</div>
+                          <div className="text-[12px] text-[var(--color-modal-subtext)] mt-0.5">
+                            {tier.hasBath} bath · {tier.hasAc ? 'AC' : 'Fan'}
+                          </div>
                         </div>
-                        <div className={`text-[11px] mt-0.5 ${isSelected ? 'text-slate-300' : 'text-[var(--color-modal-subtext)]'}`}>
-                          {tier.hasBath} Bath · {tier.hasAc ? 'AC' : 'Fan'}
+                        <div className="sm:mt-2 text-[15px] font-bold tabular-nums whitespace-nowrap">
+                          {formatPrice(tier.pricePerSem, '')}
+                          <span className="text-[11px] font-normal text-[var(--color-modal-subtext)]"> /sem</span>
                         </div>
-                      </div>
-                      <div className={`mt-2 text-[13px] font-semibold tabular-nums ${isSelected ? 'text-[#ccff00]' : 'text-[var(--color-modal-text)]'}`}>
-                        {formatPrice(tier.pricePerSem, '')}
-                        <span className={`text-[10px] font-normal ${isSelected ? 'text-slate-300' : 'text-[var(--color-modal-subtext)]'}`}>/sem</span>
                       </div>
                     </button>
                   );
                 })}
               </div>
+            </fieldset>
+
+            {/* 2 · Semester */}
+            <div>
+              <label htmlFor="bk-semester" className="sk-label">Academic semester<span className="sk-req">*</span></label>
+              <div className="relative">
+                <select
+                  id="bk-semester"
+                  value={semester}
+                  onChange={(e) => setSemester(e.target.value)}
+                  className="sk-input pr-10"
+                >
+                  <option value="First Semester (Academic Year 2026/2027)">First Semester (2026/2027)</option>
+                  <option value="Second Semester (Academic Year 2026/2027)">Second Semester (2026/2027)</option>
+                  <option value="Full Academic Year (2026/2027)">Full Year (Both Semesters)</option>
+                </select>
+                <ChevronDown size={18} className="absolute right-4 top-1/2 -translate-y-1/2 text-[var(--color-modal-subtext)] pointer-events-none" />
+              </div>
             </div>
 
-            <div>
-              <label className="text-[12px] font-medium text-[var(--color-modal-subtext)] mb-2 block">
-                2. Academic Semester Duration
-              </label>
-              <select
-                value={semester}
-                onChange={(e) => setSemester(e.target.value)}
-                className="w-full px-4 py-3 rounded-2xl bg-[var(--color-modal-inset)] text-[13px] font-medium text-[var(--color-modal-text)] outline-none cursor-pointer"
-              >
-                <option value="First Semester (Academic Year 2026/2027)">First Semester (Academic Year 2026/2027)</option>
-                <option value="Second Semester (Academic Year 2026/2027)">Second Semester (Academic Year 2026/2027)</option>
-                <option value="Full Academic Year (2026/2027)">Full Academic Year (Both Semesters)</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="text-[12px] font-medium text-[var(--color-modal-subtext)] mb-2 block">
-                3. Roommate Preference
-              </label>
-              <div className="grid grid-cols-3 gap-2">
-                <button
-                  type="button"
-                  onClick={() => setRoommatePref('match')}
-                  className={`py-2.5 px-3 rounded-xl text-center text-[12px] font-semibold cursor-pointer transition-all ${
-                    roommatePref === 'match'
-                      ? 'bg-[#ccff00] text-[#111315] shadow-sm'
-                      : 'bg-[var(--color-modal-inset)] text-[var(--color-modal-subtext)] hover:text-[var(--color-modal-text)] hover:bg-[var(--color-modal-inset-hover)]'
-                  }`}
-                >
-                  Auto-Match
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRoommatePref('friend')}
-                  className={`py-2.5 px-3 rounded-xl text-center text-[12px] font-semibold cursor-pointer transition-all ${
-                    roommatePref === 'friend'
-                      ? 'bg-[#ccff00] text-[#111315] shadow-sm'
-                      : 'bg-[var(--color-modal-inset)] text-[var(--color-modal-subtext)] hover:text-[var(--color-modal-text)] hover:bg-[var(--color-modal-inset-hover)]'
-                  }`}
-                >
-                  Pair Friend
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRoommatePref('single')}
-                  className={`py-2.5 px-3 rounded-xl text-center text-[12px] font-semibold cursor-pointer transition-all ${
-                    roommatePref === 'single'
-                      ? 'bg-[#ccff00] text-[#111315] shadow-sm'
-                      : 'bg-[var(--color-modal-inset)] text-[var(--color-modal-subtext)] hover:text-[var(--color-modal-text)] hover:bg-[var(--color-modal-inset-hover)]'
-                  }`}
-                >
-                  Solo Room
-                </button>
+            {/* 3 · Roommate */}
+            <fieldset>
+              <legend className="sk-label">Roommate preference</legend>
+              <div className="flex flex-wrap gap-2.5" role="radiogroup">
+                {([
+                  ['match', 'Auto-match'],
+                  ['friend', 'Pair a friend'],
+                  ['single', 'Solo room'],
+                ] as const).map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    role="radio"
+                    aria-checked={roommatePref === value}
+                    aria-pressed={roommatePref === value}
+                    onClick={() => setRoommatePref(value)}
+                    className="sk-chip"
+                  >
+                    {label}
+                  </button>
+                ))}
               </div>
 
               {roommatePref === 'friend' && (
-                <div className="mt-2.5">
-                  <input
-                    type="text"
-                    placeholder="Enter friend's Student ID (e.g., 10984890)"
-                    value={friendId}
-                    onChange={(e) => setFriendId(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl bg-[var(--color-modal-inset)] text-[13px] text-[var(--color-modal-text)] placeholder-[var(--color-text-disabled)] outline-none"
-                  />
-                </div>
-              )}
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="text-[12px] font-normal text-[var(--color-modal-subtext)] mb-1 block">Student Name & ID</label>
                 <input
                   type="text"
-                  value={`${studentName} (${studentId})`}
+                  placeholder="Friend's Student ID, e.g. 10984890"
+                  aria-label="Friend's Student ID"
+                  value={friendId}
+                  onChange={(e) => setFriendId(e.target.value)}
+                  className="sk-input mt-3"
+                />
+              )}
+            </fieldset>
+
+            {/* 4 · Student details (name and ID are now separate fields) */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label htmlFor="bk-name" className="sk-label">Full name<span className="sk-req">*</span></label>
+                <input
+                  id="bk-name"
+                  type="text"
+                  required
+                  value={studentName}
                   onChange={(e) => setStudentName(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl bg-[var(--color-modal-inset)] text-[13px] font-medium text-[var(--color-modal-text)] outline-none"
+                  placeholder="e.g. Alex Owusu"
+                  className="sk-input"
                 />
               </div>
               <div>
-                <label className="text-[12px] font-normal text-[var(--color-modal-subtext)] mb-1 block">Phone / WhatsApp</label>
+                <label htmlFor="bk-id" className="sk-label">Student ID<span className="sk-req">*</span></label>
                 <input
+                  id="bk-id"
                   type="text"
+                  inputMode="numeric"
+                  required
+                  value={studentId}
+                  onChange={(e) => setStudentId(e.target.value)}
+                  placeholder="e.g. 10984721"
+                  className="sk-input tabular-nums"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label htmlFor="bk-phone" className="sk-label">Phone / WhatsApp<span className="sk-req">*</span></label>
+                <input
+                  id="bk-phone"
+                  type="tel"
+                  required
                   value={studentPhone}
                   onChange={(e) => setStudentPhone(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl bg-[var(--color-modal-inset)] text-[13px] font-medium text-[var(--color-modal-text)] outline-none tabular-nums"
+                  placeholder="+233 50 123 4567"
+                  className="sk-input tabular-nums"
                 />
               </div>
             </div>
 
-            <div className="p-4 rounded-2xl bg-[var(--color-modal-inset)] text-[13px] flex flex-col gap-1.5">
-              <div className="flex justify-between text-[var(--color-modal-subtext)]">
-                <span>Semester Accommodation Fee</span>
-                <span className="font-medium text-[var(--color-modal-text)] tabular-nums">{formatPrice(rentPrice, '')}</span>
+            {/* Fee summary — label / value rows like the reference balance card */}
+            <div className="sk-card p-4 text-[15px] flex flex-col gap-2.5">
+              <div className="flex justify-between gap-3 text-[var(--color-modal-subtext)]">
+                <span>Semester accommodation fee</span>
+                <span className="font-semibold text-[var(--color-modal-text)] tabular-nums">{formatPrice(rentPrice, '')}</span>
               </div>
-              <div className="flex justify-between text-[var(--color-modal-subtext)]">
-                <span>Standby Generator & Water Deposit</span>
-                <span className="font-medium text-[var(--color-modal-text)] tabular-nums">GH₵350</span>
+              <div className="flex justify-between gap-3 text-[var(--color-modal-subtext)]">
+                <span>Generator &amp; water deposit</span>
+                <span className="font-semibold text-[var(--color-modal-text)] tabular-nums">GH₵350</span>
               </div>
-              <div className="flex justify-between text-[var(--color-modal-subtext)]">
-                <span>Hostel Maintenance & Security Levy</span>
-                <span className="font-medium text-[var(--color-modal-text)] tabular-nums">GH₵150</span>
+              <div className="flex justify-between gap-3 text-[var(--color-modal-subtext)]">
+                <span>Maintenance &amp; security levy</span>
+                <span className="font-semibold text-[var(--color-modal-text)] tabular-nums">GH₵150</span>
               </div>
-              <div className="flex justify-between pt-2 font-semibold text-[14px] text-[var(--color-modal-text)]">
-                <span>Total Semester Due</span>
-                <span className="px-2.5 py-0.5 rounded-full bg-[#181b1f] text-[#ccff00] font-semibold tabular-nums">{formatPrice(totalAmount, '')}</span>
+              <div className="flex justify-between items-baseline gap-3 pt-3 border-t border-[var(--color-border-subtle)]">
+                <span className="font-semibold">Total due</span>
+                <span className="text-[20px] font-bold text-[var(--color-accent-ink)] tabular-nums">{formatPrice(totalAmount, '')}</span>
               </div>
             </div>
 
-            <div className="flex items-center gap-3 pt-2">
-              <button
-                type="button"
-                onClick={onClose}
-                className="w-1/3 py-3.5 rounded-full bg-[var(--color-modal-inset)] text-[13px] font-medium text-[var(--color-modal-subtext)] hover:text-[var(--color-modal-text)] cursor-pointer"
-              >
+            <div className="flex items-center gap-3">
+              <button type="button" onClick={onClose} className="sk-btn sk-btn-soft">
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="flex-1 py-4 rounded-full bg-[#ccff00] text-[#111315] text-[13px] font-semibold hover:bg-[#b8e600] transition-all cursor-pointer shadow-md flex items-center justify-center gap-2"
+                className="sk-btn flex-1"
               >
                 {submitting ? (
-                  <span className="w-4 h-4 border-2 border-black/30 border-t-black rounded-full animate-spin" />
+                  <span className="w-5 h-5 border-2 border-current/30 border-t-current rounded-full animate-spin" aria-label="Processing" />
                 ) : (
                   <>
-                    <Award size={15} />
-                    <span>Confirm & Lock Room</span>
+                    <Award size={18} />
+                    Confirm &amp; lock room
                   </>
                 )}
               </button>
@@ -376,6 +374,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
 
           </form>
         )}
+        </div>
       </div>
     </div>
   );

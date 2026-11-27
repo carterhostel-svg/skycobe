@@ -134,7 +134,7 @@ export const VaporFavoriteButton: React.FC<VaporFavoriteButtonProps> = ({
             ? 'fill-rose-500 text-rose-500'
             : tone === 'overlay'
               ? 'text-white'
-              : 'text-[#111315]'
+              : 'text-[var(--color-text-primary)]'
         }`}
       />
     </button>

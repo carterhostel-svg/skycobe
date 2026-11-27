@@ -1,6 +1,6 @@
 import React, { useRef, useState, useEffect } from "react";
 import { cn } from "../../lib/utils"; 
-import { ChevronLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -73,7 +73,7 @@ const ActionButton: React.FC<{ action: HeaderAction }> = ({ action }) => {
       onClick={action.onClick}
       style={{ color: 'var(--color-text-secondary)' }}
       className={cn(
-        "w-9 h-9 flex items-center justify-center rounded-xl",
+        "w-10 h-10 flex items-center justify-center rounded-full hover:bg-[var(--color-surface-2)]",
         "active:scale-95 transition-all duration-150",
         "focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:ring-offset-2",
       )}
@@ -165,7 +165,7 @@ function TabBar({
             className={cn(
               "relative flex-shrink-0",
               "px-3 py-3",         // comfortable tap target
-              "text-[14px] leading-none whitespace-nowrap",
+              "text-[15px] leading-none whitespace-nowrap",
               "transition-colors duration-150",
               "focus:outline-none",
               isActive
@@ -183,7 +183,7 @@ function TabBar({
               <span
                 className={cn(
                   "absolute bottom-0 left-1/2 -translate-x-1/2",
-                  "h-[2.5px] rounded-full",
+                  "h-[3px] rounded-full",
                   // Width matches the text — approximate with px-1 inset
                   "w-[calc(100%-16px)]"
                 )}
@@ -230,15 +230,15 @@ export function PageHeader({
       style={{ backgroundColor: 'var(--color-header-bg)', borderBottomColor: scrolled ? 'var(--color-border)' : 'transparent' }}
       className={cn(
         // Positioning
-        sticky ? "sticky top-0 md:top-[72px] z-40" : "relative",
+        sticky ? "sticky top-0 z-40 backdrop-blur-md" : "relative",
 
         // Scroll-triggered border
-        scrolled ? "border-b shadow-sm" : "border-b border-transparent",
+        scrolled ? "border-b" : "border-b border-transparent",
 
         // Spacing
         "px-4 sm:px-6",
-        "pt-4",
-        !tabs ? "pb-4" : "pb-0",   // tabs extend to the bottom of header
+        "pt-3",
+        !tabs ? "pb-3" : "pb-0",   // tabs extend to the bottom of header
 
         // Transition
         "transition-shadow duration-200",
@@ -246,33 +246,32 @@ export function PageHeader({
         className
       )}
     >
-      {/* ── Top row: Title + Actions ── */}
+      {/* ── Top row: back · centered title · actions (reference app pattern) ── */}
       {(title || hasRightContent || showBackButton) && (
-        <div className="flex items-center justify-between mb-1">
-          {/* Title — bold, large, left-aligned */}
-          <div className="flex items-center gap-4 flex-1 min-w-0 mr-3">
+        <div className="grid grid-cols-[48px_1fr_auto] items-center min-h-[48px]">
+          <div className="flex items-center">
             {showBackButton && (
               <button
+                type="button"
                 onClick={onBack}
-                className="w-10 h-10 shrink-0 rounded-full border border-[var(--color-border)] bg-[var(--color-card-bg)] flex items-center justify-center text-[var(--color-text-primary)] shadow-sm hover:scale-105 transition-transform"
+                aria-label="Go back"
+                className="sk-iconbtn -ml-2"
               >
-                <ChevronLeft size={20} />
+                <ArrowLeft size={24} strokeWidth={1.9} />
               </button>
-            )}
-            {title && (
-              <h1
-                style={{ color: 'var(--color-text-primary)' }}
-                className={cn(
-                  "text-[1.15rem] sm:text-[1.2rem] font-semibold leading-tight tracking-tight truncate",
-                )}
-              >
-                {title}
-              </h1>
             )}
           </div>
 
-          {/* Right side — icon actions OR social icons (never both) */}
-          <div className="flex items-center gap-1 flex-shrink-0">
+          {title && (
+            <h1
+              style={{ color: 'var(--color-text-primary)' }}
+              className="text-[18px] sm:text-[19px] font-medium leading-tight text-center truncate"
+            >
+              {title}
+            </h1>
+          )}
+
+          <div className="flex items-center justify-end gap-1 min-w-[48px]">
             {rightAction}
             {actions.map((action) => (
               <ActionButton key={action.label} action={action} />

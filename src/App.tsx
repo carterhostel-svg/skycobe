@@ -34,17 +34,18 @@ const AppContent: React.FC = () => {
     <div
       className="w-full min-h-screen bg-[var(--color-bg)] text-[var(--color-text-primary)] flex flex-col font-sans transition-colors duration-200"
     >
-      <Toaster 
-        position="top-center" 
-        theme="dark" 
-        toastOptions={{ 
-          style: { 
-            background: '#1e2126', 
-            color: '#f4f6f8', 
-            border: 'none',
-            boxShadow: '0 10px 30px rgba(0,0,0,0.28)'
-          } 
-        }} 
+      <Toaster
+        position="top-center"
+        toastOptions={{
+          style: {
+            background: 'var(--color-surface)',
+            color: 'var(--color-text-primary)',
+            border: '1px solid var(--color-border)',
+            borderRadius: '14px',
+            fontFamily: 'var(--font-sans)',
+            boxShadow: 'var(--shadow-float-val)',
+          },
+        }}
       />
       <Toast />
 

@@ -294,8 +294,8 @@ export function createHostelPricePin(priceNum: number, isSelected: boolean) {
       ? `GH₵${(priceNum / 1000).toFixed(1).replace(/\.0$/, '')}k`
       : `GH₵${priceNum}`;
 
-  const bg = isSelected ? '#111315' : '#ffffff';
-  const color = isSelected ? '#ccff00' : '#111315';
+  const bg = isSelected ? '#00875d' : '#ffffff';
+  const color = isSelected ? '#ffffff' : '#1f2327';
   const border = isSelected ? '2px solid #ffffff' : '1px solid rgba(17,19,21,0.12)';
   const shadow = isSelected
     ? '0 8px 20px rgba(17,19,21,0.34)'

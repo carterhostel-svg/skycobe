@@ -43,7 +43,7 @@ export function ThemeSelector() {
               style={
                 isActive
                   ? {
-                      backgroundColor: '#ccff00',
+                      backgroundColor: 'var(--color-accent)',
                       color: '#111315',
                       boxShadow: '0 2px 6px rgba(0,0,0,0.08)',
                     }
