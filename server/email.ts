@@ -1,6 +1,4 @@
-import { Resend } from 'resend';
 
-const FROM = process.env.EMAIL_FROM || 'SKYCOBE <onboarding@resend.dev>';
 const SITE = process.env.SITE_URL || 'https://skycobe-chi.vercel.app';
 
 export const esc = (s: unknown) =>
@@ -69,34 +67,16 @@ async function sendViaBrevo(to: string, subject: string, html: string) {
   return { ok: true as const };
 }
 
-async function sendViaResend(to: string, subject: string, html: string) {
-  try {
-    const resend = new Resend(process.env.RESEND_API_KEY!);
-    const { data, error } = await resend.emails.send({ from: FROM, to, subject, html });
-    if (error) { console.error('Resend error:', error); return { ok: false as const, error: error.message }; }
-    return { ok: true as const, id: data?.id };
-  } catch (e: any) {
-    console.error('Resend failed:', e);
-    return { ok: false as const, error: e?.message || 'send failed' };
-  }
-}
-
-/** Brevo first (works without a domain), Resend as fallback. Never throws. */
+/** Sends through Brevo. Never throws. */
 export async function sendEmail(to: string, subject: string, html: string) {
-  const hasBrevo = Boolean(process.env.BREVO_API_KEY);
-  const hasResend = Boolean(process.env.RESEND_API_KEY) && !process.env.RESEND_API_KEY!.startsWith('re_xxx');
-  if (!hasBrevo && !hasResend) {
-    console.error('No email provider configured; email not sent:', subject);
+  if (!process.env.BREVO_API_KEY) {
+    console.error('BREVO_API_KEY missing; email not sent:', subject);
     return { ok: false as const, error: 'Email provider not configured' };
   }
-  if (hasBrevo) {
-    try {
-      const r = await sendViaBrevo(to, subject, html);
-      if (r.ok || !hasResend) return r;
-    } catch (e: any) {
-      console.error('Brevo failed:', e);
-      if (!hasResend) return { ok: false as const, error: e?.message || 'send failed' };
-    }
+  try {
+    return await sendViaBrevo(to, subject, html);
+  } catch (e: any) {
+    console.error('Brevo failed:', e);
+    return { ok: false as const, error: e?.message || 'send failed' };
   }
-  return sendViaResend(to, subject, html);
 }
