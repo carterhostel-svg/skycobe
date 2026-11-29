@@ -22,12 +22,9 @@ import { ErrorBoundary } from "./ErrorBoundary";
 import { AuthCallback } from "./components/AuthCallback";
 import { RoleGuard } from "./components/guards/RoleGuard";
 import { OWNER_ROLES } from "./types/roles";
-import { Messages } from "./pages/Messages";
 import { Notifications } from "./pages/Notifications";
 import { Settings } from "./pages/Settings";
 import { Support } from "./pages/Support";
-import { Referrals } from "./pages/Referrals";
-import { PriceAlerts } from "./pages/PriceAlerts";
 import { CampusGuide } from "./pages/CampusGuide";
 import { SeeAll } from "./pages/SeeAll";
 import { RecentlyViewedPage } from "./pages/RecentlyViewedPage";
@@ -136,10 +133,7 @@ const AppContent: React.FC = () => {
 
         {/* Student account */}
         <Route path="/bookings" element={<AppShell><Bookings /></AppShell>} />
-        <Route path="/messages" element={<AppShell><Messages /></AppShell>} />
         <Route path="/notifications" element={<AppShell><Notifications /></AppShell>} />
-        <Route path="/price-alerts" element={<AppShell><PriceAlerts /></AppShell>} />
-        <Route path="/referrals" element={<AppShell><Referrals /></AppShell>} />
         <Route path="/recently-viewed" element={<AppShell><RecentlyViewedPage /></AppShell>} />
         <Route path="/settings" element={<AppShell><Settings /></AppShell>} />
 
@@ -171,6 +165,9 @@ const AppContent: React.FC = () => {
         {/* Legacy URLs */}
         <Route path="/student/dashboard" element={<Navigate to="/" replace />} />
         <Route path="/see-all" element={<Navigate to="/see-all/featured" replace />} />
+        <Route path="/messages" element={<Navigate to="/notifications" replace />} />
+        <Route path="/price-alerts" element={<Navigate to="/saved" replace />} />
+        <Route path="/referrals" element={<Navigate to="/profile" replace />} />
         <Route path="/landing" element={<Navigate to="/" replace />} />
 
         {/* 404 */}

@@ -20,10 +20,7 @@ import {
   Mail,
   ChevronRight,
   Bell,
-  BellRing,
-  MessageCircle,
   History,
-  Gift,
   Settings2,
   Briefcase,
   HelpCircle,
@@ -294,10 +291,7 @@ export const Profile: React.FC = () => {
             { title: 'Account', items: [
               { icon: CalendarCheck, label: 'My bookings', to: '/bookings' },
               { icon: Bell, label: 'Notifications', to: '/notifications' },
-              { icon: MessageCircle, label: 'Messages', to: '/messages' },
-              { icon: BellRing, label: 'Price alerts', to: '/price-alerts' },
               { icon: History, label: 'Recently viewed', to: '/recently-viewed' },
-              { icon: Gift, label: 'Refer a friend', to: '/referrals' },
               { icon: Settings2, label: 'Settings', to: '/settings' },
             ]},
             { title: 'Discover', items: [
