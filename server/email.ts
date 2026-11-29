@@ -52,11 +52,11 @@ function parseFrom(from: string) {
 }
 
 async function sendViaBrevo(to: string, subject: string, html: string) {
-  const sender = parseFrom(process.env.EMAIL_FROM || '');
+  const sender = parseFrom((process.env.EMAIL_FROM || '').trim());
   if (!sender.email.includes('@')) return { ok: false as const, error: 'EMAIL_FROM must be your verified Brevo sender' };
   const res = await fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
-    headers: { 'api-key': process.env.BREVO_API_KEY!, 'Content-Type': 'application/json', accept: 'application/json' },
+    headers: { 'api-key': process.env.BREVO_API_KEY!.trim(), 'Content-Type': 'application/json', accept: 'application/json' },
     body: JSON.stringify({ sender, to: [{ email: to }], subject, htmlContent: html }),
   });
   if (!res.ok) {

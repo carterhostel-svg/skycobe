@@ -13,7 +13,8 @@ const parseFrom = (from: string) => {
  * Copy the whole output and send it for debugging.
  */
 export async function health(req: any, res: any) {
-  const e = process.env;
+  const e: Record<string, string | undefined> = {};
+  for (const [k, v] of Object.entries(process.env)) e[k] = typeof v === 'string' ? v.trim().replace(/^['"]|['"]$/g, '') : v;
   const log: string[] = [];
   const checks: { name: string; ok: boolean | null; detail: string }[] = [];
   const add = (name: string, ok: boolean | null, detail: string) => { checks.push({ name, ok, detail }); log.push(`${ok === true ? 'OK  ' : ok === false ? 'FAIL' : 'SKIP'} ${name}: ${detail}`); };
@@ -38,7 +39,8 @@ export async function health(req: any, res: any) {
   if (e.BREVO_API_KEY) {
     try {
       const a = await fetch('https://api.brevo.com/v3/account', { headers: { 'api-key': e.BREVO_API_KEY, accept: 'application/json' } });
-      add('Brevo API key accepted', a.ok, `HTTP ${a.status}`);
+      const ab = a.ok ? '' : ' — Brevo said: ' + (await a.text()).slice(0, 250);
+      add('Brevo API key accepted', a.ok, `HTTP ${a.status}${ab}`);
       if (a.ok && senderEmail) {
         const s = await fetch('https://api.brevo.com/v3/senders', { headers: { 'api-key': e.BREVO_API_KEY, accept: 'application/json' } });
         const j: any = await s.json().catch(() => ({}));
