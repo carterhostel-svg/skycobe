@@ -2,11 +2,10 @@
 import { supabase } from './supabase';
 import { uploadHostelMedia } from './storage';
 import { distanceLabel, findNearestCampus, type NearestCampus } from './campuses';
-import type { HostelBooking, Property } from '../types';
+import type { Property } from '../types';
 
 export const AMENITY_OPTIONS = ['WiFi', 'Generator', 'Water', 'AC', 'Kitchen', 'Study Room', 'Security'] as const;
 const PLACEHOLDER_IMG = 'https://loremflickr.com/600/400/bedroom?lock=305';
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // ─── Listing form ─────────────────────────────────────────────────────────────
 export interface RoomForm {
@@ -222,7 +221,7 @@ export async function deleteListing(p: Property) {
   }
 }
 
-// ─── Reservations (table: public.bookings — see supabase/migrations/20261129000100_create_bookings.sql) ──
+// ─── Reservations (read-only; table public.bookings is written by the payment server) ──
 export interface HostBooking {
   id: string;
   hostelId: string;
@@ -230,50 +229,23 @@ export interface HostBooking {
   roomType: string;
   semester: string;
   checkInDate: string;
-  totalPrice: number;
-  depositPaid: number;
+  total: number;
   studentName: string;
   studentIdNumber: string;
   studentPhone: string;
-  status: HostelBooking['status'];
+  status: string; // 'Confirmed' | 'Pending Payment' | 'Payment Failed'
   createdAt: string;
 }
-
-const mapBooking = (r: any): HostBooking => ({
-  id: r.id, hostelId: r.hostel_id, bookingRef: r.booking_ref, roomType: r.room_type, semester: r.semester,
-  checkInDate: r.check_in_date, totalPrice: Number(r.total_price), depositPaid: Number(r.deposit_paid),
-  studentName: r.student_name, studentIdNumber: r.student_id_number, studentPhone: r.student_phone,
-  status: r.status, createdAt: r.created_at,
-});
 
 export async function fetchHostBookings(hostelIds: string[]): Promise<HostBooking[]> {
   if (!hostelIds.length) return [];
   const { data, error } = await supabase.from('bookings').select('*').in('hostel_id', hostelIds).order('created_at', { ascending: false });
   if (error) throw error;
-  return (data || []).map(mapBooking);
-}
-
-export async function setBookingStatus(id: string, status: HostelBooking['status']) {
-  const { error } = await supabase.from('bookings').update({ status }).eq('id', id);
-  if (error) throw error;
-}
-
-/** Student side: best-effort copy of a reservation to the database so the host can see it. Never throws. */
-export async function pushBooking(b: HostelBooking) {
-  try {
-    if (!UUID_RE.test(String(b.propertyId))) return;
-    const { data } = await supabase.auth.getUser();
-    if (!data?.user) return;
-    await supabase.from('bookings').insert({
-      hostel_id: b.propertyId, student_id: data.user.id, booking_ref: b.bookingRef, room_type: b.roomType,
-      semester: b.semester, check_in_date: b.checkInDate, total_price: b.totalPrice, deposit_paid: b.depositPaid,
-      student_name: b.studentName, student_id_number: b.studentId, student_phone: b.studentPhone, status: b.status,
-    });
-  } catch { /* offline or table missing — local booking still works */ }
-}
-
-export async function removeRemoteBooking(bookingRef: string) {
-  try { await supabase.from('bookings').delete().eq('booking_ref', bookingRef); } catch { /* ignore */ }
+  return (data || []).map((r: any) => ({
+    id: r.id, hostelId: r.hostel_id, bookingRef: r.booking_ref, roomType: r.room_type, semester: r.semester,
+    checkInDate: r.check_in_date, total: Number(r.total_amount), studentName: r.student_name,
+    studentIdNumber: r.student_id, studentPhone: r.student_phone, status: r.status, createdAt: r.created_at,
+  }));
 }
 
 // ─── Reviews ──────────────────────────────────────────────────────────────────

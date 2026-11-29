@@ -1,4 +1,3 @@
-import { pushBooking, removeRemoteBooking } from '../lib/hostApi';
 import { supabase } from "../lib/supabase";
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import { AppState, ViewState, Property, HostelBooking } from '../types';
@@ -117,13 +116,10 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       } catch (e) {}
       return updated;
     });
-    void pushBooking(newBooking); // best-effort: lets the host see it
     return newBooking;
   };
 
   const cancelBooking = (id: string) => {
-    const gone = bookings.find((b) => b.id === id);
-    if (gone) void removeRemoteBooking(gone.bookingRef);
     setBookings((prev) => {
       const updated = prev.filter((b) => b.id !== id);
       try {

@@ -5,7 +5,6 @@ import { useAppContext } from '../context/AppContext';
 import { GlassButton } from '../components/GlassButton';
 import { HostPage, Stat, Empty, money } from './ui';
 import { useHostBookings, useHostListings } from './useHost';
-import { StatusBadge } from '../components/ReservationCard';
 
 export const HostOverview: React.FC = () => {
   const navigate = useNavigate();
@@ -16,7 +15,8 @@ export const HostOverview: React.FC = () => {
   const rooms = listings.flatMap((l) => (l.rooms as any[]) || []);
   const beds = rooms.reduce((n, r) => n + Number(r.quantity) * Number(r.capacity), 0);
   const potential = rooms.reduce((n, r) => n + Number(r.quantity) * Number(r.capacity) * Number(r.price), 0);
-  const pending = bookings.filter((b) => b.status === 'Pending Review');
+  const confirmed = bookings.filter((b) => b.status === 'Confirmed');
+  const recent = bookings.filter((b) => b.status !== 'Payment Failed');
   const name = profile?.first_name || profile?.full_name?.split(' ')[0];
 
   return (
@@ -28,7 +28,7 @@ export const HostOverview: React.FC = () => {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <Stat label="Listings" value={listings.length} icon={<Building2 size={18} />} />
         <Stat label="Total beds" value={beds} hint={`${rooms.reduce((n, r) => n + Number(r.quantity), 0)} rooms`} icon={<BedDouble size={18} />} />
-        <Stat label="Reservations" value={unavailable ? '—' : bookings.length} hint={unavailable ? 'Not set up yet' : `${pending.length} awaiting review`} icon={<CalendarCheck size={18} />} />
+        <Stat label="Reservations" value={unavailable ? '—' : confirmed.length} hint={unavailable ? 'Not available yet' : 'Paid and confirmed'} icon={<CalendarCheck size={18} />} />
         <Stat label="Full-occupancy value" value={money(potential)} hint="All beds booked" icon={<Wallet size={18} />} />
       </div>
 
@@ -43,18 +43,18 @@ export const HostOverview: React.FC = () => {
         <div className="grid lg:grid-cols-2 gap-5">
           <section className="flex flex-col gap-3">
             <div className="flex items-center justify-between">
-              <h2 className="sk-section-title">Needs your attention</h2>
+              <h2 className="sk-section-title">Latest reservations</h2>
               <button type="button" onClick={() => navigate('/host/reservations')} className="text-[14px] font-semibold text-[var(--color-accent-ink)] cursor-pointer">View all</button>
             </div>
             <div className="sk-list">
-              {pending.length === 0 && <p className="px-5 py-8 text-center text-[14px] text-[var(--color-text-secondary)]">{unavailable ? 'Reservations will appear here once the bookings table is set up.' : 'Nothing is waiting. You are all caught up.'}</p>}
-              {pending.slice(0, 4).map((b) => (
+              {recent.length === 0 && <p className="px-5 py-8 text-center text-[14px] text-[var(--color-text-secondary)]">{unavailable ? 'Reservations are not available yet.' : 'No reservations yet.'}</p>}
+              {recent.slice(0, 4).map((b) => (
                 <button key={b.id} type="button" onClick={() => navigate('/host/reservations')} className="sk-row">
                   <div className="flex-1 min-w-0 text-left">
                     <span className="block font-semibold truncate">{b.studentName}</span>
                     <span className="block text-[13px] text-[var(--color-text-secondary)] truncate">{b.roomType} · {b.bookingRef}</span>
                   </div>
-                  <StatusBadge status={b.status} />
+                  <span className="shrink-0 text-[12px] font-semibold text-[var(--color-text-secondary)]">{b.status}</span>
                 </button>
               ))}
             </div>
