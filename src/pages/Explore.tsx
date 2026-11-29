@@ -1,14 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  MapContainer,
-  TileLayer,
-  Marker,
-  Circle,
-  useMap,
-} from 'react-leaflet';
-import L from 'leaflet';
-import {
   Search,
   SlidersHorizontal,
   Plus,
@@ -38,44 +30,10 @@ import {
   CAMPUS_LANDMARKS,
   CampusKey,
   MapLandmark,
-  createHostelPricePin,
-  createLandmarkTeardropIcon,
 } from '../lib/mapConfig';
+import { SkycobeMap, type SkycobeMapHandle } from '../components/SkycobeMap';
 
 import { GlassButton } from '../components/GlassButton';
-const CARTO_VOYAGER_URL =
-  'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
-const OSM_FALLBACK_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-
-// Bridges React state and Leaflet imperatively without fighting user drag/zoom
-const MapBridge: React.FC<{
-  center: [number, number];
-  zoom: number;
-  flyNonce: number;
-  mapRef: React.MutableRefObject<L.Map | null>;
-}> = ({ center, zoom, flyNonce, mapRef }) => {
-  const map = useMap();
-
-  useEffect(() => {
-    mapRef.current = map;
-  }, [map, mapRef]);
-
-  useEffect(() => {
-    if (flyNonce === 0) return;
-    map.flyTo(center, zoom, { duration: 0.9, easeLinearity: 0.25 });
-  }, [flyNonce, center, zoom, map]);
-
-  // Ensure Leaflet recalculates tile bounds cleanly when sidebar or viewport resizes
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      map.invalidateSize();
-    }, 180);
-    return () => window.clearTimeout(timer);
-  }, [map]);
-
-  return null;
-};
-
 export const Explore: React.FC = () => {
   const {
     properties,
@@ -96,9 +54,7 @@ export const Explore: React.FC = () => {
   );
   const [mapZoom, setMapZoom] = useState<number>(CAMPUS_OPTIONS[0].zoom);
   const [flyNonce, setFlyNonce] = useState(0);
-  const [useFallbackTiles, setUseFallbackTiles] = useState(false);
-  const tileErrorCountRef = useRef(0);
-  const mapRef = useRef<L.Map | null>(null);
+  const mapRef = useRef<SkycobeMapHandle | null>(null);
 
   // Layer & UI visibility state
   const [showLandmarks, setShowLandmarks] = useState(true);
@@ -262,115 +218,28 @@ export const Explore: React.FC = () => {
     navigate('/details');
   };
 
-  // Update map viewport cleanly when sidebar toggles
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      mapRef.current?.invalidateSize();
-    }, 240);
-    return () => window.clearTimeout(timer);
-  }, [isSidebarOpen]);
-
   return (
     <div className="relative w-full h-dvh overflow-hidden bg-[#f1f3f4] select-none">
       {/* ── 1. FULL-BLEED INTERACTIVE DAYLIGHT MAP CANVAS ─────────────────── */}
       <div className="absolute inset-0 z-0 isolate">
-        <MapContainer
+        <SkycobeMap
+          ref={mapRef}
           center={mapCenter}
           zoom={mapZoom}
-          zoomControl={false}
-          className="w-full h-full skycobe-map-container"
-        >
-          <MapBridge
-            center={mapCenter}
-            zoom={mapZoom}
-            flyNonce={flyNonce}
-            mapRef={mapRef}
-          />
-
-          <TileLayer
-            key={useFallbackTiles ? 'osm-fallback' : 'carto-voyager'}
-            url={useFallbackTiles ? OSM_FALLBACK_URL : CARTO_VOYAGER_URL}
-            className={
-              useFallbackTiles
-                ? 'skycobe-osm-fallback'
-                : 'skycobe-daylight-tiles'
-            }
-            attribution={
-              useFallbackTiles
-                ? '&copy; OpenStreetMap'
-                : '&copy; OpenStreetMap &copy; CARTO'
-            }
-            eventHandlers={{
-              tileerror: () => {
-                tileErrorCountRef.current += 1;
-                if (tileErrorCountRef.current >= 3 && !useFallbackTiles) {
-                  setUseFallbackTiles(true);
-                }
-              },
-            }}
-          />
-
-          {/* Subtle Campus Walking Proximity Rings */}
-          {showWalkRings &&
-            ringCenters.map((centerCoord, idx) => (
-              <React.Fragment key={`ring-${idx}`}>
-                <Circle
-                  center={centerCoord}
-                  radius={500}
-                  pathOptions={{
-                    color: '#5f7d9e',
-                    fillColor: '#7c98be',
-                    fillOpacity: 0.045,
-                    weight: 1.25,
-                    dashArray: '4, 5',
-                  }}
-                />
-                <Circle
-                  center={centerCoord}
-                  radius={1000}
-                  pathOptions={{
-                    color: '#94a3b8',
-                    fillColor: '#94a3b8',
-                    fillOpacity: 0.02,
-                    weight: 1,
-                    dashArray: '6, 6',
-                  }}
-                />
-              </React.Fragment>
-            ))}
-
-          {/* Screenshot-Matched Colored Teardrop POI Landmarks */}
-          {visibleLandmarks.map((landmark) => {
-            const isActive = activeLandmark?.id === landmark.id;
-            return (
-              <Marker
-                key={landmark.id}
-                position={[landmark.lat, landmark.lng]}
-                icon={createLandmarkTeardropIcon(landmark, isActive)}
-                zIndexOffset={isActive ? 750 : 250}
-                eventHandlers={{
-                  click: () => handleSelectLandmark(landmark),
-                }}
-              />
-            );
-          })}
-
-          {/* Crisp Price Capsule Markers for Hostels */}
-          {visibleHostels.map((property) => {
-            const isSelected = selectedHostel?.id === property.id;
-            return (
-              <Marker
-                key={property.id}
-                position={[property.lat, property.lng]}
-                icon={createHostelPricePin(property.priceNum, isSelected)}
-                zIndexOffset={isSelected ? 1000 : 500}
-                eventHandlers={{
-                  click: () => handleSelectHostel(property, 16),
-                }}
-              />
-            );
-          })}
-        </MapContainer>
+          flyNonce={flyNonce}
+          hostels={visibleHostels}
+          selectedHostelId={selectedHostel?.id ?? null}
+          landmarks={visibleLandmarks}
+          activeLandmarkId={activeLandmark?.id ?? null}
+          ringCenters={ringCenters}
+          showRings={showWalkRings}
+          resizeKey={isSidebarOpen}
+          onSelectHostel={(id) => {
+            const h = extendedProperties.find((p) => p.id === id);
+            if (h) handleSelectHostel(h, 16);
+          }}
+          onSelectLandmark={handleSelectLandmark}
+        />
       </div>
 
       {/* ── 2. DESKTOP FLOATING SIDEBAR EXPLORER (lg+) ────────────────────── */}

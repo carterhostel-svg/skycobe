@@ -443,28 +443,19 @@ select.sk-input { appearance: none; cursor: pointer; }
   font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif !important;
 }
 
-/* Calibrate CartoDB Voyager to match clean cool-gray/white daylight street map */
-.skycobe-map-container .skycobe-daylight-tiles img.leaflet-tile {
-  filter: brightness(1.03) contrast(1.06) saturate(0.76) hue-rotate(-3deg);
-}
-
-/* Calibrate OSM fallback tiles if primary tile host is unreachable */
-.skycobe-map-container .skycobe-osm-fallback img.leaflet-tile {
-  filter: brightness(1.07) contrast(0.94) saturate(0.38) hue-rotate(186deg);
-}
-
-.skycobe-map-container .leaflet-control-attribution {
+.skycobe-map-container .maplibregl-ctrl-attribution {
   background: rgba(248, 249, 250, 0.82) !important;
   backdrop-filter: blur(4px);
   color: #5f6368 !important;
   font-size: 9px !important;
-  line-height: 1.3 !important;
-  padding: 2px 6px !important;
-  border-top-left-radius: 6px;
 }
 
-.skycobe-map-container .leaflet-control-attribution a {
+.skycobe-map-container .maplibregl-ctrl-attribution a {
   color: #3c4043 !important;
+}
+
+.skycobe-map-container .maplibregl-marker {
+  will-change: transform;
 }
 
 .skycobe-poi-label {
