@@ -7,7 +7,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const isFullViewportMap = pathname === '/explore';
 
   return (
-    <div className="min-h-screen bg-[var(--color-bg)] text-[var(--color-text-primary)] flex flex-col font-sans selection:bg-[#ccff00] selection:text-[#111315] transition-colors duration-200">
+    <div className="min-h-screen bg-[var(--color-bg)] text-[var(--color-text-primary)] flex flex-col font-sans selection:bg-[var(--color-accent)] selection:text-[var(--color-on-accent)] transition-colors duration-200">
       <div className="flex flex-1 w-full">
         <Navigation />
         <main

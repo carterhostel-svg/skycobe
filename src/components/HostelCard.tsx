@@ -73,14 +73,14 @@ export const HostelCard: React.FC<HostelCardProps> = ({
               {simpleLoc}
             </span>
 
-            <h3 className="text-[21px] sm:text-[23px] font-semibold text-white tracking-[-0.015em] leading-snug group-hover:text-[#ccff00] transition-colors line-clamp-2">
+            <h3 className="text-[21px] sm:text-[23px] font-semibold text-white tracking-[-0.015em] leading-snug group-hover:text-[var(--color-accent)] transition-colors line-clamp-2">
               {property.name}
             </h3>
           </div>
 
           <div className="flex items-center justify-between gap-4 pt-0.5">
             <div className="flex items-baseline gap-1.5 min-w-0">
-              <span className="text-[19px] sm:text-[21px] font-semibold text-[#ccff00] tabular-nums whitespace-nowrap">
+              <span className="text-[19px] sm:text-[21px] font-semibold text-[var(--color-accent)] tabular-nums whitespace-nowrap">
                 {formatPrice(property.priceNum, '')}
               </span>
               <span className="text-[13px] text-slate-300 font-normal whitespace-nowrap">/ semester</span>
@@ -92,7 +92,7 @@ export const HostelCard: React.FC<HostelCardProps> = ({
                 e.stopPropagation();
                 onReserve(property);
               }}
-              className="shrink-0 px-7 py-3.5 sm:px-8 sm:py-3.5 rounded-full bg-[#ccff00] hover:bg-[#b8e600] text-[#111315] font-semibold text-[14px] sm:text-[15px] tracking-normal transition-all duration-200 transform hover:scale-[1.03] active:scale-95 shadow-md cursor-pointer whitespace-nowrap"
+              className="shrink-0 px-7 py-3.5 sm:px-8 sm:py-3.5 rounded-full bg-[var(--color-button)] hover:bg-[var(--color-button-hover)] text-[var(--color-button-text)] font-semibold text-[14px] sm:text-[15px] tracking-normal transition-all duration-200 transform hover:scale-[1.03] active:scale-95 shadow-md cursor-pointer whitespace-nowrap"
             >
               Book Now
             </GlassButton>

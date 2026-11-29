@@ -85,7 +85,7 @@ export function Navigation() {
               className={({ isActive }) =>
                 `relative transition-all duration-300 flex items-center justify-center cursor-pointer ${
                   isActive
-                    ? 'w-11 h-11 rounded-full bg-[#ccff00] text-black shadow-md scale-105'
+                    ? 'w-11 h-11 rounded-full bg-[var(--color-accent)] text-[var(--color-on-accent)] shadow-md scale-105'
                     : 'w-10 h-10 rounded-full text-slate-300 hover:text-white hover:bg-white/10'
                 }`
               }
@@ -95,11 +95,11 @@ export function Navigation() {
                   <item.icon
                     size={isActive ? 20 : 19}
                     strokeWidth={isActive ? 2.5 : 2}
-                    className={isActive ? 'text-black' : 'text-slate-300 group-hover:text-white'}
+                    className={isActive ? 'text-[var(--color-on-accent)]' : 'text-slate-300 group-hover:text-white'}
                   />
 
                   {Boolean(!isActive && item.count && item.count > 0) && (
-                    <span className="absolute -top-1.5 -right-2 min-w-[16px] h-[16px] px-1 flex items-center justify-center text-[10px] font-semibold tabular-nums rounded-full bg-[#ccff00] text-[#111315] shadow-sm">
+                    <span className="absolute -top-1.5 -right-2 min-w-[16px] h-[16px] px-1 flex items-center justify-center text-[10px] font-semibold tabular-nums rounded-full bg-[var(--color-accent)] text-[var(--color-on-accent)] shadow-sm">
                       {item.count}
                     </span>
                   )}

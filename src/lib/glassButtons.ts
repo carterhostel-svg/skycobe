@@ -12,7 +12,7 @@
  * limit on WebGL contexts, however many buttons are on screen.
  */
 
-export type GlassVariant = 'primary' | 'lime' | 'soft' | 'white' | 'danger';
+export type GlassVariant = 'primary' | 'soft' | 'white' | 'danger';
 
 export interface GlassSurface {
   canvas: HTMLCanvasElement;
@@ -37,10 +37,6 @@ const PALETTES: Record<string, Palette> = {
   'primary-dark': {
     a: '#12b57f', b: '#2fd39b', bokeh: 'rgba(255,255,255,0.28)',
     blobs: [[0.2, 0.3, 0.55, '#7dffd0'], [0.8, 0.8, 0.6, '#0a8a62'], [0.6, 0.15, 0.35, '#c6ffe9'], [0.95, 0.25, 0.4, '#19c98f']],
-  },
-  'lime-light': {
-    a: '#c3f500', b: '#d9ff3d', bokeh: 'rgba(255,255,255,0.4)',
-    blobs: [[0.2, 0.3, 0.55, '#f4ff9a'], [0.8, 0.8, 0.6, '#9ecb00'], [0.6, 0.15, 0.35, '#ffffc2'], [0.95, 0.25, 0.4, '#b2e600']],
   },
   'soft-light': {
     a: '#e3e8e8', b: '#f3f6f6', bokeh: 'rgba(255,255,255,0.7)',
@@ -402,7 +398,7 @@ class GlassPipeline {
 
     const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
     const variant = e.s.getVariant();
-    const key = `${variant === 'lime' ? 'lime' : variant}-${variant === 'lime' ? 'light' : theme}`;
+    const key = `${variant}-${theme}`;
     const tex = this.texture(key);
     if (!tex) return false;
 

@@ -249,7 +249,6 @@ select.sk-input { appearance: none; cursor: pointer; }
 
 .glass-btn--primary[data-gl="on"] { box-shadow: var(--shadow-button); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.32); }
 [data-theme="dark"] .glass-btn--primary[data-gl="on"] { text-shadow: none; }
-.glass-btn--lime[data-gl="on"]    { box-shadow: 0 8px 22px rgba(150, 190, 0, 0.35); }
 .glass-btn--soft[data-gl="on"],
 .glass-btn--white[data-gl="on"]   { box-shadow: 0 2px 8px rgba(20, 24, 26, 0.10); }
 .glass-btn--danger[data-gl="on"]  { box-shadow: 0 2px 8px rgba(217, 45, 32, 0.12); }

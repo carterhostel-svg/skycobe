@@ -13,7 +13,6 @@ function inferVariant(className: string): GlassVariant {
   if (/\bsk-btn-danger-soft\b/.test(className)) return 'danger';
   if (/\bsk-btn-(soft|outline)\b/.test(className)) return 'soft';
   if (/\bsk-iconbtn\b|\bsk-iconbtn-round\b/.test(className)) return 'white';
-  if (/bg-\[#ccff00\]/.test(className)) return 'lime';
   return 'primary';
 }
 
