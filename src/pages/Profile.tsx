@@ -63,11 +63,10 @@ export const Profile: React.FC = () => {
   };
 
   const handleCancelReservation = (bookingId: string, propertyName: string) => {
-    if (window.confirm(`Are you sure you want to cancel your reservation at ${propertyName}?`)) {
-      cancelBooking(bookingId);
-      showToast(`Reservation at ${propertyName} cancelled.`);
-      if (activeVoucher?.id === bookingId) setActiveVoucher(null);
-    }
+    // The card asks for confirmation inline before calling this
+    cancelBooking(bookingId);
+    showToast(`Reservation at ${propertyName} cancelled.`);
+    if (activeVoucher?.id === bookingId) setActiveVoucher(null);
   };
 
   const detailRows = [
