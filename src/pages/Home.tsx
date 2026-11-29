@@ -18,6 +18,7 @@ import { ExtendedProperty } from '../data';
 import { HostelCard } from '../components/HostelCard';
 import { BookingModal } from '../components/BookingModal';
 
+import { GlassButton } from '../components/GlassButton';
 const CATEGORIES = [
   { id: 'all', label: 'All Hostels' },
   { id: 'legon', label: 'Legon' },
@@ -156,9 +157,9 @@ export const Home: React.FC = () => {
               <img
                 src={avatarSrc}
                 alt={displayName}
-                className="w-12 h-12 rounded-full object-cover border border-[var(--color-border)]"
+                className="w-12 h-12 rounded-full object-cover"
               />
-              <span className="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-[var(--color-accent)] ring-2 ring-[var(--color-bg)]" />
+              <span className="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-[var(--color-accent)]" />
             </span>
             <span className="flex flex-col">
               <span className="text-[13px] text-[var(--color-text-secondary)] leading-tight">Hi {firstName}</span>
@@ -169,7 +170,7 @@ export const Home: React.FC = () => {
           </button>
 
           <div className="flex items-center gap-2">
-            <button
+            <GlassButton
               type="button"
               onClick={toggleTheme}
               className="sk-iconbtn sk-iconbtn-round w-11 h-11"
@@ -177,17 +178,17 @@ export const Home: React.FC = () => {
               title={resolved === 'dark' ? 'Switch to Light theme' : 'Switch to Dark theme'}
             >
               {resolved === 'dark' ? <Sun size={19} /> : <Moon size={19} />}
-            </button>
+            </GlassButton>
 
-            <button
+            <GlassButton
               type="button"
               onClick={() => navigate('/profile')}
               className="sk-iconbtn sk-iconbtn-round w-11 h-11 relative"
               aria-label="Notifications"
             >
               <Bell size={19} />
-              <span className="absolute top-2.5 right-3 w-2.5 h-2.5 rounded-full bg-[var(--color-required)] ring-2 ring-[var(--color-surface)]" />
-            </button>
+              <span className="absolute top-2.5 right-3 w-2.5 h-2.5 rounded-full bg-[var(--color-required)]" />
+            </GlassButton>
           </div>
         </header>
 
@@ -201,7 +202,7 @@ export const Home: React.FC = () => {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search hostel or area"
               aria-label="Search hostels"
-              className="sk-input pl-11 pr-11"
+              className="sk-input sk-input-canvas pl-11 pr-11"
             />
             {searchQuery && (
               <button
@@ -215,19 +216,16 @@ export const Home: React.FC = () => {
             )}
           </div>
 
-          <button
+          <GlassButton
+            variant={showFilterDrawer ? 'primary' : 'white'}
             type="button"
             onClick={() => setShowFilterDrawer(!showFilterDrawer)}
             aria-label="Filter Options"
             aria-expanded={showFilterDrawer}
-            className={`w-12 h-12 rounded-full flex items-center justify-center shrink-0 cursor-pointer border transition-colors ${
-              showFilterDrawer
-                ? 'bg-[var(--color-button)] text-[var(--color-button-text)] border-transparent'
-                : 'bg-[var(--color-surface)] text-[var(--color-text-primary)] border-[var(--color-border)] hover:bg-[var(--color-surface-2)]'
-            }`}
+            className={`w-12 h-12 rounded-full flex items-center justify-center shrink-0 cursor-pointer ${showFilterDrawer ? 'text-[var(--color-button-text)]' : 'text-[var(--color-text-primary)]'}`}
           >
             <SlidersHorizontal size={19} />
-          </button>
+          </GlassButton>
         </div>
 
         {/* ── Advanced filters ──────────────────────────────────────────── */}
@@ -353,7 +351,7 @@ export const Home: React.FC = () => {
             <p className="text-[15px] text-[var(--color-text-secondary)] max-w-sm mt-1.5 leading-relaxed">
               Try widening your search, raising your budget, or clearing the campus filter.
             </p>
-            <button
+            <GlassButton
               type="button"
               onClick={() => {
                 setSearchQuery('');
@@ -364,7 +362,7 @@ export const Home: React.FC = () => {
               className="sk-btn mt-5"
             >
               Reset filters
-            </button>
+            </GlassButton>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">

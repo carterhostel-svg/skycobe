@@ -177,11 +177,11 @@ export const PhotoModal: React.FC<PhotoModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
       <div 
-        className="bg-card-bg w-full max-w-lg rounded-[24px] shadow-[var(--shadow-float-val)] border border-[var(--color-border)] overflow-hidden flex flex-col max-h-[90vh]"
+        className="bg-card-bg w-full max-w-lg rounded-[24px] shadow-[var(--shadow-float-val)] overflow-hidden flex flex-col max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-border-subtle">
+        <div className="flex items-center justify-between px-6 py-4">
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-[var(--color-button)]"></span>
             <h3 className="font-bold text-[1.1rem] text-text-primary">
@@ -204,9 +204,9 @@ export const PhotoModal: React.FC<PhotoModalProps> = ({
             <span className="text-[0.7rem] font-bold text-text-muted uppercase tracking-wider mb-2 self-start">
               Preview
             </span>
-            <div className="w-full bg-app-bg rounded-xl p-3 flex justify-center items-center border border-border-subtle">
+            <div className="w-full bg-app-bg rounded-xl p-3 flex justify-center items-center">
               {isAvatar ? (
-                <div className="relative w-28 h-28 rounded-full border-4 border-card-bg shadow-md overflow-hidden bg-[var(--color-button)]/10">
+                <div className="relative w-28 h-28 rounded-full shadow-md overflow-hidden bg-[var(--color-button)]/10">
                   <img
                     src={previewUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80'}
                     alt="Avatar Preview"
@@ -218,7 +218,7 @@ export const PhotoModal: React.FC<PhotoModalProps> = ({
                   />
                 </div>
               ) : (
-                <div className="relative w-full h-36 rounded-lg overflow-hidden border border-border-subtle bg-slate-200 shadow-inner">
+                <div className="relative w-full h-36 rounded-lg overflow-hidden bg-slate-200 shadow-inner">
                   <img
                     src={previewUrl || 'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=1200&q=80'}
                     alt="Cover Preview"
@@ -238,13 +238,13 @@ export const PhotoModal: React.FC<PhotoModalProps> = ({
           </div>
 
           {/* Tab Selector */}
-          <div className="flex bg-app-bg p-1 rounded-xl border border-border-subtle">
+          <div className="flex bg-app-bg p-1 rounded-xl">
             <button
               type="button"
               onClick={() => setActiveTab('upload')}
               className={`flex-1 py-2 text-xs font-bold rounded-lg flex items-center justify-center gap-1.5 transition-all ${
                 activeTab === 'upload'
-                  ? 'bg-card-bg text-text-primary shadow-sm border border-border-subtle'
+                  ? 'bg-card-bg text-text-primary shadow-sm'
                   : 'text-text-muted hover:text-text-primary'
               }`}
             >
@@ -255,7 +255,7 @@ export const PhotoModal: React.FC<PhotoModalProps> = ({
               onClick={() => setActiveTab('presets')}
               className={`flex-1 py-2 text-xs font-bold rounded-lg flex items-center justify-center gap-1.5 transition-all ${
                 activeTab === 'presets'
-                  ? 'bg-card-bg text-text-primary shadow-sm border border-border-subtle'
+                  ? 'bg-card-bg text-text-primary shadow-sm'
                   : 'text-text-muted hover:text-text-primary'
               }`}
             >
@@ -266,7 +266,7 @@ export const PhotoModal: React.FC<PhotoModalProps> = ({
               onClick={() => setActiveTab('url')}
               className={`flex-1 py-2 text-xs font-bold rounded-lg flex items-center justify-center gap-1.5 transition-all ${
                 activeTab === 'url'
-                  ? 'bg-card-bg text-text-primary shadow-sm border border-border-subtle'
+                  ? 'bg-card-bg text-text-primary shadow-sm'
                   : 'text-text-muted hover:text-text-primary'
               }`}
             >
@@ -290,10 +290,10 @@ export const PhotoModal: React.FC<PhotoModalProps> = ({
                 onDragOver={handleDrag}
                 onDrop={handleDrop}
                 onClick={() => fileInputRef.current?.click()}
-                className={`border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-all flex flex-col items-center justify-center gap-2 ${
+                className={`rounded-xl p-6 text-center cursor-pointer transition-all flex flex-col items-center justify-center gap-2 ${
                   dragActive
-                    ? 'border-[var(--color-button)] bg-[var(--color-button)]/10 scale-[1.01]'
-                    : 'border-border-subtle hover:border-[var(--color-button)]/50 hover:bg-app-bg'
+                    ? 'bg-[var(--color-button)]/10 scale-[1.01]'
+                    : 'bg-app-bg hover:bg-[var(--color-surface-hover)]'
                 }`}
               >
                 <div className="w-12 h-12 rounded-full bg-[var(--color-button)]/10 text-[var(--color-button)] flex items-center justify-center">
@@ -330,10 +330,10 @@ export const PhotoModal: React.FC<PhotoModalProps> = ({
                       key={index}
                       type="button"
                       onClick={() => handlePresetSelect(preset.url)}
-                      className={`group relative rounded-xl overflow-hidden border-2 transition-all text-left flex flex-col ${
+                      className={`group relative rounded-xl overflow-hidden transition-all text-left flex flex-col ${
                         isSelected
-                          ? 'border-[var(--color-button)] ring-2 ring-[var(--color-button)]/20 scale-[0.98]'
-                          : 'border-border-subtle hover:border-[var(--color-button)]/40 hover:scale-[1.01]'
+                          ? 'bg-[var(--color-accent-muted)] shadow-md scale-[0.97]'
+                          : 'bg-app-bg hover:scale-[1.01]'
                       }`}
                     >
                       <div className={`w-full ${isAvatar ? 'h-24' : 'h-18'} overflow-hidden bg-slate-100 relative`}>
@@ -374,12 +374,12 @@ export const PhotoModal: React.FC<PhotoModalProps> = ({
                   placeholder="https://example.com/photo.jpg"
                   value={urlInput}
                   onChange={(e) => setUrlInput(e.target.value)}
-                  className="flex-1 bg-app-bg border border-border-subtle rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-[var(--color-button)] font-medium text-text-primary"
+                  className="flex-1 bg-app-bg rounded-xl px-3.5 py-2.5 text-sm outline-none font-medium text-text-primary"
                 />
                 <button
                   type="button"
                   onClick={handleUrlApply}
-                  className="px-4 py-2.5 bg-app-bg border border-border-subtle hover:border-[var(--color-button)] text-text-primary font-bold text-xs rounded-xl transition-colors"
+                  className="px-4 py-2.5 bg-app-bg text-text-primary font-bold text-xs rounded-xl transition-colors"
                 >
                   Preview
                 </button>
@@ -389,12 +389,12 @@ export const PhotoModal: React.FC<PhotoModalProps> = ({
         </div>
 
         {/* Modal Footer */}
-        <div className="px-6 py-4 border-t border-border-subtle bg-app-bg/50 flex items-center justify-end gap-3">
+        <div className="px-6 py-4 bg-app-bg/50 flex items-center justify-end gap-3">
           <button
             type="button"
             onClick={onClose}
             disabled={isLoading}
-            className="px-5 h-11 rounded-full border border-[var(--color-border-strong)] font-semibold text-[15px] text-[var(--color-text-primary)] hover:bg-[var(--color-surface-2)] transition-colors"
+            className="px-5 h-11 rounded-full bg-[var(--color-surface-2)] font-semibold text-[15px] text-[var(--color-text-primary)] hover:bg-[var(--color-surface-2)] transition-colors"
           >
             Cancel
           </button>

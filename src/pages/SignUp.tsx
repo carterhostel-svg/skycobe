@@ -3,13 +3,14 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { motion, AnimatePresence } from "motion/react";
-import { Eye, EyeOff, ArrowLeft, GraduationCap, Hotel } from "lucide-react";
+import { Eye, EyeOff, ArrowLeft, GraduationCap, Hotel, Loader2 } from "lucide-react";
 import { FcGoogle } from "react-icons/fc";
 import { useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import { supabase, getAuthRedirectUrl, isSupabaseConfigured } from "../lib/supabase";
 import { toast } from "sonner";
 import { useAppContext } from "../context/AppContext";
 
+import { GlassButton } from '../components/GlassButton';
 // ─── Zod schemas ──────────────────────────────────────────────────────────────
 const signInSchema = z.object({
   emailOrUsername: z.string().min(1, "Email or username is required"),
@@ -33,10 +34,8 @@ type SignUpData = z.infer<typeof signUpSchema>;
 // ─── Divider ──────────────────────────────────────────────────────────────────
 function CircuitDivider() {
   return (
-    <div className="flex items-center gap-3 my-5">
-      <div className="flex-1 h-px bg-[var(--color-border)]"></div>
+    <div className="flex items-center justify-center my-5">
       <span className="text-[var(--color-text-secondary)] text-[14px] px-1">or</span>
-      <div className="flex-1 h-px bg-[var(--color-border)]"></div>
     </div>
   );
 }
@@ -101,15 +100,15 @@ const AuthInput = React.forwardRef<HTMLInputElement, {
 // ─── Primary CTA button ───────────────────────────────────────────────────────
 function PrimaryBtn({ children, loading, className = "", ...rest }: { children: React.ReactNode; loading?: boolean } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button
+    <GlassButton
       {...rest}
       disabled={loading || rest.disabled}
       className={`sk-btn sk-btn-block ${className}`}
     >
       {loading ? (
-        <span className="inline-block w-5 h-5 border-2 border-current/30 border-t-current rounded-full animate-spin" aria-label="Loading" />
+        <Loader2 size={20} className="animate-spin" aria-label="Loading" />
       ) : children}
-    </button>
+    </GlassButton>
   );
 }
 
@@ -130,14 +129,14 @@ function EyeToggle({ shown, onToggle }: { shown: boolean; onToggle: () => void }
 // ─── Google button ────────────────────────────────────────────────────────────
 function GoogleBtn({ onClick }: { onClick: () => void }) {
   return (
-    <button
+    <GlassButton
       type="button"
       onClick={onClick}
       className="sk-btn sk-btn-block sk-btn-outline"
     >
       <FcGoogle size={22} />
       Continue with Google
-    </button>
+    </GlassButton>
   );
 }
 
@@ -420,10 +419,10 @@ export function SignUp() {
                         role="radio"
                         aria-checked={active}
                         onClick={() => setSelectedSignupRole(value)}
-                        className={`p-3.5 rounded-[var(--radius-input)] text-left cursor-pointer border-2 transition-colors ${
+                        className={`p-3.5 rounded-[var(--radius-input)] text-left cursor-pointer transition-colors ${
                           active
-                            ? 'border-[var(--color-accent)] bg-[var(--color-accent-muted)]'
-                            : 'border-[var(--color-border)] hover:border-[var(--color-border-strong)]'
+                            ? 'bg-[var(--color-accent-muted)]'
+                            : 'bg-[var(--color-surface-2)] hover:bg-[var(--color-surface-hover)]'
                         }`}
                       >
                         <Icon size={22} className={active ? 'text-[var(--color-accent-ink)]' : 'text-[var(--color-text-secondary)]'} />
@@ -513,35 +512,37 @@ export function SignUp() {
         </AnimatePresence>
 
         {/* Quick demo access (unchanged behaviour) */}
-        <div className="mt-8 pt-5 border-t border-[var(--color-border)] text-center">
+        <div className="mt-8 p-4 rounded-[16px] bg-[var(--color-surface-2)] text-center">
           <p className="text-[13px] font-semibold text-[var(--color-text-secondary)] mb-3">
             Instant preview access
           </p>
           <div className="grid grid-cols-2 gap-3">
-            <button
+            <GlassButton
+              variant="white"
               type="button"
               onClick={() => {
                 loginDemoUser('student');
                 toast.success("Welcome, Student!");
                 navigate('/student/dashboard', { replace: true });
               }}
-              className="sk-btn sk-btn-sm sk-btn-soft"
+              className="sk-btn sk-btn-sm bg-[var(--color-surface)] text-[var(--color-text-primary)] hover:bg-[var(--color-surface-hover)]"
             >
               <GraduationCap size={17} />
               Demo student
-            </button>
-            <button
+            </GlassButton>
+            <GlassButton
+              variant="white"
               type="button"
               onClick={() => {
                 loginDemoUser('manager');
                 toast.success("Welcome, Hostel Owner!");
                 navigate('/manager/dashboard', { replace: true });
               }}
-              className="sk-btn sk-btn-sm sk-btn-soft"
+              className="sk-btn sk-btn-sm bg-[var(--color-surface)] text-[var(--color-text-primary)] hover:bg-[var(--color-surface-hover)]"
             >
               <Hotel size={17} />
               Demo host
-            </button>
+            </GlassButton>
           </div>
         </div>
 

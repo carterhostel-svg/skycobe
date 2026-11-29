@@ -27,6 +27,7 @@ import { ExtendedProperty } from "../data";
 import { formatSimpleLocation } from "../components/HostelCard";
 import { VaporFavoriteButton } from "../components/VaporFavoriteButton";
 
+import { GlassButton } from '../components/GlassButton';
 export const Details: React.FC = () => {
   const {
     selectedPropertyId,
@@ -135,7 +136,7 @@ export const Details: React.FC = () => {
       <div className="max-w-2xl mx-auto px-5 sm:px-6 pt-4 pb-40 flex flex-col gap-6">
 
         {/* ── Hero ─────────────────────────────────────────────────────── */}
-        <div className="relative w-full h-[300px] sm:h-[380px] rounded-[20px] overflow-hidden bg-[var(--color-island-bg)] border border-[var(--color-border)]">
+        <div className="relative w-full h-[300px] sm:h-[380px] rounded-[20px] overflow-hidden bg-[var(--color-island-bg)]">
           {isPanoView ? (
             <Pannellum
               width="100%"
@@ -156,14 +157,14 @@ export const Details: React.FC = () => {
 
           <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/35 to-transparent pointer-events-none" />
 
-          <button
+          <GlassButton variant="white"
             type="button"
             onClick={() => navigate(-1)}
             className="absolute top-3 left-3 z-10 w-11 h-11 rounded-full bg-white/95 text-[#1f2327] flex items-center justify-center shadow-sm cursor-pointer hover:bg-white transition-colors"
             aria-label="Back"
           >
             <ArrowLeft size={22} />
-          </button>
+          </GlassButton>
 
           <div className="absolute top-2.5 right-2.5 z-10">
             <VaporFavoriteButton
@@ -215,8 +216,8 @@ export const Details: React.FC = () => {
                 aria-pressed={isSelected}
                 className={`relative h-20 rounded-[14px] overflow-hidden cursor-pointer transition-all ${
                   isSelected
-                    ? "ring-2 ring-[var(--color-accent)] ring-offset-2 ring-offset-[var(--color-bg)]"
-                    : "opacity-75 hover:opacity-100"
+                    ? "opacity-100 scale-[1.04] shadow-md"
+                    : "opacity-60 hover:opacity-100"
                 }`}
               >
                 <img src={media} alt="" className="w-full h-full object-cover" />
@@ -276,17 +277,17 @@ export const Details: React.FC = () => {
                   role="radio"
                   aria-checked={isSelected}
                   onClick={() => setActiveRoomMode(idx)}
-                  className={`w-full p-4 rounded-[var(--radius-card)] text-left cursor-pointer flex items-center gap-4 border-2 transition-colors ${
+                  className={`w-full p-4 rounded-[var(--radius-card)] text-left cursor-pointer flex items-center gap-4 transition-colors ${
                     isSelected
-                      ? "border-[var(--color-accent)] bg-[var(--color-accent-muted)]"
-                      : "border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-border-strong)]"
+                      ? "bg-[var(--color-accent-muted)]"
+                      : "bg-[var(--color-surface)] hover:bg-[var(--color-surface-hover)] shadow-[var(--shadow-card-val)]"
                   }`}
                 >
                   <span
-                    className={`w-6 h-6 rounded-full shrink-0 flex items-center justify-center border-2 ${
+                    className={`w-6 h-6 rounded-full shrink-0 flex items-center justify-center ${
                       isSelected
-                        ? "bg-[var(--color-accent)] border-[var(--color-accent)] text-[var(--color-on-accent)]"
-                        : "border-[var(--color-border-strong)]"
+                        ? "bg-[var(--color-accent)] text-[var(--color-on-accent)]"
+                        : "bg-[var(--color-surface-2)]"
                     }`}
                   >
                     {isSelected && <Check size={14} strokeWidth={3} />}
@@ -332,25 +333,25 @@ export const Details: React.FC = () => {
       </div>
 
       {/* ── Docked action bar ───────────────────────────────────────────── */}
-      <div className="fixed bottom-0 inset-x-0 z-40 bg-[var(--color-nav-bg)] backdrop-blur-xl border-t border-[var(--color-border)] px-5 sm:px-6 pt-3 pb-safe">
+      <div className="fixed bottom-0 inset-x-0 z-40 bg-[var(--color-nav-bg)] backdrop-blur-xl shadow-[0_-6px_24px_rgba(20,24,26,0.08)] px-5 sm:px-6 pt-3 pb-safe">
         <div className="max-w-2xl mx-auto flex items-center gap-3 pb-3">
-          <button
+          <GlassButton variant="soft"
             type="button"
             onClick={handleShare}
-            className="w-12 h-12 rounded-full border border-[var(--color-border-strong)] flex items-center justify-center text-[var(--color-text-primary)] hover:bg-[var(--color-surface-2)] transition-colors cursor-pointer shrink-0"
+            className="w-12 h-12 rounded-full bg-[var(--color-surface-2)] flex items-center justify-center text-[var(--color-text-primary)] hover:bg-[var(--color-surface-hover)] transition-colors cursor-pointer shrink-0"
             aria-label="Share property"
             title="Share property"
           >
             <Share2 size={20} />
-          </button>
+          </GlassButton>
 
-          <button
+          <GlassButton
             type="button"
             onClick={() => setBookingModalOpen(true)}
             className="sk-btn sk-btn-block flex-1"
           >
             Book now
-          </button>
+          </GlassButton>
         </div>
       </div>
 

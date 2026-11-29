@@ -38,7 +38,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
     return (
       <div
         onClick={handleCardClick}
-        className="group flex w-full bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl p-2.5 gap-3.5 transition-all duration-200 hover:border-[var(--color-border-strong)] hover:shadow-sm cursor-pointer"
+        className="group flex w-full bg-[var(--color-surface)] rounded-2xl p-2.5 gap-3.5 transition-all duration-200 hover:shadow-sm cursor-pointer"
       >
         <div className="w-28 sm:w-32 h-24 shrink-0 relative rounded-xl overflow-hidden bg-slate-100">
           <img
@@ -80,7 +80,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
             </p>
           </div>
 
-          <div className="flex items-baseline justify-between mt-2 pt-1 border-t border-[var(--color-border-subtle)]">
+          <div className="flex items-baseline justify-between mt-2 pt-1">
             <div className="text-sm font-bold text-[var(--color-text-primary)] tabular-nums">
               {formatPrice(property.priceNum, property.pricing_tag || '/sem')}
             </div>
@@ -97,7 +97,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
   return (
     <div
       onClick={handleCardClick}
-      className="group flex flex-col bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-md hover:border-[var(--color-border-strong)] cursor-pointer"
+      className="group flex flex-col bg-[var(--color-surface)] rounded-2xl overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-md cursor-pointer"
     >
       {/* Visual Image Container (65-70% visual presence) */}
       <div className="w-full aspect-[4/3] relative overflow-hidden bg-slate-100">
@@ -187,7 +187,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
         </div>
 
         {/* Price Baseline */}
-        <div className="flex items-baseline justify-between mt-4 pt-3 border-t border-[var(--color-border-subtle)]">
+        <div className="flex items-baseline justify-between mt-4 pt-3">
           <div className="flex items-baseline gap-1">
             <span className="text-lg font-extrabold text-[var(--color-text-primary)] tabular-nums">
               {formatPrice(property.priceNum, '')}

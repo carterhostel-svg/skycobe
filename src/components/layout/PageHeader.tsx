@@ -56,7 +56,7 @@ export interface PageHeaderProps {
     label: string;
   }[];
 
-  /** Adds a sticky border-bottom when the page is scrolled */
+  /** Adds a sticky when the page is scrolled */
   sticky?: boolean;
 
   className?: string;
@@ -142,10 +142,8 @@ function TabBar({
         // Negative horizontal margin to break out of parent padding,
         // then re-add with px so first/last tabs sit flush with the title
         "-mx-4 px-4 sm:-mx-6 sm:px-6",
-        "border-b",
         "md:overflow-x-visible"
       )}
-      style={{ borderBottomColor: 'var(--color-border)' }}
       // Allow horizontal scroll with mouse wheel on desktop
       onWheel={(e) => {
         if (scrollRef.current) {
@@ -215,7 +213,7 @@ export function PageHeader({
 }: PageHeaderProps) {
   const [scrolled, setScrolled] = useState(false);
 
-  // Detect page scroll to add border-bottom shadow
+  // Detect page scroll to add shadow
   useEffect(() => {
     if (!sticky) return;
     const handler = () => setScrolled(window.scrollY > 4);
@@ -227,13 +225,13 @@ export function PageHeader({
 
   return (
     <header
-      style={{ backgroundColor: 'var(--color-header-bg)', borderBottomColor: scrolled ? 'var(--color-border)' : 'transparent' }}
+      style={{ backgroundColor: 'var(--color-header-bg)' }}
       className={cn(
         // Positioning
         sticky ? "sticky top-0 z-40 backdrop-blur-md" : "relative",
 
-        // Scroll-triggered border
-        scrolled ? "border-b" : "border-b border-transparent",
+        // Scroll-triggered
+        scrolled ? "shadow-[0_2px_14px_rgba(20,24,26,0.07)]" : "",
 
         // Spacing
         "px-4 sm:px-6",

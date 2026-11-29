@@ -10,7 +10,7 @@ export const Header: React.FC = () => {
   const navigate = useNavigate();
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-[100] w-full bg-[var(--color-header-bg)] backdrop-blur-md border-b border-[var(--color-border)] transition-colors duration-200">
+    <header className="fixed top-0 left-0 right-0 z-[100] w-full bg-[var(--color-header-bg)] backdrop-blur-md transition-colors duration-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
         
         {/* Zone 1: Brand Wordmark */}
@@ -114,7 +114,7 @@ export const Header: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('/explore')}
-            className="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] text-xs font-bold text-[var(--color-text-primary)] hover:bg-[var(--color-surface-2)] transition-colors cursor-pointer shadow-xs"
+            className="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[var(--color-surface)] text-xs font-bold text-[var(--color-text-primary)] hover:bg-[var(--color-surface-2)] transition-colors cursor-pointer shadow-xs"
           >
             <Compass size={14} className="text-[var(--color-accent)]" />
             <span>Map Search</span>
@@ -123,13 +123,13 @@ export const Header: React.FC = () => {
           {/* Student Profile Quick Access */}
           <NavLink
             to="/profile"
-            className="flex items-center gap-2 pl-1 pr-2 py-1 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-2)] transition-colors cursor-pointer"
+            className="flex items-center gap-2 pl-1 pr-2 py-1 rounded-full bg-[var(--color-surface)] hover:bg-[var(--color-surface-2)] transition-colors cursor-pointer"
             title="Student Profile & Bookings"
           >
             <img
               src="/src/assets/images/student_alex_avatar_1793064702975.jpg"
               alt="Alex Owusu"
-              className="w-7 h-7 rounded-full object-cover border border-slate-200 dark:border-slate-700"
+              className="w-7 h-7 rounded-full object-cover"
             />
             <span className="hidden lg:inline text-xs font-bold text-[var(--color-text-primary)] pr-1">
               Alex

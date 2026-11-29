@@ -42,6 +42,7 @@ import {
   createLandmarkTeardropIcon,
 } from '../lib/mapConfig';
 
+import { GlassButton } from '../components/GlassButton';
 const CARTO_VOYAGER_URL =
   'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
 const OSM_FALLBACK_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -537,7 +538,7 @@ export const Explore: React.FC = () => {
                 <p className="text-[14px] font-semibold text-[var(--color-text-primary)]">
                   No hostels match these filters
                 </p>
-                <button
+                <GlassButton
                   type="button"
                   onClick={() => {
                     setSelectedCampus('all');
@@ -548,7 +549,7 @@ export const Explore: React.FC = () => {
                   className="mt-3 px-4 py-2 rounded-full bg-[var(--color-button)] text-[var(--color-button-text)] text-[12px] font-semibold cursor-pointer"
                 >
                   Reset Filters
-                </button>
+                </GlassButton>
               </div>
             ) : (
               visibleHostels.map((property) => {
@@ -561,10 +562,10 @@ export const Explore: React.FC = () => {
                       cardRefs.current[String(property.id)] = el;
                     }}
                     onClick={() => handleSelectHostel(property, 16)}
-                    className={`p-3 rounded-[20px] border-2 transition-all cursor-pointer flex gap-3 ${
+                    className={`p-3 rounded-[20px] transition-all cursor-pointer flex gap-3 ${
                       isSelected
-                        ? 'bg-[var(--color-accent-muted)] border-[var(--color-accent)] text-[var(--color-text-primary)]'
-                        : 'bg-[var(--color-surface)] border-[var(--color-border)] hover:border-[var(--color-border-strong)] text-[var(--color-text-primary)]'
+                        ? 'bg-[var(--color-accent-muted)] text-[var(--color-text-primary)]'
+                        : 'bg-[var(--color-surface-2)] hover:bg-[var(--color-surface-hover)] text-[var(--color-text-primary)]'
                     }`}
                   >
                     <div className="relative w-20 h-20 rounded-2xl overflow-hidden shrink-0 bg-[var(--color-surface-2)]">
@@ -646,7 +647,7 @@ export const Explore: React.FC = () => {
                           >
                             Details
                           </button>
-                          <button
+                          <GlassButton
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
@@ -655,7 +656,7 @@ export const Explore: React.FC = () => {
                             className="px-3 py-1.5 rounded-full bg-[var(--color-button)] hover:bg-[var(--color-button-hover)] text-[var(--color-button-text)] text-[11px] font-semibold transition cursor-pointer whitespace-nowrap"
                           >
                             Book
-                          </button>
+                          </GlassButton>
                         </div>
                       </div>
                     </div>
@@ -701,14 +702,14 @@ export const Explore: React.FC = () => {
             )}
           </div>
 
-          <button
+          <GlassButton
             type="button"
             onClick={() => setIsMobileListOpen(true)}
             className="h-11 px-4 rounded-full bg-[var(--color-button)] text-[var(--color-button-text)] text-[13px] font-semibold shadow-[0_6px_22px_rgba(17,19,21,0.2)] flex items-center gap-1.5 shrink-0 cursor-pointer whitespace-nowrap"
           >
             <List size={15} />
             <span className="tabular-nums">List ({visibleHostels.length})</span>
-          </button>
+          </GlassButton>
         </div>
 
         {/* Mobile Unboxed Campus Selector Strip */}
@@ -832,7 +833,7 @@ export const Explore: React.FC = () => {
 
       {/* ── 6. DESKTOP BOTTOM-RIGHT SPOTLIGHT CARD (CLEARS NAV DOCK) ────────── */}
       {!activeLandmark && selectedHostel && (
-        <div className="hidden lg:flex items-center justify-between gap-3 absolute bottom-5 right-5 z-20 w-[336px] rounded-[20px] bg-[var(--color-surface)]/97 border border-[var(--color-border)] backdrop-blur-xl p-3.5 shadow-[var(--shadow-float-val)]">
+        <div className="hidden lg:flex items-center justify-between gap-3 absolute bottom-5 right-5 z-20 w-[336px] rounded-[20px] bg-[var(--color-surface)]/97 backdrop-blur-xl p-3.5 shadow-[var(--shadow-float-val)]">
           <div className="flex items-center gap-3 min-w-0">
             <img
               src={selectedHostel.img}
@@ -861,13 +862,13 @@ export const Explore: React.FC = () => {
             >
               View
             </button>
-            <button
+            <GlassButton
               type="button"
               onClick={() => handleOpenBooking(selectedHostel)}
               className="px-3.5 py-2 rounded-full bg-[var(--color-button)] hover:bg-[var(--color-button-hover)] text-[var(--color-button-text)] text-[12px] font-semibold transition cursor-pointer"
             >
               Book
-            </button>
+            </GlassButton>
           </div>
         </div>
       )}
@@ -899,7 +900,7 @@ export const Explore: React.FC = () => {
         </div>
       ) : selectedHostel ? (
         <div className="lg:hidden absolute bottom-[88px] left-3 right-3 z-20">
-          <div className="rounded-[20px] bg-[var(--color-surface)]/97 border border-[var(--color-border)] backdrop-blur-xl p-3.5 shadow-[var(--shadow-float-val)] flex items-center justify-between gap-2.5">
+          <div className="rounded-[20px] bg-[var(--color-surface)]/97 backdrop-blur-xl p-3.5 shadow-[var(--shadow-float-val)] flex items-center justify-between gap-2.5">
             {visibleHostels.length > 1 && (
               <button
                 type="button"
@@ -935,13 +936,13 @@ export const Explore: React.FC = () => {
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
-              <button
+              <GlassButton
                 type="button"
                 onClick={() => handleOpenBooking(selectedHostel)}
                 className="px-4 py-2.5 rounded-full bg-[var(--color-button)] hover:bg-[var(--color-button-hover)] text-[var(--color-button-text)] text-[12px] font-semibold transition cursor-pointer whitespace-nowrap"
               >
                 Book
-              </button>
+              </GlassButton>
               {visibleHostels.length > 1 && (
                 <button
                   type="button"
@@ -994,10 +995,10 @@ export const Explore: React.FC = () => {
                       handleSelectHostel(property, 16);
                       setIsMobileListOpen(false);
                     }}
-                    className={`p-3 rounded-[20px] border-2 flex gap-3 cursor-pointer ${
+                    className={`p-3 rounded-[20px] flex gap-3 cursor-pointer ${
                       isSelected
-                        ? 'bg-[var(--color-accent-muted)] border-[var(--color-accent)] text-[var(--color-text-primary)]'
-                        : 'bg-[var(--color-surface)] border-[var(--color-border)] text-[var(--color-text-primary)]'
+                        ? 'bg-[var(--color-accent-muted)] text-[var(--color-text-primary)]'
+                        : 'bg-[var(--color-surface-2)] text-[var(--color-text-primary)]'
                     }`}
                   >
                     <img
@@ -1031,7 +1032,7 @@ export const Explore: React.FC = () => {
                         >
                           {formatPrice(property.priceNum, '/sem')}
                         </span>
-                        <button
+                        <GlassButton
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation();
@@ -1041,7 +1042,7 @@ export const Explore: React.FC = () => {
                           className="px-3.5 py-1.5 rounded-full bg-[var(--color-button)] text-[var(--color-button-text)] text-[12px] font-semibold cursor-pointer"
                         >
                           Book
-                        </button>
+                        </GlassButton>
                       </div>
                     </div>
                   </div>

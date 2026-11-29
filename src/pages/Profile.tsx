@@ -26,6 +26,7 @@ import { useTheme, type ThemeMode } from '../context/ThemeContext';
 import { formatPrice } from '../lib/formatPrice';
 import { HostelBooking } from '../types';
 
+import { GlassButton } from '../components/GlassButton';
 export const Profile: React.FC = () => {
   const { bookings, cancelBooking, savedProperties, showToast, user, profile } = useAppContext();
   const { resolved, setMode } = useTheme();
@@ -85,7 +86,7 @@ export const Profile: React.FC = () => {
           <img
             src={student.avatar}
             alt={student.name}
-            className="w-[72px] h-[72px] rounded-full object-cover border border-[var(--color-border)] shrink-0"
+            className="w-[72px] h-[72px] rounded-full object-cover shrink-0"
           />
           <div className="flex-1 min-w-0">
             <h2 className="text-[19px] font-bold uppercase tracking-[0.01em] leading-tight truncate">{student.name}</h2>
@@ -94,27 +95,27 @@ export const Profile: React.FC = () => {
               <ShieldCheck size={13} /> Verified student
             </span>
           </div>
-          <button
+          <GlassButton variant="soft"
             type="button"
             onClick={() => navigate('/edit-profile')}
-            className="sk-iconbtn sk-iconbtn-round w-11 h-11 shrink-0"
+            className="sk-iconbtn w-11 h-11 shrink-0 bg-[var(--color-surface-2)] hover:bg-[var(--color-surface-hover)]"
             aria-label="Edit profile"
             title="Edit profile"
           >
             <Pencil size={18} />
-          </button>
+          </GlassButton>
         </section>
 
         {/* ── Shortcuts ────────────────────────────────────────────────── */}
         <div className="grid grid-cols-2 gap-3">
-          <button type="button" onClick={() => navigate('/saved')} className="sk-btn sk-btn-soft">
+          <GlassButton type="button" onClick={() => navigate('/saved')} className="sk-btn sk-btn-soft">
             <Heart size={17} className="text-rose-500 fill-rose-500" />
             <span className="tabular-nums">Saved ({savedProperties.length})</span>
-          </button>
-          <button type="button" onClick={() => navigate('/')} className="sk-btn">
+          </GlassButton>
+          <GlassButton type="button" onClick={() => navigate('/')} className="sk-btn">
             <Compass size={18} />
             Browse
-          </button>
+          </GlassButton>
         </div>
 
         {/* ── Reservations ─────────────────────────────────────────────── */}
@@ -153,7 +154,7 @@ export const Profile: React.FC = () => {
                     </div>
                   </div>
 
-                  <dl className="grid grid-cols-2 gap-px bg-[var(--color-border-subtle)] border-y border-[var(--color-border-subtle)] text-[14px]">
+                  <dl className="grid grid-cols-2 text-[14px]">
                     <div className="bg-[var(--color-surface)] px-4 py-3">
                       <dt className="text-[12px] text-[var(--color-text-secondary)]">Room</dt>
                       <dd className="font-semibold truncate mt-0.5">{booking.roomType}</dd>
@@ -181,10 +182,10 @@ export const Profile: React.FC = () => {
                         <Trash2 size={18} />
                       </button>
 
-                      <button type="button" onClick={() => setActiveVoucher(booking)} className="sk-btn sk-btn-sm">
+                      <GlassButton type="button" onClick={() => setActiveVoucher(booking)} className="sk-btn sk-btn-sm">
                         <QrCode size={16} />
                         Room voucher
-                      </button>
+                      </GlassButton>
                     </div>
                   </div>
                 </article>
@@ -197,9 +198,9 @@ export const Profile: React.FC = () => {
               <p className="text-[14px] text-[var(--color-text-secondary)] max-w-sm mt-1.5 leading-relaxed">
                 You haven't reserved a hostel room for the 2026/2027 academic year yet. Find a verified residence to lock in your semester allocation.
               </p>
-              <button type="button" onClick={() => navigate('/')} className="sk-btn mt-5">
+              <GlassButton type="button" onClick={() => navigate('/')} className="sk-btn mt-5">
                 Find hostels now
-              </button>
+              </GlassButton>
             </div>
           )}
         </section>
@@ -242,7 +243,7 @@ export const Profile: React.FC = () => {
         <section className="flex flex-col gap-3">
           <h2 className="sk-section-title">Appearance</h2>
           <div
-            className="grid grid-cols-2 gap-1.5 p-1.5 rounded-[var(--radius-card)] bg-[var(--color-surface)] border border-[var(--color-border)]"
+            className="grid grid-cols-2 gap-1.5 p-1.5 rounded-[var(--radius-card)] bg-[var(--color-surface)] shadow-[var(--shadow-card-val)]"
             role="radiogroup"
             aria-label="App theme"
           >
@@ -311,7 +312,7 @@ export const Profile: React.FC = () => {
             className="relative w-full max-w-md bg-[var(--color-modal-bg)] rounded-t-[24px] sm:rounded-[24px] shadow-[var(--shadow-float-val)] overflow-hidden animate-fadeIn"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="grid grid-cols-[48px_1fr_48px] items-center px-3 py-2 border-b border-[var(--color-border)]">
+            <div className="grid grid-cols-[48px_1fr_48px] items-center px-3 py-2">
               <span />
               <h3 className="text-[18px] font-medium text-center">Room voucher</h3>
               <button type="button" onClick={() => setActiveVoucher(null)} aria-label="Close" className="sk-iconbtn justify-self-end">
@@ -322,7 +323,7 @@ export const Profile: React.FC = () => {
             <div className="p-5 sm:p-6 flex flex-col items-center text-center">
               <span className="sk-badge mb-4"><ShieldCheck size={13} /> Verified allocation</span>
 
-              <div className="p-4 bg-white rounded-[16px] border border-[var(--color-border)] mb-4">
+              <div className="p-4 bg-white rounded-[16px] shadow-[0_2px_12px_rgba(20,24,26,0.12)] mb-4">
                 <div className="w-36 h-36 bg-[#1f2427] rounded-[10px] flex items-center justify-center text-white">
                   <QrCode size={112} />
                 </div>
@@ -356,9 +357,9 @@ export const Profile: React.FC = () => {
                 ))}
               </div>
 
-              <button type="button" onClick={() => setActiveVoucher(null)} className="sk-btn sk-btn-block mt-6">
+              <GlassButton type="button" onClick={() => setActiveVoucher(null)} className="sk-btn sk-btn-block mt-6">
                 Close voucher
-              </button>
+              </GlassButton>
             </div>
           </div>
         </div>

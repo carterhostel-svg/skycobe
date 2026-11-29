@@ -6,6 +6,7 @@ import { PROPERTIES } from '../data';
 import { PageHeader } from '../components/layout/PageHeader';
 import { BlazingRifts } from '../components/BlazingRifts';
 
+import { GlassButton } from '../components/GlassButton';
 export const VirtualTour: React.FC = () => {
   const { setCurrentView, showToast, properties } = useAppContext();
   const navigate = useNavigate();
@@ -77,12 +78,12 @@ export const VirtualTour: React.FC = () => {
              </div>
           </div>
           <div className="p-6 text-center">
-            <button 
+            <GlassButton 
               onClick={() => { setSelectedVideo(null); navigate("/details"); }}
               className="sk-btn sk-btn-block max-w-[300px]"
             >
               Book this room
-            </button>
+            </GlassButton>
           </div>
         </div>
       )}

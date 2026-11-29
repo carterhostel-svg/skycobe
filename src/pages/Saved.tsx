@@ -6,6 +6,7 @@ import { ExtendedProperty } from '../data';
 import { HostelCard } from '../components/HostelCard';
 import { BookingModal } from '../components/BookingModal';
 
+import { GlassButton } from '../components/GlassButton';
 export const Saved: React.FC = () => {
   const { savedProperties, toggleSave, properties, setSelectedPropertyId, showToast } = useAppContext();
   const navigate = useNavigate();
@@ -49,14 +50,14 @@ export const Saved: React.FC = () => {
           </div>
 
           {savedList.length > 0 && (
-            <button
+            <GlassButton
               type="button"
               onClick={handleClearAll}
               className="sk-btn sk-btn-sm sk-btn-danger-soft"
             >
               <Trash2 size={15} />
               Clear all
-            </button>
+            </GlassButton>
           )}
         </header>
 
@@ -80,14 +81,14 @@ export const Saved: React.FC = () => {
             <p className="text-[15px] text-[var(--color-text-secondary)] max-w-xs mt-1.5 leading-relaxed">
               Browse student hostels across Legon, Ayeduase and Cape Coast, then tap the heart to shortlist.
             </p>
-            <button
+            <GlassButton
               type="button"
               onClick={() => navigate('/')}
               className="sk-btn mt-6"
             >
               <Compass size={18} />
               Explore hostels
-            </button>
+            </GlassButton>
           </div>
         )}
 

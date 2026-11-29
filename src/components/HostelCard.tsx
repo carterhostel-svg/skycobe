@@ -3,6 +3,7 @@ import { ExtendedProperty } from '../data';
 import { formatPrice } from '../lib/formatPrice';
 import { VaporFavoriteButton } from './VaporFavoriteButton';
 
+import { GlassButton } from './GlassButton';
 interface HostelCardProps {
   property: ExtendedProperty;
   isSaved: boolean;
@@ -85,7 +86,7 @@ export const HostelCard: React.FC<HostelCardProps> = ({
               <span className="text-[13px] text-slate-300 font-normal whitespace-nowrap">/ semester</span>
             </div>
 
-            <button
+            <GlassButton
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
@@ -94,7 +95,7 @@ export const HostelCard: React.FC<HostelCardProps> = ({
               className="shrink-0 px-7 py-3.5 sm:px-8 sm:py-3.5 rounded-full bg-[#ccff00] hover:bg-[#b8e600] text-[#111315] font-semibold text-[14px] sm:text-[15px] tracking-normal transition-all duration-200 transform hover:scale-[1.03] active:scale-95 shadow-md cursor-pointer whitespace-nowrap"
             >
               Book Now
-            </button>
+            </GlassButton>
           </div>
         </div>
       </div>

@@ -5,11 +5,12 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { supabase } from '../lib/supabase';
 import { toast } from 'sonner';
-import { ChevronLeft, Save, User, Phone, BookOpen, Layers, Camera, Image, Sparkles } from 'lucide-react';
+import { ChevronLeft, Save, User, Phone, BookOpen, Layers, Camera, Image, Sparkles, Loader2 } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 import { PageHeader } from '../components/layout/PageHeader';
 import { PhotoModal } from '../components/profile/PhotoModal';
 
+import { GlassButton } from '../components/GlassButton';
 export const EditProfile: React.FC = () => {
   const { user, profile, refreshProfile, showToast } = useAppContext();
   const navigate = useNavigate();
@@ -186,7 +187,7 @@ export const EditProfile: React.FC = () => {
 
         <div className="px-5 pb-10 pt-2">
           {isCompleting && (
-            <div className="bg-[var(--color-accent-muted)] p-4 rounded-[var(--radius-input)] mb-6 border border-[var(--color-accent)]">
+            <div className="bg-[var(--color-accent-muted)] p-4 rounded-[var(--radius-input)] mb-6">
               <p className="text-[14px] text-[var(--color-accent-ink)] font-medium leading-relaxed">
                 We need a little more information to set up your {role} account properly before you can continue.
               </p>
@@ -218,7 +219,7 @@ export const EditProfile: React.FC = () => {
                 type="button"
                 onClick={() => setPhotoModalState({ isOpen: true, type: 'avatar' })}
                 aria-label="Change profile photo"
-                className="relative -mt-10 w-[84px] h-[84px] rounded-full border-4 border-[var(--color-card-bg)] overflow-hidden bg-[var(--color-surface-2)] cursor-pointer group shrink-0"
+                className="relative -mt-10 w-[84px] h-[84px] rounded-full shadow-lg overflow-hidden bg-[var(--color-surface-2)] cursor-pointer group shrink-0"
               >
                 <img
                   src={avatarUrl}
@@ -260,20 +261,20 @@ export const EditProfile: React.FC = () => {
             )}
 
             <div className="mt-4">
-              <button
+              <GlassButton
                 type="submit"
                 disabled={isLoading}
                 className="sk-btn sk-btn-block"
               >
                 {isLoading ? (
-                  <span className="w-5 h-5 border-2 border-current/30 border-t-current rounded-full animate-spin" aria-label="Saving" />
+                  <Loader2 size={20} className="animate-spin" aria-label="Saving" />
                 ) : (
                   <>
                     <Save size={18} />
                     {isCompleting ? 'Save & continue' : 'Save changes'}
                   </>
                 )}
-              </button>
+              </GlassButton>
             </div>
           </form>
         </div>

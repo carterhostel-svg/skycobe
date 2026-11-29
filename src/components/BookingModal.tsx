@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { X, CheckCircle2, ShieldCheck, MapPin, Award, ArrowRight, Copy, ChevronDown } from 'lucide-react';
+import { X, CheckCircle2, ShieldCheck, MapPin, Award, ArrowRight, Copy, ChevronDown, Loader2 } from 'lucide-react';
 import { ExtendedProperty } from '../data';
 import { useAppContext } from '../context/AppContext';
 import { formatPrice } from '../lib/formatPrice';
 
+import { GlassButton } from './GlassButton';
 interface BookingModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -90,11 +91,11 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       aria-label="Reserve a room"
     >
       <div
-        className="relative w-full max-w-xl bg-[var(--color-modal-bg)] rounded-t-[24px] sm:rounded-[24px] shadow-[var(--shadow-float-val)] overflow-hidden sm:my-8 max-h-[94dvh] sm:max-h-none flex flex-col text-[var(--color-modal-text)] animate-fadeIn"
+        className="relative w-full max-w-xl sk-on-white bg-[var(--color-modal-bg)] rounded-t-[24px] sm:rounded-[24px] shadow-[var(--shadow-float-val)] overflow-hidden sm:my-8 max-h-[94dvh] sm:max-h-none flex flex-col text-[var(--color-modal-text)] animate-fadeIn"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header — reference pattern: centered title, plain controls */}
-        <div className="grid grid-cols-[48px_1fr_48px] items-center px-3 py-2 border-b border-[var(--color-border)] shrink-0">
+        <div className="grid grid-cols-[48px_1fr_48px] items-center px-3 py-2 shrink-0">
           <span />
           <h2 className="text-[18px] font-medium text-center">
             {confirmedBooking ? 'Reservation confirmed' : 'Reserve a room'}
@@ -121,7 +122,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
               Your room at <strong className="font-semibold text-[var(--color-modal-text)]">{property.name}</strong> is reserved for {semester}. Your room key voucher has been generated.
             </p>
 
-            <div className="w-full sk-card text-left divide-y divide-[var(--color-border-subtle)] mb-6">
+            <div className="w-full rounded-[var(--radius-card)] bg-[var(--color-modal-inset)] text-left mb-6">
               <div className="flex items-center justify-between gap-3 p-4">
                 <div>
                   <span className="text-[13px] text-[var(--color-modal-subtext)]">Booking reference</span>
@@ -141,7 +142,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                 <span className="sk-badge">Confirmed</span>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 p-4 text-[14px]">
+              <div className="grid grid-cols-2 gap-3 px-4 pb-4 text-[14px]">
                 <div>
                   <span className="text-[13px] text-[var(--color-modal-subtext)] block">Student</span>
                   <span className="font-semibold">{studentName}</span>
@@ -163,7 +164,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
             </div>
 
             <div className="flex flex-col gap-3 w-full">
-              <button
+              <GlassButton
                 type="button"
                 onClick={() => {
                   onClose();
@@ -173,17 +174,17 @@ export const BookingModal: React.FC<BookingModalProps> = ({
               >
                 View in my bookings
                 <ArrowRight size={18} />
-              </button>
-              <button type="button" onClick={onClose} className="sk-btn sk-btn-block sk-btn-soft">
+              </GlassButton>
+              <GlassButton type="button" onClick={onClose} className="sk-btn sk-btn-block sk-btn-soft">
                 Continue browsing
-              </button>
+              </GlassButton>
             </div>
           </div>
         ) : (
           <form onSubmit={handleConfirmReservation} className="p-5 sm:p-7 flex flex-col gap-6">
 
             {/* Property summary */}
-            <div className="sk-card flex items-center gap-3.5 p-3">
+            <div className="rounded-[var(--radius-card)] bg-[var(--color-modal-inset)] flex items-center gap-3.5 p-3">
               <img
                 src={property.img}
                 alt={property.name}
@@ -214,10 +215,10 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                       role="radio"
                       aria-checked={isSelected}
                       onClick={() => setSelectedTierIndex(idx)}
-                      className={`p-3.5 rounded-[var(--radius-input)] text-left cursor-pointer border-2 transition-colors ${
+                      className={`p-3.5 rounded-[var(--radius-input)] text-left cursor-pointer transition-colors ${
                         isSelected
-                          ? 'border-[var(--color-accent)] bg-[var(--color-accent-muted)]'
-                          : 'border-[var(--color-border)] bg-[var(--color-modal-bg)] hover:border-[var(--color-border-strong)]'
+                          ? 'bg-[var(--color-accent-muted)]'
+                          : 'bg-[var(--color-modal-inset)] hover:bg-[var(--color-modal-inset-hover)]'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-3 sm:block">
@@ -333,7 +334,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
             </div>
 
             {/* Fee summary — label / value rows like the reference balance card */}
-            <div className="sk-card p-4 text-[15px] flex flex-col gap-2.5">
+            <div className="rounded-[var(--radius-card)] bg-[var(--color-modal-inset)] p-4 text-[15px] flex flex-col gap-2.5">
               <div className="flex justify-between gap-3 text-[var(--color-modal-subtext)]">
                 <span>Semester accommodation fee</span>
                 <span className="font-semibold text-[var(--color-modal-text)] tabular-nums">{formatPrice(rentPrice, '')}</span>
@@ -346,30 +347,30 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                 <span>Maintenance &amp; security levy</span>
                 <span className="font-semibold text-[var(--color-modal-text)] tabular-nums">GH₵150</span>
               </div>
-              <div className="flex justify-between items-baseline gap-3 pt-3 border-t border-[var(--color-border-subtle)]">
+              <div className="flex justify-between items-baseline gap-3 pt-3">
                 <span className="font-semibold">Total due</span>
                 <span className="text-[20px] font-bold text-[var(--color-accent-ink)] tabular-nums">{formatPrice(totalAmount, '')}</span>
               </div>
             </div>
 
             <div className="flex items-center gap-3">
-              <button type="button" onClick={onClose} className="sk-btn sk-btn-soft">
+              <GlassButton type="button" onClick={onClose} className="sk-btn sk-btn-soft">
                 Cancel
-              </button>
-              <button
+              </GlassButton>
+              <GlassButton
                 type="submit"
                 disabled={submitting}
                 className="sk-btn flex-1"
               >
                 {submitting ? (
-                  <span className="w-5 h-5 border-2 border-current/30 border-t-current rounded-full animate-spin" aria-label="Processing" />
+                  <Loader2 size={20} className="animate-spin" aria-label="Processing" />
                 ) : (
                   <>
                     <Award size={18} />
                     Confirm &amp; lock room
                   </>
                 )}
-              </button>
+              </GlassButton>
             </div>
 
           </form>

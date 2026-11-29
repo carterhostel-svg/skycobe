@@ -40,7 +40,6 @@ const AppContent: React.FC = () => {
           style: {
             background: 'var(--color-surface)',
             color: 'var(--color-text-primary)',
-            border: '1px solid var(--color-border)',
             borderRadius: '14px',
             fontFamily: 'var(--font-sans)',
             boxShadow: 'var(--shadow-float-val)',
