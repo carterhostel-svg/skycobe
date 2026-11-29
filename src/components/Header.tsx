@@ -1,3 +1,4 @@
+import { goToLogin, isRealUser } from '../lib/auth';
 import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { Compass, Heart, Sun, Moon, CalendarCheck, ShieldCheck } from 'lucide-react';
@@ -6,7 +7,7 @@ import { useTheme } from '../context/ThemeContext';
 import { IMAGES } from '../assets/images';
 
 export const Header: React.FC = () => {
-  const { savedProperties, bookings } = useAppContext();
+  const { savedProperties, bookings, user } = useAppContext();
   const { resolved, toggle } = useTheme();
   const navigate = useNavigate();
 
@@ -110,6 +111,12 @@ export const Header: React.FC = () => {
           >
             {resolved === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
           </button>
+
+          {!isRealUser(user) && (
+            <button type="button" onClick={() => goToLogin('/login')} className="inline-flex items-center px-3.5 py-2 rounded-xl bg-[var(--color-accent)] text-xs font-bold text-white cursor-pointer">
+              Sign in
+            </button>
+          )}
 
           {/* Direct Reserve Room Action */}
           <button

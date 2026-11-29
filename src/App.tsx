@@ -22,6 +22,8 @@ import { ErrorBoundary } from "./ErrorBoundary";
 import { AuthCallback } from "./components/AuthCallback";
 import { RoleGuard } from "./components/guards/RoleGuard";
 import { OWNER_ROLES } from "./types/roles";
+import { ResetPassword } from './pages/ResetPassword';
+import { PaymentCallback } from './pages/PaymentCallback';
 import { Notifications } from "./pages/Notifications";
 import { Settings } from "./pages/Settings";
 import { Support } from "./pages/Support";
@@ -43,6 +45,8 @@ import { About } from "./pages/About";
 import { Terms } from "./pages/Terms";
 import { Privacy } from "./pages/Privacy";
 import { NotFound } from "./pages/NotFound";
+
+import { WelcomeNotifier } from './components/WelcomeNotifier';
 
 const AppContent: React.FC = () => {
   const { user, profileLoading } = useAppContext();
@@ -135,6 +139,8 @@ const AppContent: React.FC = () => {
         <Route path="/login" element={<SignUp />} />
         <Route path="/signup" element={<SignUp />} />
         <Route path="/auth/callback" element={<AuthCallback />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/payment/callback" element={<PaymentCallback />} />
 
         {/* Student account */}
         <Route path="/bookings" element={<AppShell><Bookings /></AppShell>} />
@@ -189,6 +195,7 @@ export default function App() {
     <BrowserRouter>
       <AppProvider>
         <ErrorBoundary>
+          <WelcomeNotifier />
           <AppContent />
         </ErrorBoundary>
       </AppProvider>

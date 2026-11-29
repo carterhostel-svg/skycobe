@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { X, CheckCircle2, ShieldCheck, MapPin, Award, ArrowRight, Copy, ChevronDown, Loader2 } from 'lucide-react';
 import { ExtendedProperty } from '../data';
 import { useAppContext } from '../context/AppContext';
+import { supabase } from '../lib/supabase';
+import { goToLogin } from '../lib/auth';
 import { formatPrice } from '../lib/formatPrice';
 
 import { GlassButton } from './GlassButton';
@@ -18,7 +20,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   onClose,
   property,
 }) => {
-  const { addBooking, showToast, profile } = useAppContext();
+  const { showToast, profile } = useAppContext();
   const navigate = useNavigate();
 
   const [selectedTierIndex, setSelectedTierIndex] = useState(0);
@@ -45,31 +47,32 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   const maintenanceFee = 150;
   const totalAmount = rentPrice + utilityDeposit + maintenanceFee;
 
-  const handleConfirmReservation = (e: React.FormEvent) => {
+  const handleConfirmReservation = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
-
-    setTimeout(() => {
-      const newBooking = addBooking({
-        propertyId: property.id,
-        propertyName: property.name,
-        propertyLoc: property.loc,
-        propertyImg: property.img,
-        roomType: activeTier.label,
-        semester,
-        totalPrice: totalAmount,
-        depositPaid: 2000,
-        studentName,
-        studentId,
-        studentPhone,
-        status: 'Confirmed',
-        checkInDate: '28 Aug 2026',
+    try {
+      const { data } = await supabase.auth.getSession();
+      const token = data.session?.access_token;
+      if (!token) {
+        showToast('Please sign in to pay for a room.');
+        goToLogin('/login');
+        return;
+      }
+      const res = await fetch('/api/paystack/initialize', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          propertyId: property.id, tierType: activeTier.type, semester,
+          studentName, studentId, studentPhone,
+        }),
       });
-
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok || !j.authorization_url) throw new Error(j.error || 'Could not start payment');
+      window.location.href = j.authorization_url; // Paystack checkout (card / MoMo / bank)
+    } catch (err: any) {
+      showToast(err.message || 'Payment could not be started');
       setSubmitting(false);
-      setConfirmedBooking(newBooking);
-      showToast(`Room reserved successfully at ${property.name}!`);
-    }, 600);
+    }
   };
 
   const handleCopyCode = (code: string) => {
@@ -367,7 +370,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                 ) : (
                   <>
                     <Award size={18} />
-                    Confirm &amp; lock room
+                    Pay {formatPrice(totalAmount, '')} with Paystack
                   </>
                 )}
               </GlassButton>

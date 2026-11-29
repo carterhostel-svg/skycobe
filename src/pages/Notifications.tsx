@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { supabase } from '../lib/supabase';
 import { Calendar, MessageSquare, ShieldCheck, Tag, Info, CheckCheck, Trash2 } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 
@@ -56,23 +57,55 @@ const INITIAL_NOTIFICATIONS: Notification[] = [
 
 export const Notifications: React.FC = () => {
   const { showToast } = useAppContext();
-  const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS);
+  const [notifications, setNotifications] = useState<Notification[]>(INITIAL_NOTIFICATIONS);
+  const [live, setLive] = useState(false);
+
+  // Real notifications for signed-in users (demo data is only shown to logged-out/demo visitors)
+  useEffect(() => {
+    let channel: any;
+    const ago = (iso: string) => {
+      const m = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+      return m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} hr ago` : `${Math.round(m / 1440)} d ago`;
+    };
+    const map = (r: any): Notification => ({
+      id: r.id, type: r.type === 'payment' ? 'booking' : r.type, title: r.title,
+      message: r.message, time: ago(r.created_at), isRead: r.is_read,
+    });
+    (async () => {
+      const { data: sess } = await supabase.auth.getSession();
+      const uid = sess.session?.user.id;
+      if (!uid) return;
+      const { data, error } = await supabase.from('notifications').select('*')
+        .order('created_at', { ascending: false }).limit(100);
+      if (error) return;
+      setLive(true);
+      setNotifications((data || []).map(map));
+      channel = supabase.channel('notifs-' + uid)
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${uid}` },
+          (p: any) => setNotifications((prev) => [map(p.new), ...prev]))
+        .subscribe();
+    })();
+    return () => { if (channel) supabase.removeChannel(channel); };
+  }, []);
   const [activeTab, setActiveTab] = useState<'all' | 'unread'>('all');
 
   const unreadCount = notifications.filter((n) => !n.isRead).length;
 
   const markAllAsRead = () => {
     setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+    if (live) supabase.from('notifications').update({ is_read: true }).eq('is_read', false).then(() => {});
     showToast('All notifications marked as read');
   };
 
   const toggleReadStatus = (id: string) => {
+    if (live) { const cur = notifications.find((n) => n.id === id); supabase.from('notifications').update({ is_read: !cur?.isRead }).eq('id', id).then(() => {}); }
     setNotifications((prev) =>
       prev.map((n) => (n.id === id ? { ...n, isRead: !n.isRead } : n))
     );
   };
 
   const deleteNotification = (id: string) => {
+    if (live) supabase.from('notifications').delete().eq('id', id).then(() => {});
     setNotifications((prev) => prev.filter((n) => n.id !== id));
     showToast('Notification removed');
   };

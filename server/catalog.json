@@ -1,0 +1,186 @@
+[
+  {
+    "id": 1,
+    "name": "The Haven Executive Residences",
+    "loc": "Legon",
+    "priceNum": 6500,
+    "roomTiers": [
+      {
+        "type": "1-in-a-room",
+        "label": "1 in a Room",
+        "pricePerSem": 8900
+      },
+      {
+        "type": "2-in-a-room",
+        "label": "2 in a Room",
+        "pricePerSem": 5800
+      },
+      {
+        "type": "4-in-a-room",
+        "label": "4 in a Room",
+        "pricePerSem": 3600
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "name": "Terra Hall Academic Living",
+    "loc": "Legon",
+    "priceNum": 5200,
+    "roomTiers": [
+      {
+        "type": "1-in-a-room",
+        "label": "1 in a Room",
+        "pricePerSem": 7800
+      },
+      {
+        "type": "2-in-a-room",
+        "label": "2 in a Room",
+        "pricePerSem": 5200
+      },
+      {
+        "type": "4-in-a-room",
+        "label": "4 in a Room",
+        "pricePerSem": 3400
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "name": "Pentagon & Bani Student Complex",
+    "loc": "Legon",
+    "priceNum": 4800,
+    "roomTiers": [
+      {
+        "type": "1-in-a-room",
+        "label": "1 in a Room (Studio)",
+        "pricePerSem": 7500
+      },
+      {
+        "type": "2-in-a-room",
+        "label": "2 in a Room (Standard)",
+        "pricePerSem": 4800
+      },
+      {
+        "type": "4-in-a-room",
+        "label": "4 in a Room (Value)",
+        "pricePerSem": 3100
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "name": "The Study Hub & Studio Suites",
+    "loc": "Legon",
+    "priceNum": 3900,
+    "roomTiers": [
+      {
+        "type": "1-in-a-room",
+        "label": "1 in a Room",
+        "pricePerSem": 6200
+      },
+      {
+        "type": "2-in-a-room",
+        "label": "2 in a Room",
+        "pricePerSem": 3900
+      },
+      {
+        "type": "4-in-a-room",
+        "label": "4 in a Room",
+        "pricePerSem": 2600
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "name": "Evandy & TF Enclave Living",
+    "loc": "Legon",
+    "priceNum": 4600,
+    "roomTiers": [
+      {
+        "type": "1-in-a-room",
+        "label": "1 in a Room",
+        "pricePerSem": 7200
+      },
+      {
+        "type": "2-in-a-room",
+        "label": "2 in a Room",
+        "pricePerSem": 4600
+      },
+      {
+        "type": "4-in-a-room",
+        "label": "4 in a Room",
+        "pricePerSem": 3200
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "name": "Kumasi Tech Apex Residences",
+    "loc": "Ayeduase",
+    "priceNum": 4200,
+    "roomTiers": [
+      {
+        "type": "1-in-a-room",
+        "label": "1 in a Room",
+        "pricePerSem": 6800
+      },
+      {
+        "type": "2-in-a-room",
+        "label": "2 in a Room",
+        "pricePerSem": 4200
+      },
+      {
+        "type": "4-in-a-room",
+        "label": "4 in a Room",
+        "pricePerSem": 2900
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "name": "Cape Coast Seaside Scholar Hostel",
+    "loc": "Cape Coast",
+    "priceNum": 3700,
+    "roomTiers": [
+      {
+        "type": "1-in-a-room",
+        "label": "1 in a Room",
+        "pricePerSem": 5800
+      },
+      {
+        "type": "2-in-a-room",
+        "label": "2 in a Room",
+        "pricePerSem": 3700
+      },
+      {
+        "type": "4-in-a-room",
+        "label": "4 in a Room",
+        "pricePerSem": 2400
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "name": "UPSA Metro Student Tower",
+    "loc": "Madina",
+    "priceNum": 4900,
+    "roomTiers": [
+      {
+        "type": "1-in-a-room",
+        "label": "1 in a Room",
+        "pricePerSem": 7600
+      },
+      {
+        "type": "2-in-a-room",
+        "label": "2 in a Room",
+        "pricePerSem": 4900
+      },
+      {
+        "type": "4-in-a-room",
+        "label": "4 in a Room",
+        "pricePerSem": 3300
+      }
+    ]
+  }
+]

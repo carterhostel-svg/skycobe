@@ -1,9 +1,14 @@
+import "dotenv/config";
 import express from "express";
 import http from "http";
 import path from "path";
 import { createServer as createViteServer } from "vite";
 import cors from "cors";
-import { Resend } from "resend";
+import { initialize, verify, webhook } from "./server/paystack";
+import { sendEmailRoute } from "./server/sendEmailRoute";
+import { welcome } from "./server/welcome";
+import { health } from "./server/health";
+import { authSignup, authResend, authForgot } from "./server/authEmail";
 
 async function startServer() {
   const app = express();
@@ -11,38 +16,17 @@ async function startServer() {
   const PORT = Number(process.env.PORT) || 3000;
 
   app.use(cors());
+  // API routes (same handlers are exposed as Vercel functions under /api)
+  app.post("/api/paystack/webhook", express.raw({ type: "*/*" }), webhook);
   app.use(express.json());
-
-  // Email route
-  app.post("/api/send-email", async (req, res) => {
-    try {
-      const apiKey = process.env.RESEND_API_KEY;
-      if (!apiKey || apiKey === "re_xxxxxxxxx") {
-        console.error("Resend API key missing or invalid.");
-        return res.status(500).json({ error: "Resend API key is not configured on the server." });
-      }
-
-      const resend = new Resend(apiKey);
-      const { to, subject, html } = req.body;
-
-      if (!to || !subject || !html) {
-        return res.status(400).json({ error: "Missing required fields (to, subject, html)" });
-      }
-
-      const data = await resend.emails.send({
-        // The sender email should usually be verified in Resend, e.g. onboarding@resend.dev is allowed for testing
-        from: 'onboarding@resend.dev',
-        to,
-        subject,
-        html
-      });
-
-      res.status(200).json({ success: true, data });
-    } catch (error: any) {
-      console.error("Error sending email:", error);
-      res.status(500).json({ error: error.message || "Failed to send email" });
-    }
-  });
+  app.post("/api/paystack/initialize", initialize);
+  app.get("/api/paystack/verify", verify);
+  app.post("/api/send-email", sendEmailRoute);
+  app.post("/api/welcome", welcome);
+  app.get("/api/health", health);
+  app.post("/api/auth/signup", authSignup);
+  app.post("/api/auth/resend", authResend);
+  app.post("/api/auth/forgot", authForgot);
 
   // Vite middleware for development
   if (process.env.NODE_ENV !== "production") {
