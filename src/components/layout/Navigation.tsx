@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { Home, Compass, Heart, User } from 'lucide-react';
 import { useAppContext } from '../../context/AppContext';
-import { attachLumenRefraction, type LumenOptions } from '../../lib/lumenGlass';
+import { attachLumenRefraction, type LumenHandle, type LumenOptions } from '../../lib/lumenGlass';
 import { haptic } from '../../lib/haptics';
 import { MORE_LINK_GROUPS } from '../../lib/moreLinks';
 
@@ -17,11 +17,15 @@ function LumenFilter({
   id,
   targetRef,
   opts,
+  active = true,
 }: {
   id: string;
   targetRef: React.RefObject<HTMLElement | null>;
   opts?: LumenOptions;
+  /** water ripples only move while this is true (the sheet only needs them while it is open) */
+  active?: boolean;
 }) {
+  const handleRef = useRef<LumenHandle | null>(null);
   const filterRef = useRef<SVGFilterElement>(null);
   const mapRef = useRef<SVGFEImageElement>(null);
   const redRef = useRef<SVGFEDisplacementMapElement>(null);
@@ -36,9 +40,18 @@ function LumenFilter({
     const green = greenRef.current;
     const blue = blueRef.current;
     if (!target || !filter || !map || !red || !green || !blue) return;
-    return attachLumenRefraction(target, { filter, map, red, green, blue }, opts);
+    const handle = attachLumenRefraction(target, { filter, map, red, green, blue }, { ...opts, active });
+    handleRef.current = handle;
+    return () => {
+      handle();
+      handleRef.current = null;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [targetRef]);
+
+  useEffect(() => {
+    handleRef.current?.setActive(active);
+  }, [active]);
 
   return (
     <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" focusable="false">
@@ -170,7 +183,7 @@ export function Navigation() {
     <>
       {/* Lumen refraction filters (must stay rendered, not display:none). Maps are generated in lib/lumenGlass.ts */}
       <LumenFilter id="lumen-refract" targetRef={dockRef} />
-      <LumenFilter id="lumen-refract-sheet" targetRef={sheetRef} opts={SHEET_OPTS} />
+      <LumenFilter id="lumen-refract-sheet" targetRef={sheetRef} opts={SHEET_OPTS} active={open} />
 
       {/* Tap anywhere outside to close */}
       {open && <div className="fixed inset-0 z-40" onPointerDown={closeSheet} aria-hidden="true" />}
