@@ -61,8 +61,9 @@ function LumenFilter({
   );
 }
 
-// Panel refraction: only the rim bends, the middle stays readable.
-const SHEET_OPTS: LumenOptions = { bezel: 30, shift: 16, dome: 0.04 };
+// Same refraction strength as the dock (shift, colour split and dome are the defaults);
+// only the rim width is pinned to the dock's, so a tall panel curves at its edges like the pill does.
+const SHEET_OPTS: LumenOptions = { bezel: 32 };
 
 export function Navigation() {
   const { savedProperties, bookings } = useAppContext();
