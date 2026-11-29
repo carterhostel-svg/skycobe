@@ -184,8 +184,11 @@ const FLOW_SPEED = 0.0005;          // rad per ms: one loop every 12.6 s (the or
 const FRAME_MS = 1000 / 30;         // 30 fps is plenty for slow water and saves battery
 const ATLAS_W = 2048, ATLAS_H = 512;
 const MARGIN = 24;
+const MAX_RETRIES = 12;             // WebGL setup / context-restore attempts before giving up
+const RETRY_MS = 250;               // grows with every attempt
+const MAX_MISSES = 30;              // frames to keep retrying a button that has no size yet
 
-interface Entry { id: number; s: GlassSurface; press: number; dirty: boolean; radius: number; radiusAt: number; on: boolean }
+interface Entry { id: number; s: GlassSurface; press: number; dirty: boolean; radius: number; radiusAt: number; on: boolean; misses: number }
 
 class GlassPipeline {
   private entries = new Map<number, Entry>();
@@ -201,6 +204,9 @@ class GlassPipeline {
   private phase = 0;
   private lastT = 0;
   private reduce: MediaQueryList | null = null;
+  private retries = 0;
+  private retryTimer = 0;
+  private observersAttached = false;
 
   private init(): boolean {
     if (this.gl) return true;
@@ -234,20 +240,53 @@ class GlassPipeline {
       canvas.addEventListener('webglcontextlost', (e) => {
         e.preventDefault();
         this.teardownGl();
-        this.failed = true;
         for (const en of this.entries.values()) this.setStatus(en, false);
+        this.retries = 0;
+        this.scheduleRetry();
       });
       this.gl = gl; this.glCanvas = canvas; this.prog = prog;
-      this.reduce = matchMedia('(prefers-reduced-motion: reduce)');
-      this.reduce.addEventListener?.('change', () => this.markAllDirty());
-      // Theme switches change which backdrop each button uses.
-      new MutationObserver(() => this.markAllDirty()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+      this.attachObservers();
       return true;
     } catch (err) {
-      console.warn('[glass] WebGL unavailable, using flat buttons', err);
-      this.failed = true;
+      // Not fatal: the GPU can be busy while the page loads. scheduleRetry() tries again.
+      console.warn('[glass] WebGL not ready, will retry', err);
       return false;
     }
+  }
+
+  /** Listeners that must exist once, however many times the GL context is rebuilt. */
+  private attachObservers() {
+    if (this.observersAttached) return;
+    this.observersAttached = true;
+    this.reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    this.reduce.addEventListener?.('change', () => this.markAllDirty());
+    // Theme switches change which backdrop each button uses.
+    new MutationObserver(() => this.markAllDirty()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    // Layout settles after fonts, images and the full load: repaint every button then.
+    window.addEventListener('load', () => this.markAllDirty());
+    window.addEventListener('pageshow', () => this.markAllDirty());
+    document.fonts?.ready.then(() => this.markAllDirty());
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) return;
+      if (!this.gl && !this.failed) { this.retries = 0; this.scheduleRetry(); }
+      this.markAllDirty();
+    });
+  }
+
+  /** (Re)create the GL context after a failure or a lost context, with a growing delay. */
+  private scheduleRetry() {
+    if (this.retryTimer || this.gl) return;
+    if (this.retries >= MAX_RETRIES) {
+      this.failed = true;
+      for (const en of this.entries.values()) this.setStatus(en, false);
+      return;
+    }
+    this.retries++;
+    this.retryTimer = window.setTimeout(() => {
+      this.retryTimer = 0;
+      if (this.init()) { this.retries = 0; this.markAllDirty(); }
+      else this.scheduleRetry();
+    }, RETRY_MS * this.retries);
   }
 
   private teardownGl() {
@@ -276,10 +315,11 @@ class GlassPipeline {
   }
 
   register(s: GlassSurface): number {
-    if (!this.init()) { s.onStatus(false); return -1; }
     const id = this.nextId++;
-    this.entries.set(id, { id, s, press: 0, dirty: true, radius: 0, radiusAt: -1, on: false });
-    this.kick();
+    this.entries.set(id, { id, s, press: 0, dirty: true, radius: 0, radiusAt: -1, on: false, misses: 0 });
+    if (this.init()) this.kick();
+    else if (this.failed) s.onStatus(false);
+    else this.scheduleRetry();
     return id;
   }
 
@@ -327,22 +367,23 @@ class GlassPipeline {
       const pressMoving = e.press !== prevPress;
       if (!animating && !e.dirty && !pressMoving) continue;
       if (!e.s.isVisible() && !e.dirty) continue;
-      this.render(e);
+      const ok = this.render(e);
       rendered = true;
-      e.dirty = false;
+      if (ok) { e.dirty = false; e.misses = 0; }
+      else if (++e.misses > MAX_MISSES) { e.dirty = false; e.misses = 0; } // ResizeObserver will wake it up
       anyDirty = anyDirty || pressMoving;
     }
     // Nothing on screen? Stop; a button scrolling into view calls invalidate(), which restarts us.
     if ((animating && rendered) || anyDirty) this.raf = requestAnimationFrame(this.frame);
   };
 
-  private render(e: Entry) {
+  private render(e: Entry): boolean {
     const gl = this.gl, glc = this.glCanvas;
-    if (!gl || !glc) return;
+    if (!gl || !glc || gl.isContextLost()) return false;
     const el = e.s.getElement();
-    if (!el) return;
+    if (!el) return false;
     const cw = el.offsetWidth, ch = el.offsetHeight;
-    if (cw < 2 || ch < 2) return;
+    if (cw < 2 || ch < 2) return false;
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const dw = Math.max(1, Math.round(cw * dpr)), dh = Math.max(1, Math.round(ch * dpr));
@@ -363,7 +404,7 @@ class GlassPipeline {
     const variant = e.s.getVariant();
     const key = `${variant === 'lime' ? 'lime' : variant}-${variant === 'lime' ? 'light' : theme}`;
     const tex = this.texture(key);
-    if (!tex) return;
+    if (!tex) return false;
 
     gl.viewport(0, 0, rw, rh);
     gl.scissor(0, 0, rw, rh);
@@ -380,11 +421,12 @@ class GlassPipeline {
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
     const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    if (!ctx) return false;
     ctx.clearRect(0, 0, dw, dh);
     // GL's origin is bottom-left, so the region we drew sits at the bottom of the atlas.
     ctx.drawImage(glc, 0, ATLAS_H - rh, rw, rh, 0, 0, dw, dh);
     this.setStatus(e, true);
+    return true;
   }
 }
 

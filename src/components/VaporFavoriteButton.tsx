@@ -52,7 +52,7 @@ export const VaporFavoriteButton: React.FC<VaporFavoriteButtonProps> = ({
       observer.observe(btn);
     }
 
-    const regId = favoriteGlassPipeline.register({
+    const surface = {
       displayCanvas: canvas,
       getSourceImage: () => bgImgRefProp.current?.current ?? null,
       getThemeMode: () =>
@@ -72,9 +72,27 @@ export const VaporFavoriteButton: React.FC<VaporFavoriteButtonProps> = ({
         return elapsed;
       },
       isVisible: () => isVisibleRef.current,
-    });
+    };
+
+    // WebGL can be busy or unavailable for a moment while the page loads. Keep trying
+    // (growing delay) instead of leaving a flat button until the next refresh.
+    let regId = -1;
+    let attempts = 0;
+    let timer = 0;
+    const tryRegister = () => {
+      timer = 0;
+      regId = favoriteGlassPipeline.register(surface);
+      if (regId < 0 && attempts++ < 15) timer = window.setTimeout(tryRegister, 250 + attempts * 150);
+    };
+    tryRegister();
+    const onVisible = () => {
+      if (!document.hidden && regId < 0 && !timer) { attempts = 0; tryRegister(); }
+    };
+    document.addEventListener('visibilitychange', onVisible);
 
     return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisible);
       if (regId >= 0) {
         favoriteGlassPipeline.unregister(regId);
       }
