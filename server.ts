@@ -7,6 +7,7 @@ import cors from "cors";
 import { initialize, verify, webhook } from "./server/paystack";
 import { sendEmailRoute } from "./server/sendEmailRoute";
 import { welcome } from "./server/welcome";
+import { health } from "./server/health";
 import { authSignup, authResend, authForgot } from "./server/authEmail";
 
 async function startServer() {
@@ -22,6 +23,7 @@ async function startServer() {
   app.get("/api/paystack/verify", verify);
   app.post("/api/send-email", sendEmailRoute);
   app.post("/api/welcome", welcome);
+  app.get("/api/health", health);
   app.post("/api/auth/signup", authSignup);
   app.post("/api/auth/resend", authResend);
   app.post("/api/auth/forgot", authForgot);

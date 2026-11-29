@@ -64,7 +64,9 @@ async function sendViaBrevo(to: string, subject: string, html: string) {
     console.error('Brevo error:', res.status, t);
     return { ok: false as const, error: `Brevo ${res.status}` };
   }
-  return { ok: true as const };
+  const j: any = await res.json().catch(() => ({}));
+  console.log('Brevo accepted email', subject, j?.messageId || '');
+  return { ok: true as const, id: j?.messageId };
 }
 
 /** Sends through Brevo. Never throws. */
