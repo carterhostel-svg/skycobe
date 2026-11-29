@@ -5,7 +5,40 @@ import type { MapLandmark } from '../lib/mapConfig';
 import { createHostelPinElement, createLandmarkElement } from '../lib/mapMarkers';
 
 // Clean, light, Google-Maps-like vector basemap (free, no API key)
-const VECTOR_STYLE = 'https://tiles.openfreemap.org/styles/positron';
+const VECTOR_STYLE = 'https://tiles.openfreemap.org/styles/bright';
+
+export type Basemap = 'map' | 'satellite';
+
+// Satellite imagery + place/road labels overlay (Esri)
+const SATELLITE_STYLE: StyleSpecification = {
+  version: 8,
+  sources: {
+    imagery: {
+      type: 'raster',
+      tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
+      tileSize: 256,
+      maxzoom: 19,
+      attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics',
+    },
+    labels: {
+      type: 'raster',
+      tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}'],
+      tileSize: 256,
+      maxzoom: 19,
+    },
+    roads: {
+      type: 'raster',
+      tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}'],
+      tileSize: 256,
+      maxzoom: 19,
+    },
+  },
+  layers: [
+    { id: 'imagery', type: 'raster', source: 'imagery' },
+    { id: 'roads', type: 'raster', source: 'roads' },
+    { id: 'labels', type: 'raster', source: 'labels' },
+  ],
+};
 
 // Raster fallback if the vector style can't load
 const FALLBACK_STYLE: StyleSpecification = {
@@ -46,6 +79,7 @@ interface Props {
   onSelectHostel: (id: number | string) => void;
   onSelectLandmark: (landmark: MapLandmark) => void;
   resizeKey?: unknown;
+  basemap?: Basemap;
 }
 
 function circlePolygon(lat: number, lng: number, radiusM: number, steps = 64) {
@@ -77,7 +111,7 @@ function ringsGeoJSON(centers: [number, number][]): GeoJSON.FeatureCollection {
 export const SkycobeMap = forwardRef<SkycobeMapHandle, Props>(function SkycobeMap(
   {
     center, zoom, flyNonce, hostels, selectedHostelId, landmarks, activeLandmarkId,
-    ringCenters, showRings, onSelectHostel, onSelectLandmark, resizeKey,
+    ringCenters, showRings, onSelectHostel, onSelectLandmark, resizeKey, basemap = 'map',
   },
   ref
 ) {
@@ -154,6 +188,16 @@ export const SkycobeMap = forwardRef<SkycobeMapHandle, Props>(function SkycobeMa
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Switch basemap (rings are re-added once the new style is ready)
+  const basemapRef = useRef<Basemap>('map');
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || basemapRef.current === basemap) return;
+    basemapRef.current = basemap;
+    map.setStyle(basemap === 'satellite' ? SATELLITE_STYLE : fellBackRef.current ? FALLBACK_STYLE : VECTOR_STYLE);
+    map.once('style.load', () => applyRings());
+  }, [basemap]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Fly on request
   useEffect(() => {

@@ -18,6 +18,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Building2,
+  Satellite,
 } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 import { useTheme } from '../context/ThemeContext';
@@ -31,7 +32,7 @@ import {
   CampusKey,
   MapLandmark,
 } from '../lib/mapConfig';
-import { SkycobeMap, type SkycobeMapHandle } from '../components/SkycobeMap';
+import { SkycobeMap, type SkycobeMapHandle, type Basemap } from '../components/SkycobeMap';
 
 import { GlassButton } from '../components/GlassButton';
 export const Explore: React.FC = () => {
@@ -59,6 +60,7 @@ export const Explore: React.FC = () => {
   // Layer & UI visibility state
   const [showLandmarks, setShowLandmarks] = useState(true);
   const [showWalkRings, setShowWalkRings] = useState(true);
+  const [basemap, setBasemap] = useState<Basemap>('map');
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isMobileListOpen, setIsMobileListOpen] = useState(false);
   const [showFilterPanel, setShowFilterPanel] = useState(false);
@@ -234,6 +236,7 @@ export const Explore: React.FC = () => {
           ringCenters={ringCenters}
           showRings={showWalkRings}
           resizeKey={isSidebarOpen}
+          basemap={basemap}
           onSelectHostel={(id) => {
             const h = extendedProperties.find((p) => p.id === id);
             if (h) handleSelectHostel(h, 16);
@@ -625,6 +628,21 @@ export const Explore: React.FC = () => {
           >
             <Layers size={14} />
             <span className="hidden sm:inline">Places</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setBasemap((b) => (b === 'map' ? 'satellite' : 'map'))}
+            title={basemap === 'map' ? 'Switch to satellite view' : 'Switch to map view'}
+            aria-label="Toggle satellite layer"
+            className={`h-9 px-3 rounded-full text-[12px] font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap ${
+              basemap === 'satellite'
+                ? 'bg-[var(--color-button)] text-[var(--color-button-text)]'
+                : 'text-[#3c4043] hover:bg-[#f1f3f4]'
+            }`}
+          >
+            <Satellite size={14} />
+            <span className="hidden sm:inline">Satellite</span>
           </button>
 
           <button
