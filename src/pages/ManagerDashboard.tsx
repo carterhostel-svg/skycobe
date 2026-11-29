@@ -22,6 +22,7 @@ import {
   Navigation,
   MoreHorizontal
 } from 'lucide-react';
+import { GlassButton } from '../components/GlassButton';
 
 // ─── Ghana University Campus Database ─────────────────────────────────────────
 // Main-gate / centroid coordinates for every major Ghanaian university.
@@ -450,9 +451,9 @@ const Overview = ({ onAddNew, onEdit, onDelete, properties }: { onAddNew: () => 
         <h1 className=" text-3xl font-bold tracking-tight text-[var(--color-text-primary)]">Overview</h1>
         <p className="text-sm font-normal text-[var(--color-text-secondary)] mt-1">Manage your properties and track performance.</p>
       </div>
-      <button onClick={onAddNew} className="sk-btn sk-btn-sm">
+      <GlassButton onClick={onAddNew} className="sk-btn sk-btn-sm">
         <Plus size={18} /> New Listing
-      </button>
+      </GlassButton>
     </div>
     <div className="grid grid-cols-2 gap-3">
       <StatCard title="Total Properties" value={properties.length.toString()} trend="Active Listings" />
@@ -867,11 +868,11 @@ const CreateEditListing = ({ onBack, onSave, initialData }: { onBack: () => void
             {step === 1 ? "Cancel" : "Back"}
           </button>
           {step < 4 ? (
-            <button type="button" onClick={handleNext} className="sk-btn sk-btn-sm">Next</button>
+            <GlassButton type="button" onClick={handleNext} className="sk-btn sk-btn-sm">Next</GlassButton>
           ) : (
-            <button type="submit" className="sk-btn sk-btn-sm">
+            <GlassButton type="submit" className="sk-btn sk-btn-sm">
               Publish <CheckCircle2 size={16} />
-            </button>
+            </GlassButton>
           )}
         </div>
       </form>

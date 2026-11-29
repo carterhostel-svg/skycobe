@@ -1,6 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Compass } from 'lucide-react';
+import { GlassButton } from '../components/GlassButton';
 
 export const NotFound: React.FC = () => {
   const navigate = useNavigate();
@@ -13,8 +14,8 @@ export const NotFound: React.FC = () => {
         <h1 className="text-[22px] font-bold">Page not found</h1>
         <p className="text-[15px] text-[var(--color-text-secondary)] leading-relaxed">The page you're looking for doesn't exist or has moved.</p>
         <div className="flex flex-col gap-2 w-full mt-2">
-          <button type="button" onClick={() => navigate('/')} className="sk-btn sk-btn-block">Go home</button>
-          <button type="button" onClick={() => navigate('/explore')} className="sk-btn sk-btn-soft sk-btn-block">Explore hostels</button>
+          <GlassButton type="button" onClick={() => navigate('/')} className="sk-btn sk-btn-block">Go home</GlassButton>
+          <GlassButton type="button" onClick={() => navigate('/explore')} className="sk-btn sk-btn-soft sk-btn-block">Explore hostels</GlassButton>
         </div>
       </div>
     </div>

@@ -6,6 +6,7 @@ import { PageHeader } from '../components/layout/PageHeader';
 import { ReservationCard } from '../components/ReservationCard';
 import { ReservationModal } from '../components/ReservationModal';
 import type { HostelBooking } from '../types';
+import { GlassButton } from '../components/GlassButton';
 
 const FILTERS: Array<'All' | HostelBooking['status']> = ['All', 'Confirmed', 'Pending Review', 'Checked In'];
 
@@ -44,7 +45,7 @@ export const Bookings: React.FC = () => {
               {bookings.length === 0 ? 'Reserve a verified hostel room and it will show up here.' : 'No bookings match this filter.'}
             </p>
             {bookings.length === 0 && (
-              <button type="button" className="sk-btn mt-3" onClick={() => navigate('/explore')}>Find a hostel</button>
+              <GlassButton type="button" className="sk-btn mt-3" onClick={() => navigate('/explore')}>Find a hostel</GlassButton>
             )}
           </div>
         ) : (

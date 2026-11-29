@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronDown, Search } from 'lucide-react';
 import { StaticPage } from '../components/layout/StaticPage';
+import { GlassButton } from '../components/GlassButton';
 
 const FAQS = [
   { q: 'How do I book a room?', a: 'Open a hostel, choose a room type and tap Reserve. Fill in your details and confirm. Your booking then appears under My Bookings with a room voucher.' },
@@ -51,7 +52,7 @@ export const Help: React.FC = () => {
       <div className="sk-card p-5 flex flex-col items-center text-center gap-3">
         <h2 className="sk-section-title">Still need help?</h2>
         <p className="text-[14px] text-[var(--color-text-secondary)]">Our support team can help with bookings, payments and account issues.</p>
-        <button type="button" onClick={() => navigate('/support')} className="sk-btn">Contact support</button>
+        <GlassButton type="button" onClick={() => navigate('/support')} className="sk-btn">Contact support</GlassButton>
       </div>
     </StaticPage>
   );

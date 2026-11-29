@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { PageHeader } from '../components/layout/PageHeader';
 import { User, Bell, Shield, CreditCard, ChevronRight, Smartphone } from 'lucide-react';
+import { GlassButton } from '../components/GlassButton';
 
 export const Settings = () => {
   const [activeSegment, setActiveSegment] = useState('account');
@@ -84,9 +85,9 @@ export const Settings = () => {
             </div>
 
             <div className="pt-4 flex justify-end">
-              <button type="submit" className="sk-btn">
+              <GlassButton type="submit" className="sk-btn">
                 Save Changes
-              </button>
+              </GlassButton>
             </div>
           </form>
 
