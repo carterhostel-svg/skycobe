@@ -1,3 +1,4 @@
+import { isRealUser } from '../lib/auth';
 import React, { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -159,7 +160,7 @@ export function SignUp() {
   const referralCodeFromUrl = searchParams.get('ref') || '';
 
   useEffect(() => {
-    if (user && !profileLoading) {
+    if (user && isRealUser(user) && !profileLoading) {
       const isHost = 
         profile?.role === 'manager' || 
         profile?.role === 'accommodation_owner' || 
@@ -184,50 +185,50 @@ export function SignUp() {
     }
   });
 
+  const friendlyAuthError = (msg?: string) => {
+    if (!isSupabaseConfigured) return 'The site is not connected to its database yet (Supabase keys missing).';
+    const m = (msg || '').toLowerCase();
+    if (m.includes('failed to fetch') || m.includes('network')) return 'Could not reach the server. Check your internet and try again.';
+    if (m.includes('invalid login')) return 'Wrong email or password.';
+    if (m.includes('email not confirmed')) return 'Please confirm your email first. Check your inbox (and spam) for the link.';
+    if (m.includes('already registered')) return 'That email already has an account. Try signing in.';
+    return msg || 'Something went wrong. Please try again.';
+  };
+
   const onSignIn = async (data: SignInData) => {
+    if (!isSupabaseConfigured) { toast.error(friendlyAuthError()); return; }
     setLoading(true);
     try {
       const { error } = await supabase.auth.signInWithPassword({
-        email: data.emailOrUsername,
+        email: data.emailOrUsername.trim(),
         password: data.password || '',
       });
-      
       if (error) {
-        const isConnErr = !isSupabaseConfigured || error.message?.includes('fetch') || error.message?.includes('URL') || error.message?.includes('Invalid') || error.message?.includes('network') || error.message?.includes('placeholder');
-        if (isConnErr) {
-          loginDemoUser('student', data.emailOrUsername.split('@')[0], data.emailOrUsername);
-          toast.success("Welcome to SKYCOBE! Signed in in demo mode.");
-          showToast("Welcome to SKYCOBE!");
-          navigate('/student/dashboard', { replace: true });
-          return;
-        }
-        toast.error(error.message);
-        showToast(error.message);
-      } else {
-        toast.success("Logged in successfully!");
-        showToast("Logged in successfully!");
-        navigate('/student/dashboard', { replace: true });
+        toast.error(friendlyAuthError(error.message));
+        return;
       }
-    } catch (err: any) {
-      loginDemoUser('student', data.emailOrUsername.split('@')[0], data.emailOrUsername);
-      toast.success("Welcome to SKYCOBE! Signed in in demo mode.");
+      try { localStorage.removeItem('skycobe_demo_user'); } catch {}
+      toast.success("Logged in successfully!");
       navigate('/student/dashboard', { replace: true });
+    } catch (err: any) {
+      toast.error(friendlyAuthError(err?.message));
     } finally {
       setLoading(false);
     }
   };
 
   const onSignUp = async (data: SignUpData) => {
+    if (!isSupabaseConfigured) { toast.error(friendlyAuthError()); return; }
     setLoading(true);
     try {
       const isHost = selectedSignupRole === 'manager';
       const redirectDashboard = isHost ? '/manager/dashboard' : '/student/dashboard';
 
       const { error, data: authData } = await supabase.auth.signUp({
-        email: data.email,
+        email: data.email.trim(),
         password: data.password,
         options: {
-          emailRedirectTo: getAuthRedirectUrl(redirectDashboard),
+          emailRedirectTo: getAuthRedirectUrl('/auth/callback'),
           data: {
             first_name: data.fullName.split(" ")[0] || "",
             last_name: data.fullName.split(" ").slice(1).join(" ") || "",
@@ -238,48 +239,42 @@ export function SignUp() {
           }
         }
       });
-      
+
       if (error) {
-        const isConnErr = !isSupabaseConfigured || error.message?.includes('fetch') || error.message?.includes('URL') || error.message?.includes('Invalid') || error.message?.includes('network') || error.message?.includes('placeholder');
-        if (isConnErr) {
-          loginDemoUser(selectedSignupRole, data.fullName, data.email);
-          toast.success("Account created successfully!");
-          showToast("Welcome to SKYCOBE!");
-          navigate(redirectDashboard, { replace: true });
-          return;
-        }
-        toast.error(error.message);
-        showToast(error.message);
-      } else {
+        toast.error(friendlyAuthError(error.message));
+        return;
+      }
+      // Supabase returns a user with no identities when the email is already registered
+      if (authData.user && authData.user.identities && authData.user.identities.length === 0) {
+        toast.error(friendlyAuthError('already registered'));
+        return;
+      }
+
+      if (data.referralCode && authData.user) {
+        localStorage.setItem(`credits_${authData.user.id}`, '10');
+      }
+      if (authData.user) {
+        localStorage.setItem(`skycobe_onboarding_${authData.user.id}`, 'done');
+        localStorage.setItem(`skycobe_role_${authData.user.id}`, selectedSignupRole);
+      }
+
+      if (authData.session?.access_token) {
+        // Signed in straight away (email confirmation is off)
+        try { localStorage.removeItem('skycobe_demo_user'); } catch {}
+        fetch('/api/send-email', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authData.session.access_token}` },
+          body: JSON.stringify({ template: 'welcome', name: data.fullName }),
+        }).catch(err => console.error("Email API Error:", err));
         toast.success("Account created successfully!");
-        showToast("Account created successfully!");
-        
-        // Mock rewarding the current user if they used a referral code
-        if (data.referralCode && authData.user) {
-           localStorage.setItem(`credits_${authData.user.id}`, '10');
-        }
-
-        // Store role in localStorage
-        if (authData.user) {
-          localStorage.setItem(`skycobe_onboarding_${authData.user.id}`, 'done');
-        }
-        
-        // Send welcome email (server only emails the signed-in user themselves)
-        if (authData.session?.access_token) {
-          fetch('/api/send-email', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authData.session.access_token}` },
-            body: JSON.stringify({ template: 'welcome', name: data.fullName }),
-          }).catch(err => console.error("Email API Error:", err));
-        }
-
         navigate(redirectDashboard, { replace: true });
+      } else {
+        // Email confirmation is on: wait for the user to confirm
+        toast.success("Account created! Check your email to confirm it, then sign in.", { duration: 8000 });
+        setMode("signin");
       }
     } catch (err: any) {
-      const isHost = selectedSignupRole === 'manager';
-      loginDemoUser(selectedSignupRole, data.fullName, data.email);
-      toast.success("Account created successfully!");
-      navigate(isHost ? '/manager/dashboard' : '/student/dashboard', { replace: true });
+      toast.error(friendlyAuthError(err?.message));
     } finally {
       setLoading(false);
     }
@@ -508,41 +503,6 @@ export function SignUp() {
             </motion.div>
           )}
         </AnimatePresence>
-
-        {/* Quick demo access (unchanged behaviour) */}
-        <div className="mt-8 p-4 rounded-[var(--radius-card)] bg-[var(--color-surface-2)] text-center">
-          <p className="text-[13px] font-semibold text-[var(--color-text-secondary)] mb-3">
-            Instant preview access
-          </p>
-          <div className="grid grid-cols-2 gap-3">
-            <GlassButton
-              variant="white"
-              type="button"
-              onClick={() => {
-                loginDemoUser('student');
-                toast.success("Welcome, Student!");
-                navigate('/student/dashboard', { replace: true });
-              }}
-              className="sk-btn sk-btn-sm bg-[var(--color-surface)] text-[var(--color-text-primary)] hover:bg-[var(--color-surface-hover)]"
-            >
-              <GraduationCap size={17} />
-              Demo student
-            </GlassButton>
-            <GlassButton
-              variant="white"
-              type="button"
-              onClick={() => {
-                loginDemoUser('manager');
-                toast.success("Welcome, Hostel Owner!");
-                navigate('/manager/dashboard', { replace: true });
-              }}
-              className="sk-btn sk-btn-sm bg-[var(--color-surface)] text-[var(--color-text-primary)] hover:bg-[var(--color-surface-hover)]"
-            >
-              <Hotel size={17} />
-              Demo host
-            </GlassButton>
-          </div>
-        </div>
 
         <p className="text-center text-[13px] text-[var(--color-text-secondary)] mt-6">
           Made in <span aria-label="Ghana">🇬🇭</span> with <span aria-label="love">❤️</span>
