@@ -1,6 +1,7 @@
 import React from 'react';
 import { PageHeader } from '../components/layout/PageHeader';
 import { Search, HelpCircle, FileText, MessageCircle, Phone, ChevronRight, CreditCard, Shield } from 'lucide-react';
+import { GlassButton } from '../components/GlassButton';
 
 export const Support = () => {
   return (
@@ -79,9 +80,9 @@ export const Support = () => {
              <p className="text-[15px] text-text-secondary max-w-sm">Our support team is available 24/7 to assist you with any inquiries.</p>
            </div>
            <div className="flex flex-col sm:flex-row gap-3 shrink-0">
-             <button className="sk-btn">
+             <GlassButton className="sk-btn">
                <MessageCircle size={18} /> Chat with us
-             </button>
+             </GlassButton>
              <button className="flex items-center justify-center gap-2 px-6 py-3 bg-app-bg border border-border-subtle text-text-primary rounded-xl font-bold text-[15px] transition-colors hover:bg-border-subtle shadow-sm">
                <Phone size={18} /> Call Support
              </button>

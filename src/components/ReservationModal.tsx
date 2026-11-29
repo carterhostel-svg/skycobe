@@ -3,6 +3,7 @@ import { BedDouble, CalendarDays, Copy, DoorOpen, MapPin, Phone, QrCode, ShieldC
 import type { HostelBooking } from '../types';
 import { formatPrice } from '../lib/formatPrice';
 import { StatusBadge } from './ReservationCard';
+import { GlassButton } from './GlassButton';
 
 interface Props {
   booking: HostelBooking;
@@ -138,16 +139,16 @@ export const ReservationModal: React.FC<Props> = ({ booking, onClose, onCancel, 
           {confirming ? (
             <>
               <p className="flex-1 text-[14px] text-[var(--color-text-secondary)] leading-snug">Cancel this reservation?</p>
-              <button type="button" className="sk-btn sk-btn-sm sk-btn-soft" onClick={() => setConfirming(false)}>Keep</button>
-              <button type="button" className="sk-btn sk-btn-sm sk-btn-danger-soft" onClick={onCancel}>Yes, cancel</button>
+              <GlassButton type="button" className="sk-btn sk-btn-sm sk-btn-soft" onClick={() => setConfirming(false)}>Keep</GlassButton>
+              <GlassButton type="button" className="sk-btn sk-btn-sm sk-btn-danger-soft" onClick={onCancel}>Yes, cancel</GlassButton>
             </>
           ) : (
             <>
-              <button type="button" className="sk-btn sk-btn-sm sk-btn-danger-soft" onClick={() => setConfirming(true)}>
+              <GlassButton type="button" className="sk-btn sk-btn-sm sk-btn-danger-soft" onClick={() => setConfirming(true)}>
                 <Trash2 size={16} />
                 Cancel
-              </button>
-              <button type="button" className="sk-btn sk-btn-sm flex-1" onClick={onClose}>Done</button>
+              </GlassButton>
+              <GlassButton type="button" className="sk-btn sk-btn-sm flex-1" onClick={onClose}>Done</GlassButton>
             </>
           )}
         </div>

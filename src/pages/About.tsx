@@ -2,6 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ShieldCheck, MapPin, Wallet } from 'lucide-react';
 import { StaticPage, StaticSection } from '../components/layout/StaticPage';
+import { GlassButton } from '../components/GlassButton';
 
 const PILLARS = [
   { icon: ShieldCheck, title: 'Verified hostels', text: 'Every listing is checked so you know the room you see is the room you get.' },
@@ -36,7 +37,7 @@ export const About: React.FC = () => {
         <p>List your property, manage rooms and reach students who are actively searching. Create an owner account to get started.</p>
       </StaticSection>
 
-      <button type="button" onClick={() => navigate('/explore')} className="sk-btn sk-btn-block">Find a hostel</button>
+      <GlassButton type="button" onClick={() => navigate('/explore')} className="sk-btn sk-btn-block">Find a hostel</GlassButton>
     </StaticPage>
   );
 };

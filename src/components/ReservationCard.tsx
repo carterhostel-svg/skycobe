@@ -1,6 +1,7 @@
 import React from 'react';
 import { CalendarDays, BedDouble, ChevronRight, MapPin } from 'lucide-react';
 import type { HostelBooking } from '../types';
+import { GlassButton } from './GlassButton';
 
 type Status = HostelBooking['status'];
 
@@ -72,10 +73,10 @@ export const ReservationCard: React.FC<Props> = ({ booking, onOpen }) => (
           <span className="truncate">{booking.semester}</span>
         </span>
       </div>
-      <button type="button" className="sk-btn sk-btn-sm shrink-0" onClick={onOpen}>
+      <GlassButton type="button" className="sk-btn sk-btn-sm shrink-0" onClick={onOpen}>
         View details
         <ChevronRight size={16} />
-      </button>
+      </GlassButton>
     </div>
   </article>
 );
