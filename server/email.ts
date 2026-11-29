@@ -1,5 +1,5 @@
 
-const SITE = process.env.SITE_URL || 'https://skycobe-chi.vercel.app';
+import { SITE } from './siteUrl.js';
 
 export const esc = (s: unknown) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));

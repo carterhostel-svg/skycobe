@@ -1,7 +1,7 @@
 import { admin, adminConfigured } from './supabaseAdmin.js';
 import { sendEmail, layout, esc } from './email.js';
 
-const SITE = process.env.SITE_URL || 'https://skycobe-chi.vercel.app';
+import { SITE } from './siteUrl.js';
 const body = (req: any) => (typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {});
 const validEmail = (e: any) => typeof e === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim());
 

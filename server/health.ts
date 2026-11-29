@@ -1,4 +1,5 @@
 import { admin, adminConfigured } from './supabaseAdmin.js';
+import { getSiteUrl } from './siteUrl.js';
 
 export const BUILD_ID = 'auth-brevo-v2';
 const mask = (e: string) => e.replace(/^(.{2}).*(@.*)$/, '$1***$2');
@@ -25,6 +26,8 @@ export async function health(req: any, res: any) {
     const present = k === 'SUPABASE_URL' ? !!(e.SUPABASE_URL || e.VITE_SUPABASE_URL) : !!e[k];
     add(`env ${k}`, present, present ? 'set' : 'MISSING in Vercel');
   }
+  { const raw = (e.SITE_URL || '').replace(/\/+$/, ''); const used = getSiteUrl();
+    add('SITE_URL in use', raw === used, raw === used ? used : `Vercel has "${raw || 'nothing'}" — site is using ${used}. Update SITE_URL in Vercel to ${used}`); }
   if (e.BREVO_API_KEY) {
     const k = e.BREVO_API_KEY;
     const kind = k.startsWith('xkeysib-') ? 'API key (correct)' : k.startsWith('xsmtpsib-') ? 'SMTP key (WRONG type — need xkeysib- API key)' : k.startsWith('eyJ') ? 'MCP/other token (WRONG — need xkeysib- API key)' : 'unknown format';
