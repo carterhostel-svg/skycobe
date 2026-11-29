@@ -261,11 +261,6 @@ export function SignUp() {
       if (authData.session?.access_token) {
         // Signed in straight away (email confirmation is off)
         try { localStorage.removeItem('skycobe_demo_user'); } catch {}
-        fetch('/api/send-email', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authData.session.access_token}` },
-          body: JSON.stringify({ template: 'welcome', name: data.fullName }),
-        }).catch(err => console.error("Email API Error:", err));
         toast.success("Account created successfully!");
         navigate(redirectDashboard, { replace: true });
       } else {

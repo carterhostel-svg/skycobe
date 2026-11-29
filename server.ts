@@ -6,6 +6,7 @@ import { createServer as createViteServer } from "vite";
 import cors from "cors";
 import { initialize, verify, webhook } from "./server/paystack";
 import { sendEmailRoute } from "./server/sendEmailRoute";
+import { welcome } from "./server/welcome";
 
 async function startServer() {
   const app = express();
@@ -19,6 +20,7 @@ async function startServer() {
   app.post("/api/paystack/initialize", initialize);
   app.get("/api/paystack/verify", verify);
   app.post("/api/send-email", sendEmailRoute);
+  app.post("/api/welcome", welcome);
 
   // Vite middleware for development
   if (process.env.NODE_ENV !== "production") {

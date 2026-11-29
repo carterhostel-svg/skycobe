@@ -39,6 +39,8 @@ import { Terms } from "./pages/Terms";
 import { Privacy } from "./pages/Privacy";
 import { NotFound } from "./pages/NotFound";
 
+import { WelcomeNotifier } from './components/WelcomeNotifier';
+
 const AppContent: React.FC = () => {
   const { user, profileLoading } = useAppContext();
   const location = useLocation();
@@ -183,6 +185,7 @@ export default function App() {
     <BrowserRouter>
       <AppProvider>
         <ErrorBoundary>
+          <WelcomeNotifier />
           <AppContent />
         </ErrorBoundary>
       </AppProvider>

@@ -2,7 +2,7 @@ import crypto from 'crypto';
 import { admin, adminConfigured, getUser } from './supabaseAdmin.js';
 import { priceBooking } from './pricing.js';
 import { notifyUser } from './notify.js';
-import { esc } from './email.js';
+import { receiptBody } from './email.js';
 
 const PAYSTACK = 'https://api.paystack.co';
 const SITE = process.env.SITE_URL || 'https://skycobe-chi.vercel.app';
@@ -83,7 +83,19 @@ export async function finalizePayment(reference: string) {
 
   if (!paid) {
     const failed = tx.data?.status === 'failed' || tx.data?.status === 'abandoned';
-    if (failed) await admin.from('payments').update({ status: 'failed' }).eq('reference', reference);
+    if (failed) {
+      const { data: changed } = await admin.from('payments').update({ status: 'failed' }).eq('reference', reference).eq('status', 'pending').select('id');
+      if (changed?.length) {
+        await admin.from('bookings').update({ status: 'Payment Failed' }).eq('id', pay.booking_id);
+        await notifyUser({
+          userId: pay.user_id, email: tx.data?.customer?.email, type: 'payment',
+          title: 'Payment not completed',
+          message: `Your payment (ref ${reference}) did not go through. You have not been charged.`,
+          bodyHtml: `<p>Your payment for reference <strong>${reference}</strong> was not completed, so your room has not been reserved.</p><p>You have not been charged. You can try again any time.</p>`,
+          cta: { label: 'Try again', path: '/explore' },
+        });
+      }
+    }
     return { ok: false, status: failed ? ('failed' as const) : ('pending' as const) };
   }
   if (!amountOk) {
@@ -106,15 +118,11 @@ export async function finalizePayment(reference: string) {
     userId: pay.user_id, email, type: 'payment',
     title: 'Payment received — room reserved',
     message: `We received ${amount} for ${booking?.property_name}. Ref ${reference}.`,
-    bodyHtml: `<p>Hi ${esc(booking?.student_name)},</p>
-      <p>Your payment of <strong>${esc(amount)}</strong> was successful and your room is reserved.</p>
-      <table style="font-size:14px;border-collapse:collapse">
-        <tr><td style="padding:4px 12px 4px 0;color:#777">Property</td><td>${esc(booking?.property_name)}</td></tr>
-        <tr><td style="padding:4px 12px 4px 0;color:#777">Room</td><td>${esc(booking?.room_type)}</td></tr>
-        <tr><td style="padding:4px 12px 4px 0;color:#777">Semester</td><td>${esc(booking?.semester)}</td></tr>
-        <tr><td style="padding:4px 12px 4px 0;color:#777">Reference</td><td>${esc(reference)}</td></tr>
-        <tr><td style="padding:4px 12px 4px 0;color:#777">Paid via</td><td>${esc(tx.data.channel)}</td></tr>
-      </table>`,
+    bodyHtml: receiptBody({
+      name: booking?.student_name, amount, property: booking?.property_name, room: booking?.room_type,
+      semester: booking?.semester, reference, channel: tx.data.channel,
+      date: new Date(tx.data.paid_at || Date.now()).toLocaleString('en-GH', { dateStyle: 'medium', timeStyle: 'short' }),
+    }),
     cta: { label: 'View my bookings', path: '/bookings' },
   });
   return { ok: true, status: 'success' as const, booking };
