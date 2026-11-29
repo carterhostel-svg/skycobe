@@ -22,7 +22,6 @@ import {
   Bell,
   History,
   Settings2,
-  Briefcase,
   HelpCircle,
   LifeBuoy,
   Info,
@@ -296,7 +295,6 @@ export const Profile: React.FC = () => {
             ]},
             { title: 'Discover', items: [
               { icon: GraduationCap, label: 'Campus guide', to: '/campus-guide' },
-              { icon: Briefcase, label: 'Opportunities near you', to: '/opportunities' },
             ]},
             { title: 'Help & legal', items: [
               { icon: HelpCircle, label: 'Help center', to: '/help' },

@@ -30,7 +30,6 @@ import { SeeAll } from "./pages/SeeAll";
 import { RecentlyViewedPage } from "./pages/RecentlyViewedPage";
 import { PropertyReviews } from "./pages/PropertyReviews";
 import { ManagerDashboard } from "./pages/ManagerDashboard";
-import { Opportunities } from "./pages/Opportunities";
 import { NotAuthorisedPage } from "./pages/NotAuthorisedPage";
 import { Bookings } from "./pages/Bookings";
 import { Help } from "./pages/Help";
@@ -139,7 +138,6 @@ const AppContent: React.FC = () => {
 
         {/* Discovery */}
         <Route path="/campus-guide" element={<AppShell><CampusGuide /></AppShell>} />
-        <Route path="/opportunities" element={<AppShell><Opportunities /></AppShell>} />
         <Route path="/see-all/:type" element={<AppShell><SeeAll /></AppShell>} />
         <Route path="/reviews/:propertyId" element={<AppShell><PropertyReviews /></AppShell>} />
 
@@ -168,6 +166,7 @@ const AppContent: React.FC = () => {
         <Route path="/messages" element={<Navigate to="/notifications" replace />} />
         <Route path="/price-alerts" element={<Navigate to="/saved" replace />} />
         <Route path="/referrals" element={<Navigate to="/profile" replace />} />
+        <Route path="/opportunities" element={<Navigate to="/" replace />} />
         <Route path="/landing" element={<Navigate to="/" replace />} />
 
         {/* 404 */}
