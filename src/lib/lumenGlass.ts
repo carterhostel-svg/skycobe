@@ -15,8 +15,9 @@ export interface LumenFilterNodes {
   blue: SVGFEDisplacementMapElement;
 }
 
-const SHIFT = 15; // max px the edge pulls the backdrop inward
-const SPLIT = 0.08; // red / blue separation at the rim
+const SHIFT = 30; // max px the edge pulls the backdrop inward
+const SPLIT = 0.14; // red / blue separation at the rim
+const DOME = 0.22; // gentle magnification across the whole surface (convex lens)
 
 type NavigatorWithBrands = Navigator & { userAgentData?: { brands: { brand: string }[] } };
 
@@ -32,7 +33,7 @@ function buildMap(dock: HTMLElement, nodes: LumenFilterNodes) {
   if (!w || !h) return;
 
   const r = Math.min(parseFloat(getComputedStyle(dock).borderTopLeftRadius) || 0, w / 2, h / 2);
-  const B = Math.min(26, h / 2); // bezel width
+  const B = h / 2; // bezel spans the full half-height so the whole rim curves like a lens
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
@@ -63,11 +64,14 @@ function buildMap(dock: HTMLElement, nodes: LumenFilterNodes) {
       else ny = Math.sign(dy);
 
       const t = Math.min(Math.max(depth / B, 0), 1);
-      const mag = depth < 0 ? 0 : Math.pow(1 - Math.sqrt(t * (2 - t)), 0.7) * (1 - t);
+      const mag = depth < 0 ? 0 : Math.pow(1 - Math.sqrt(t * (2 - t)), 0.55) * (1 - Math.pow(t, 1.4));
 
       const i = (y * w + x) * 4;
-      img.data[i] = Math.round(128 + 127 * -nx * mag);
-      img.data[i + 1] = Math.round(128 + 127 * -ny * mag);
+      // edge pull + dome: sample slightly toward the centre everywhere (magnifies the middle)
+      const vx = Math.max(-1, Math.min(1, -nx * mag - (dx / hw) * DOME));
+      const vy = Math.max(-1, Math.min(1, -ny * mag - (dy / hh) * DOME));
+      img.data[i] = Math.round(128 + 127 * vx);
+      img.data[i + 1] = Math.round(128 + 127 * vy);
       img.data[i + 2] = 128;
       img.data[i + 3] = 255;
     }
