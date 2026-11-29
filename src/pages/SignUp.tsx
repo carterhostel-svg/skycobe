@@ -264,16 +264,14 @@ export function SignUp() {
           localStorage.setItem(`skycobe_onboarding_${authData.user.id}`, 'done');
         }
         
-        // Send welcome email
-        fetch('/api/send-email', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            to: data.email,
-            subject: 'Welcome to SKYCOBE!',
-            html: `<p>Hi <strong>${data.fullName}</strong>,</p><p>Welcome to SKYCOBE! We're thrilled to have you as a ${selectedSignupRole} on our platform.</p><p>Let's find or list your next perfect space.</p>`
-          })
-        }).catch(err => console.error("Email API Error:", err));
+        // Send welcome email (server only emails the signed-in user themselves)
+        if (authData.session?.access_token) {
+          fetch('/api/send-email', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authData.session.access_token}` },
+            body: JSON.stringify({ template: 'welcome', name: data.fullName }),
+          }).catch(err => console.error("Email API Error:", err));
+        }
 
         navigate(redirectDashboard, { replace: true });
       }
