@@ -1,3 +1,4 @@
+import { PROPERTIES } from '../data';
 import React from 'react';
 import { CalendarDays, BedDouble, ChevronRight, MapPin } from 'lucide-react';
 import type { HostelBooking } from '../types';
@@ -47,7 +48,7 @@ export const ReservationCard: React.FC<Props> = ({ booking, onOpen }) => (
       aria-label={`View reservation details for ${booking.propertyName}`}
     >
       <img
-        src={booking.propertyImg}
+        src={booking.propertyImg || PROPERTIES.find((p) => p.id === booking.propertyId)?.img}
         alt=""
         className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
       />
