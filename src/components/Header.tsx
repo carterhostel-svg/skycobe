@@ -12,7 +12,7 @@ export const Header: React.FC = () => {
 
   return (
     <header className="fixed top-0 left-0 right-0 z-[100] w-full bg-[var(--color-header-bg)] backdrop-blur-md transition-colors duration-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
+      <div className="max-w-7xl mx-auto px-[var(--page-gutter)] h-16 flex items-center justify-between gap-6">
         
         {/* Zone 1: Brand Wordmark */}
         <div className="flex items-center gap-3 shrink-0">
@@ -28,11 +28,11 @@ export const Header: React.FC = () => {
                 <span className="text-base font-extrabold tracking-tight text-[var(--color-text-primary)] leading-none">
                   HAVEN
                 </span>
-                <span className="text-[10px] px-1.5 py-0.5 font-bold uppercase rounded bg-[var(--color-accent-muted)] text-[var(--color-accent)]">
+                <span className="text-[11px] px-1.5 py-0.5 font-bold uppercase rounded bg-[var(--color-accent-muted)] text-[var(--color-accent)]">
                   Hostels
                 </span>
               </div>
-              <span className="text-[10px] font-medium tracking-wider text-[var(--color-text-secondary)] uppercase mt-0.5">
+              <span className="text-[11px] font-medium tracking-wider text-[var(--color-text-secondary)] uppercase mt-0.5">
                 Campus Living
               </span>
             </div>
@@ -74,7 +74,7 @@ export const Header: React.FC = () => {
           >
             Saved Hostels
             {savedProperties.length > 0 && (
-              <span className="ml-1.5 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-[var(--color-accent-muted)] text-[var(--color-accent)]">
+              <span className="ml-1.5 px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-[var(--color-accent-muted)] text-[var(--color-accent)]">
                 {savedProperties.length}
               </span>
             )}
@@ -90,7 +90,7 @@ export const Header: React.FC = () => {
           >
             My Bookings
             {bookings.length > 0 && (
-              <span className="ml-1.5 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+              <span className="ml-1.5 px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
                 {bookings.length}
               </span>
             )}

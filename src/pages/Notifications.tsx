@@ -92,7 +92,7 @@ export const Notifications: React.FC = () => {
       case 'promo':
         return <Tag size={16} className="text-amber-700" />;
       default:
-        return <Info size={16} className="text-slate-700" />;
+        return <Info size={16} className="text-[var(--color-text-primary)]" />;
     }
   };
 
@@ -107,7 +107,7 @@ export const Notifications: React.FC = () => {
       case 'promo':
         return 'bg-amber-50 border-amber-200';
       default:
-        return 'bg-slate-100 border-slate-200';
+        return 'bg-[var(--color-surface-2)] border-slate-200';
     }
   };
 
@@ -115,7 +115,7 @@ export const Notifications: React.FC = () => {
     <div className="w-full flex-1 flex flex-col bg-[var(--color-bg)] font-sans">
       {/* Top Header Bar */}
       <div className="border-b border-[var(--color-border)] bg-[var(--color-surface)] sticky top-16 z-20">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+        <div className="max-w-4xl mx-auto px-[var(--page-gutter)] py-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
@@ -171,7 +171,7 @@ export const Notifications: React.FC = () => {
         </div>
       </div>
 
-      <div className="max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 flex-1">
+      <div className="max-w-4xl mx-auto w-full px-[var(--page-gutter)] py-6 flex-1">
         {filteredNotifications.length === 0 ? (
           <div className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl p-12 text-center max-w-md mx-auto my-12">
             <h3 className="text-base font-bold text-[var(--color-heading)] mb-1">
@@ -205,12 +205,12 @@ export const Notifications: React.FC = () => {
                   <div className="flex items-center justify-between gap-2">
                     <h3
                       className={`text-xs font-bold truncate ${
-                        !n.isRead ? 'text-[var(--color-heading)]' : 'text-slate-700'
+                        !n.isRead ? 'text-[var(--color-heading)]' : 'text-[var(--color-text-primary)]'
                       }`}
                     >
                       {n.title}
                     </h3>
-                    <span className="text-[10px] text-slate-400 font-medium shrink-0">
+                    <span className="text-[11px] text-[var(--color-text-secondary)] font-medium shrink-0">
                       {n.time}
                     </span>
                   </div>

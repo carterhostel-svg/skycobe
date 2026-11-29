@@ -77,12 +77,12 @@ export function RecentlyViewedPage() {
                "bg-gray-100 dark:bg-gray-800",
              ].join(" ")}
            >
-             <Clock size={28} className="text-gray-300 dark:text-gray-600" />
+             <Clock size={28} className="text-gray-300 dark:text-[var(--color-text-secondary)]" />
            </div>
            <h2 className="text-lg font-black text-[var(--color-heading)] mb-2">
              No history yet
            </h2>
-           <p className="text-sm text-text-secondary dark:text-gray-500 max-w-xs">
+           <p className="text-sm text-text-secondary dark:text-[var(--color-text-secondary)] max-w-xs">
              Properties you view will appear here so you can easily find them again.
            </p>
            <button
@@ -106,11 +106,11 @@ export function RecentlyViewedPage() {
             <section key={day}>
               {/* Day label */}
               <div className="flex items-center gap-3 mb-4">
-                <span className="text-xs font-semibold text-text-secondary dark:text-gray-400 uppercase tracking-wider">
+                <span className="text-xs font-semibold text-text-secondary dark:text-[var(--color-text-secondary)] uppercase tracking-wider">
                   {day}
                 </span>
                 <div className="flex-1 h-px bg-border-subtle dark:bg-border-dark" />
-                <span className="text-[11px] text-text-secondary dark:text-gray-500">
+                <span className="text-[11px] text-text-secondary dark:text-[var(--color-text-secondary)]">
                   {dayItems.length} {dayItems.length === 1 ? "property" : "properties"}
                 </span>
               </div>
@@ -135,7 +135,7 @@ export function RecentlyViewedPage() {
                     <div className="w-full max-w-[160px]">
                       <RecentlyViewedCard item={item} />
                       {/* Time since viewed */}
-                      <span className="text-[10px] text-text-secondary dark:text-gray-400 pl-1 mt-1 block">
+                      <span className="text-[11px] text-text-secondary dark:text-[var(--color-text-secondary)] pl-1 mt-1 block">
                         {timeAgo(item.viewedAt)}
                       </span>
                     </div>

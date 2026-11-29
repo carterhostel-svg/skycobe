@@ -99,7 +99,7 @@ export function Navigation() {
                   />
 
                   {Boolean(!isActive && item.count && item.count > 0) && (
-                    <span className="absolute -top-1.5 -right-2 min-w-[16px] h-[16px] px-1 flex items-center justify-center text-[10px] font-semibold tabular-nums rounded-full bg-[var(--color-accent)] text-[var(--color-on-accent)] shadow-sm">
+                    <span className="absolute -top-1.5 -right-2 min-w-[16px] h-[16px] px-1 flex items-center justify-center text-[11px] font-semibold tabular-nums rounded-full bg-[var(--color-accent)] text-[var(--color-on-accent)] shadow-sm">
                       {item.count}
                     </span>
                   )}

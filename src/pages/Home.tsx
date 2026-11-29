@@ -143,7 +143,7 @@ export const Home: React.FC = () => {
 
   return (
     <div className="w-full min-h-screen bg-[var(--color-bg)] text-[var(--color-text-primary)]">
-      <div className="max-w-5xl mx-auto px-5 sm:px-6 pt-5 pb-32 flex flex-col gap-5">
+      <div className="max-w-5xl mx-auto px-[var(--page-gutter)] pt-5 pb-32 flex flex-col gap-5">
 
         {/* ── Top bar: identity + quick actions ─────────────────────────── */}
         <header className="flex items-center justify-between">

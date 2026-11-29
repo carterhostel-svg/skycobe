@@ -44,7 +44,7 @@ function CircuitDivider() {
 function SkyCobeLogo({ subtitle }: { subtitle: string }) {
   return (
     <div className="flex flex-col items-center text-center mb-7">
-      <div className="w-16 h-16 rounded-[18px] flex items-center justify-center bg-[var(--color-accent)] text-[var(--color-on-accent)] mb-4">
+      <div className="w-16 h-16 rounded-[var(--radius-card)] flex items-center justify-center bg-[var(--color-accent)] text-[var(--color-on-accent)] mb-4">
         <span className="text-[34px] font-bold leading-none tracking-tighter">S</span>
       </div>
       <h1 className="text-[24px] font-bold tracking-[-0.015em] text-[var(--color-text-primary)]">
@@ -512,7 +512,7 @@ export function SignUp() {
         </AnimatePresence>
 
         {/* Quick demo access (unchanged behaviour) */}
-        <div className="mt-8 p-4 rounded-[16px] bg-[var(--color-surface-2)] text-center">
+        <div className="mt-8 p-4 rounded-[var(--radius-card)] bg-[var(--color-surface-2)] text-center">
           <p className="text-[13px] font-semibold text-[var(--color-text-secondary)] mb-3">
             Instant preview access
           </p>

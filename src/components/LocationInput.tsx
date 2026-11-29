@@ -59,7 +59,7 @@ export const LocationInput: React.FC<LocationInputProps> = ({ address, setAddres
            type="text" 
            value={address}
            onChange={handleInputChange}
-           className={`bg-app-bg border ${borderClass} rounded-xl px-4 py-3 text-[0.95rem] outline-none focus:ring-2 focus:ring-indigo-light transition-all w-full font-medium`}
+           className={`bg-app-bg border ${borderClass} rounded-xl px-4 py-3 text-[15px] outline-none focus:ring-2 focus:ring-indigo-light transition-all w-full font-medium`}
            placeholder="GM-765-7484"
            maxLength={15}
          />
@@ -67,7 +67,7 @@ export const LocationInput: React.FC<LocationInputProps> = ({ address, setAddres
             type="button"
             onClick={handleVerify}
             disabled={status === 'VERIFYING' || !address}
-            className="bg-slate-800 text-slate-900 font-bold whitespace-nowrap px-4 rounded-xl hover:bg-[#c7d2fe] transition-colors disabled:opacity-70 disabled:cursor-not-allowed flex items-center gap-1.5"
+            className="bg-slate-800 text-[var(--color-text-primary)] font-bold whitespace-nowrap px-4 rounded-xl hover:bg-[#c7d2fe] transition-colors disabled:opacity-70 disabled:cursor-not-allowed flex items-center gap-1.5"
          >
            {status === 'VERIFYING' ? (
               <span className="w-4 h-4 border-2 border-[var(--color-accent)] border-t-transparent rounded-full animate-spin"></span>

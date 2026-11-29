@@ -177,14 +177,14 @@ export const PhotoModal: React.FC<PhotoModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
       <div 
-        className="bg-card-bg w-full max-w-lg rounded-[24px] shadow-[var(--shadow-float-val)] overflow-hidden flex flex-col max-h-[90vh]"
+        className="bg-card-bg w-full max-w-lg rounded-[var(--radius-xl)] shadow-[var(--shadow-float-val)] overflow-hidden flex flex-col max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
         <div className="flex items-center justify-between px-6 py-4">
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-[var(--color-button)]"></span>
-            <h3 className="font-bold text-[1.1rem] text-text-primary">
+            <h3 className="font-bold text-[17px] text-text-primary">
               {isAvatar ? 'Update Profile Photo' : 'Update Cover Photo'}
             </h3>
           </div>
@@ -201,7 +201,7 @@ export const PhotoModal: React.FC<PhotoModalProps> = ({
         <div className="p-6 overflow-y-auto flex-1 flex flex-col gap-5">
           {/* Live Preview Section */}
           <div className="flex flex-col items-center">
-            <span className="text-[0.7rem] font-bold text-text-muted uppercase tracking-wider mb-2 self-start">
+            <span className="text-[11px] font-bold text-text-muted uppercase tracking-wider mb-2 self-start">
               Preview
             </span>
             <div className="w-full bg-app-bg rounded-xl p-3 flex justify-center items-center">
@@ -218,7 +218,7 @@ export const PhotoModal: React.FC<PhotoModalProps> = ({
                   />
                 </div>
               ) : (
-                <div className="relative w-full h-36 rounded-lg overflow-hidden bg-slate-200 shadow-inner">
+                <div className="relative w-full h-36 rounded-lg overflow-hidden bg-[var(--color-surface-hover)] shadow-inner">
                   <img
                     src={previewUrl || 'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=1200&q=80'}
                     alt="Cover Preview"
@@ -336,7 +336,7 @@ export const PhotoModal: React.FC<PhotoModalProps> = ({
                           : 'bg-app-bg hover:scale-[1.01]'
                       }`}
                     >
-                      <div className={`w-full ${isAvatar ? 'h-24' : 'h-18'} overflow-hidden bg-slate-100 relative`}>
+                      <div className={`w-full ${isAvatar ? 'h-24' : 'h-18'} overflow-hidden bg-[var(--color-surface-2)] relative`}>
                         <img
                           src={preset.url}
                           alt={preset.label}
@@ -351,7 +351,7 @@ export const PhotoModal: React.FC<PhotoModalProps> = ({
                         )}
                       </div>
                       <div className="p-1.5 bg-card-bg">
-                        <span className="text-[0.7rem] font-bold text-text-primary truncate block">
+                        <span className="text-[11px] font-bold text-text-primary truncate block">
                           {preset.label}
                         </span>
                       </div>

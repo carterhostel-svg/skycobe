@@ -139,10 +139,10 @@ export const Details: React.FC = () => {
 
   return (
     <div className="w-full min-h-screen bg-[var(--color-bg)] text-[var(--color-text-primary)]">
-      <div className="max-w-2xl mx-auto px-5 sm:px-6 pt-4 pb-40 flex flex-col gap-6">
+      <div className="max-w-2xl mx-auto px-[var(--page-gutter)] pt-4 pb-40 flex flex-col gap-6">
 
         {/* ── Hero ─────────────────────────────────────────────────────── */}
-        <div className="relative w-full h-[300px] sm:h-[380px] rounded-[20px] overflow-hidden bg-[var(--color-island-bg)]">
+        <div className="relative w-full h-[300px] sm:h-[380px] rounded-[var(--radius-card)] overflow-hidden bg-[var(--color-island-bg)]">
           {isPanoView ? (
             <Pannellum
               width="100%"
@@ -166,7 +166,7 @@ export const Details: React.FC = () => {
           <GlassButton variant="white"
             type="button"
             onClick={() => navigate(-1)}
-            className="absolute top-3 left-3 z-10 w-11 h-11 rounded-full bg-white/95 text-[#1f2327] flex items-center justify-center shadow-sm cursor-pointer hover:bg-white transition-colors"
+            className="absolute top-3 left-3 z-10 w-11 h-11 rounded-full bg-white/95 text-[var(--color-text-primary)] flex items-center justify-center shadow-sm cursor-pointer hover:bg-[var(--color-surface)] transition-colors"
             aria-label="Back"
           >
             <ArrowLeft size={22} />
@@ -220,7 +220,7 @@ export const Details: React.FC = () => {
                 onClick={() => setCurrentImg(idx)}
                 aria-label={isPano ? '360 degree view' : `Photo ${idx + 1}`}
                 aria-pressed={isSelected}
-                className={`relative h-20 rounded-[14px] overflow-hidden cursor-pointer transition-all ${
+                className={`relative h-20 rounded-[var(--radius-input)] overflow-hidden cursor-pointer transition-all ${
                   isSelected
                     ? "opacity-100 scale-[1.04] shadow-md"
                     : "opacity-60 hover:opacity-100"
@@ -317,7 +317,7 @@ export const Details: React.FC = () => {
 
                   <span className="flex-1 min-w-0">
                     {room.premium && (
-                      <span className="inline-flex items-center gap-1 mb-1 px-2 py-0.5 rounded-full bg-white/20 backdrop-blur-sm text-[10px] font-bold uppercase tracking-wider">
+                      <span className="inline-flex items-center gap-1 mb-1 px-2 py-0.5 rounded-full bg-white/20 backdrop-blur-sm text-[11px] font-bold uppercase tracking-wider">
                         <Crown size={10} /> Premium
                       </span>
                     )}
@@ -360,7 +360,7 @@ export const Details: React.FC = () => {
       </div>
 
       {/* ── Docked action bar ───────────────────────────────────────────── */}
-      <div className="fixed bottom-0 inset-x-0 z-40 bg-[var(--color-nav-bg)] backdrop-blur-xl shadow-[0_-6px_24px_rgba(20,24,26,0.08)] px-5 sm:px-6 pt-3 pb-safe">
+      <div className="fixed bottom-0 inset-x-0 z-40 bg-[var(--color-nav-bg)] backdrop-blur-xl shadow-[0_-6px_24px_rgba(20,24,26,0.08)] px-[var(--page-gutter)] pt-3 pb-safe">
         <div className="max-w-2xl mx-auto flex items-center gap-3 pb-3">
           <GlassButton variant="soft"
             type="button"

@@ -63,7 +63,7 @@ export function RecentlyViewedCard({ item }: Props) {
           {item.name}
         </h3>
         
-        <p className="text-white/80 text-[0.7rem] font-medium truncate flex items-center gap-1 drop-shadow-sm">
+        <p className="text-white/80 text-[11px] font-medium truncate flex items-center gap-1 drop-shadow-sm">
           <MapPin size={10} className="text-[var(--color-accent)] flex-shrink-0" /> 
           <span className="truncate">{item.location}</span>
         </p>

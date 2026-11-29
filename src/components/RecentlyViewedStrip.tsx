@@ -17,12 +17,12 @@ export function RecentlyViewedStrip() {
   return (
     <section className="mt-2 mb-2 max-w-screen-2xl mx-auto w-full">
       {/* ── Section header ── */}
-      <div className="flex items-center justify-between px-4 sm:px-6 lg:px-8 py-4 pb-3">
+      <div className="flex items-center justify-between px-[var(--page-gutter)] py-4 pb-3">
         <div>
-          <h2 className="text-[1.05rem] sm:text-[1.2rem] font-semibold tracking-tight text-[var(--color-heading)] leading-tight">
+          <h2 className="text-[17px] sm:text-[20px] font-semibold tracking-tight text-[var(--color-heading)] leading-tight">
             Recently Viewed
           </h2>
-          <p className="text-[0.75rem] sm:text-xs text-text-secondary mt-0.5 font-medium">
+          <p className="text-[12px] sm:text-xs text-text-secondary mt-0.5 font-medium">
             Pick up where you left off
           </p>
         </div>
@@ -41,7 +41,7 @@ export function RecentlyViewedStrip() {
       {/* ── Scrollable card row ── */}
       <div
         ref={ref}
-        className="flex gap-4 overflow-x-auto px-4 sm:px-6 lg:px-8 hide-scrollbar pb-4 pt-2 items-stretch"
+        className="flex gap-4 overflow-x-auto px-[var(--page-gutter)] hide-scrollbar pb-4 pt-2 items-stretch"
       >
         {stripItems.map((item) => (
           <div key={item.id}>
@@ -59,7 +59,7 @@ export function RecentlyViewedStrip() {
             <div className="w-10 h-10 rounded-full bg-card-bg group-hover:bg-[var(--color-accent-muted)] flex items-center justify-center transition-colors shadow-sm">
               <ArrowRight size={18} className="group-hover:scale-110 transition-transform" />
             </div>
-            <span className="text-[0.85rem] font-bold tracking-wide">
+            <span className="text-[14px] font-bold tracking-wide">
               View {allItems.length - 7} More
             </span>
           </button>

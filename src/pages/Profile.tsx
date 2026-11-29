@@ -77,7 +77,7 @@ export const Profile: React.FC = () => {
 
   return (
     <div className="w-full min-h-screen bg-[var(--color-bg)] text-[var(--color-text-primary)] font-sans pb-32">
-      <div className="max-w-2xl mx-auto px-5 sm:px-6 pt-6 flex flex-col gap-6">
+      <div className="max-w-2xl mx-auto px-[var(--page-gutter)] pt-6 flex flex-col gap-6">
 
         <h1 className="text-[24px] font-bold tracking-[-0.015em]">Profile</h1>
 
@@ -135,7 +135,7 @@ export const Profile: React.FC = () => {
               {bookings.map((booking) => (
                 <article key={booking.id} className="sk-card overflow-hidden">
                   <div className="flex gap-4 p-4">
-                    <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-[12px] overflow-hidden shrink-0 bg-[var(--color-surface-2)]">
+                    <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-[var(--radius-input)] overflow-hidden shrink-0 bg-[var(--color-surface-2)]">
                       <img src={booking.propertyImg} alt={booking.propertyName} className="w-full h-full object-cover" />
                     </div>
 
@@ -262,7 +262,7 @@ export const Profile: React.FC = () => {
                     setMode(mode as ThemeMode);
                     showToast(toast);
                   }}
-                  className={`h-11 rounded-[12px] text-[15px] font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors ${
+                  className={`h-11 rounded-[var(--radius-input)] text-[15px] font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors ${
                     active
                       ? 'bg-[var(--color-accent-muted)] text-[var(--color-accent-ink)]'
                       : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
@@ -309,7 +309,7 @@ export const Profile: React.FC = () => {
           aria-label="Student room voucher"
         >
           <div
-            className="relative w-full max-w-md bg-[var(--color-modal-bg)] rounded-t-[24px] sm:rounded-[24px] shadow-[var(--shadow-float-val)] overflow-hidden animate-fadeIn"
+            className="relative w-full max-w-md bg-[var(--color-modal-bg)] rounded-t-[24px] sm:rounded-[var(--radius-xl)] shadow-[var(--shadow-float-val)] overflow-hidden animate-fadeIn"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="grid grid-cols-[48px_1fr_48px] items-center px-3 py-2">
@@ -323,8 +323,8 @@ export const Profile: React.FC = () => {
             <div className="p-5 sm:p-6 flex flex-col items-center text-center">
               <span className="sk-badge mb-4"><ShieldCheck size={13} /> Verified allocation</span>
 
-              <div className="p-4 bg-white rounded-[16px] shadow-[0_2px_12px_rgba(20,24,26,0.12)] mb-4">
-                <div className="w-36 h-36 bg-[#1f2427] rounded-[10px] flex items-center justify-center text-white">
+              <div className="p-4 bg-[var(--color-surface)] rounded-[var(--radius-card)] shadow-[0_2px_12px_rgba(20,24,26,0.12)] mb-4">
+                <div className="w-36 h-36 bg-[#1f2427] rounded-lg flex items-center justify-center text-white">
                   <QrCode size={112} />
                 </div>
               </div>

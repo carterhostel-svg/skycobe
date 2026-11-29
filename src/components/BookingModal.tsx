@@ -91,7 +91,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       aria-label="Reserve a room"
     >
       <div
-        className="relative w-full max-w-xl sk-on-white bg-[var(--color-modal-bg)] rounded-t-[24px] sm:rounded-[24px] shadow-[var(--shadow-float-val)] overflow-hidden sm:my-8 max-h-[94dvh] sm:max-h-none flex flex-col text-[var(--color-modal-text)] animate-fadeIn"
+        className="relative w-full max-w-xl sk-on-white bg-[var(--color-modal-bg)] rounded-t-[24px] sm:rounded-[var(--radius-xl)] shadow-[var(--shadow-float-val)] overflow-hidden sm:my-8 max-h-[94dvh] sm:max-h-none flex flex-col text-[var(--color-modal-text)] animate-fadeIn"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header — reference pattern: centered title, plain controls */}
@@ -188,7 +188,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
               <img
                 src={property.img}
                 alt={property.name}
-                className="w-16 h-16 rounded-[12px] object-cover shrink-0"
+                className="w-16 h-16 rounded-[var(--radius-input)] object-cover shrink-0"
               />
               <div className="min-w-0 flex-1">
                 <h3 className="text-[16px] font-semibold truncate">{property.name}</h3>

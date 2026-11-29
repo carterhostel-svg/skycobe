@@ -164,7 +164,7 @@ export function OnboardingModal() {
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 15 }}
         transition={{ duration: 0.25, ease: 'easeOut' }}
-        className="w-full max-w-lg bg-[var(--color-card-bg)] text-[var(--color-text-primary)] rounded-[28px] border border-[var(--color-border)] shadow-2xl p-6 sm:p-8 m-auto relative max-h-[92vh] flex flex-col overflow-hidden"
+        className="w-full max-w-lg bg-[var(--color-card-bg)] text-[var(--color-text-primary)] rounded-[var(--radius-xl)] border border-[var(--color-border)] shadow-2xl p-6 sm:p-8 m-auto relative max-h-[92vh] flex flex-col overflow-hidden"
       >
         {/* Close Button - available if user already onboarded or opened manually */}
         {(isManualOpen || localStorage.getItem(`skycobe_onboarding_${user?.id}`) === 'done') && (
@@ -206,7 +206,7 @@ export function OnboardingModal() {
                 whileTap={{ scale: 0.985 }}
                 className={`w-full flex items-start gap-4 p-4 rounded-2xl text-left transition-all duration-200 border-2 cursor-pointer ${
                   isSelected
-                    ? 'border-[var(--color-accent)] bg-[var(--color-accent)]/10 shadow-[0_4px_16px_rgba(192,132,60,0.12)]'
+                    ? 'border-[var(--color-accent)] bg-[var(--color-accent)]/10 shadow-[var(--shadow-float-val)]'
                     : 'border-[var(--color-border)] bg-[var(--color-surface)]/60 hover:border-[var(--color-border-hover)] hover:bg-[var(--color-surface)]'
                 }`}
               >
@@ -218,16 +218,16 @@ export function OnboardingModal() {
                 {/* Role Details */}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="text-[1rem] font-bold text-[var(--color-heading)] leading-snug">
+                    <span className="text-[16px] font-bold text-[var(--color-heading)] leading-snug">
                       {opt.title}
                     </span>
                     {opt.badge && (
-                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[var(--color-surface-2)] text-[var(--color-text-secondary)] border border-[var(--color-border-subtle)]">
+                      <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--color-surface-2)] text-[var(--color-text-secondary)] border border-[var(--color-border-subtle)]">
                         {opt.badge}
                       </span>
                     )}
                     {isCurrent && isManualOpen && (
-                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-500">
+                      <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-500">
                         Current
                       </span>
                     )}
@@ -256,7 +256,7 @@ export function OnboardingModal() {
             type="button"
             onClick={handleContinue}
             disabled={!selectedRole || saving}
-            className={`w-full h-[52px] rounded-xl font-bold text-[0.95rem] tracking-wide text-white flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer ${
+            className={`w-full h-[52px] rounded-xl font-bold text-[15px] tracking-wide text-white flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer ${
               !selectedRole || saving 
                 ? 'opacity-50 cursor-not-allowed bg-slate-700 border border-slate-600' 
                 : 'bg-[var(--color-button)] hover:opacity-95 active:scale-[0.98] shadow-md'

@@ -39,7 +39,7 @@ export const HostelCard: React.FC<HostelCardProps> = ({
   return (
     <div 
       onClick={() => onViewDetails(property.id)}
-      className="group relative w-full rounded-[2.5rem] bg-[#1e2126] transition-all duration-300 overflow-hidden shadow-[0_14px_38px_rgba(0,0,0,0.22)] hover:shadow-[0_20px_50px_rgba(0,0,0,0.32)] cursor-pointer"
+      className="group relative w-full rounded-[var(--radius-xl)] bg-[#1e2126] transition-all duration-300 overflow-hidden shadow-[var(--shadow-float-val)] hover:shadow-[var(--shadow-float-val)] cursor-pointer"
     >
       <div className="relative w-full h-[390px] sm:h-[430px] overflow-hidden">
         <img

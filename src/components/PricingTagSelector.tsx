@@ -35,7 +35,7 @@ export function PricingTagSelector({ value, onChange, error }: Props) {
             key={tag}
             type="button"
             onClick={() => onChange(tag)}
-            className={`px-4 py-2.5 rounded-xl text-[0.85rem] font-bold border-2 transition-all duration-150 ${
+            className={`px-4 py-2.5 rounded-xl text-[14px] font-bold border-2 transition-all duration-150 ${
               value === tag
                 ? 'border-[var(--color-accent)] bg-[var(--color-button)]/10 text-[var(--color-accent)]'
                 : 'border-[var(--color-border)] text-text-muted hover:border-slate-400'
@@ -50,7 +50,7 @@ export function PricingTagSelector({ value, onChange, error }: Props) {
       )}
       {/* Preview */}
       {value && (
-        <p className="text-[0.8rem] text-text-muted mt-2 font-medium">
+        <p className="text-[13px] text-text-muted mt-2 font-medium">
           Listing will show: <span className="font-bold text-[var(--color-accent)]">GHC 1,200{value}</span>
         </p>
       )}
