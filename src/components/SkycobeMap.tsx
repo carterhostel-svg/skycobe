@@ -4,8 +4,40 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import type { MapLandmark } from '../lib/mapConfig';
 import { createHostelPinElement, createLandmarkElement } from '../lib/mapMarkers';
 
-// Clean, light, Google-Maps-like vector basemap (free, no API key)
-const VECTOR_STYLE = 'https://tiles.openfreemap.org/styles/bright';
+// CARTO Voyager raster tiles (same look as the original Leaflet map)
+const CARTO_STYLE: StyleSpecification = {
+  version: 8,
+  sources: {
+    carto: {
+      type: 'raster',
+      tiles: [
+        'https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png',
+        'https://b.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png',
+        'https://c.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png',
+        'https://d.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png',
+      ],
+      tileSize: 256,
+      maxzoom: 20,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+    },
+  },
+  layers: [{ id: 'carto', type: 'raster', source: 'carto' }],
+};
+
+// Used only if the CARTO host is unreachable
+const OSM_FALLBACK_STYLE: StyleSpecification = {
+  version: 8,
+  sources: {
+    osm: {
+      type: 'raster',
+      tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+      tileSize: 256,
+      maxzoom: 19,
+      attribution: '&copy; OpenStreetMap contributors',
+    },
+  },
+  layers: [{ id: 'osm', type: 'raster', source: 'osm' }],
+};
 
 export type Basemap = 'map' | 'satellite';
 
@@ -38,20 +70,6 @@ const SATELLITE_STYLE: StyleSpecification = {
     { id: 'roads', type: 'raster', source: 'roads' },
     { id: 'labels', type: 'raster', source: 'labels' },
   ],
-};
-
-// Raster fallback if the vector style can't load
-const FALLBACK_STYLE: StyleSpecification = {
-  version: 8,
-  sources: {
-    carto: {
-      type: 'raster',
-      tiles: ['https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png'],
-      tileSize: 256,
-      attribution: '&copy; OpenStreetMap &copy; CARTO',
-    },
-  },
-  layers: [{ id: 'carto', type: 'raster', source: 'carto' }],
 };
 
 export interface SkycobeMapHandle {
@@ -155,7 +173,7 @@ export const SkycobeMap = forwardRef<SkycobeMapHandle, Props>(function SkycobeMa
     if (!containerRef.current) return;
     const map = new maplibregl.Map({
       container: containerRef.current,
-      style: VECTOR_STYLE,
+      style: CARTO_STYLE,
       center: [center[1], center[0]],
       zoom,
       attributionControl: { compact: true },
@@ -166,12 +184,16 @@ export const SkycobeMap = forwardRef<SkycobeMapHandle, Props>(function SkycobeMa
     mapRef.current = map;
 
     map.on('load', () => { loadedRef.current = true; applyRings(); });
-    map.on('error', () => {
-      if (!map.isStyleLoaded() && !fellBackRef.current) {
+    let tileErrors = 0;
+    map.on('error', (e) => {
+      const srcId = (e as { sourceId?: string }).sourceId;
+      if (srcId !== 'carto' || fellBackRef.current) return;
+      tileErrors += 1;
+      if (tileErrors >= 4) {
         fellBackRef.current = true;
-        loadedRef.current = false;
-        map.setStyle(FALLBACK_STYLE);
-        map.once('idle', () => { loadedRef.current = true; applyRings(); });
+        containerRef.current?.setAttribute('data-tiles', 'osm');
+        map.setStyle(OSM_FALLBACK_STYLE);
+        map.once('style.load', () => applyRings());
       }
     });
 
@@ -195,7 +217,7 @@ export const SkycobeMap = forwardRef<SkycobeMapHandle, Props>(function SkycobeMa
     const map = mapRef.current;
     if (!map || basemapRef.current === basemap) return;
     basemapRef.current = basemap;
-    map.setStyle(basemap === 'satellite' ? SATELLITE_STYLE : fellBackRef.current ? FALLBACK_STYLE : VECTOR_STYLE);
+    map.setStyle(basemap === 'satellite' ? SATELLITE_STYLE : fellBackRef.current ? OSM_FALLBACK_STYLE : CARTO_STYLE);
     map.once('style.load', () => applyRings());
   }, [basemap]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -242,5 +264,11 @@ export const SkycobeMap = forwardRef<SkycobeMapHandle, Props>(function SkycobeMa
     });
   }, [hostels, selectedHostelId, landmarks, activeLandmarkId]);
 
-  return <div ref={containerRef} className="w-full h-full skycobe-map-container" />;
+  return (
+    <div
+      ref={containerRef}
+      data-basemap={basemap}
+      className="w-full h-full skycobe-map-container"
+    />
+  );
 });
