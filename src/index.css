@@ -483,3 +483,29 @@ select.sk-input { appearance: none; cursor: pointer; }
   background: transparent !important;
   border: none !important;
 }
+
+/* ── Lumen glass dock (bottom navigation) ─────────────────────────────────
+   No fill of its own: it tints, blurs and bends whatever is behind it.
+   Default = frosted glass (all browsers). `.refract` (set by lib/lumenGlass.ts)
+   adds real edge refraction + colour split in Chromium. */
+.glass-dock {
+  background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02)), rgba(30,33,38,.30);
+  -webkit-backdrop-filter: blur(14px) saturate(1.6);
+  backdrop-filter: blur(14px) saturate(1.6);
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,.14),
+    inset 0 1.5px 0 rgba(255,255,255,.28),
+    inset 0 -1.5px 0 rgba(0,0,0,.25),
+    0 14px 40px rgba(0,0,0,.32);
+}
+.refract .glass-dock {
+  -webkit-backdrop-filter: url(#lumen-refract) saturate(1.5) brightness(1.04);
+  backdrop-filter: url(#lumen-refract) saturate(1.5) brightness(1.04);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass-dock, .refract .glass-dock {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgba(30,33,38,.96);
+  }
+}
