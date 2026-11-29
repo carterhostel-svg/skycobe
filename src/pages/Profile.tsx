@@ -36,6 +36,7 @@ import { HostelBooking } from '../types';
 
 import { GlassButton } from '../components/GlassButton';
 import { ReservationCard } from '../components/ReservationCard';
+import { ReservationModal } from '../components/ReservationModal';
 export const Profile: React.FC = () => {
   const { bookings, cancelBooking, savedProperties, showToast, user, profile } = useAppContext();
   const { resolved, setMode } = useTheme();
@@ -141,13 +142,7 @@ export const Profile: React.FC = () => {
           {bookings.length > 0 ? (
             <div className="flex flex-col gap-4">
               {bookings.map((booking) => (
-                <ReservationCard
-                  key={booking.id}
-                  booking={booking}
-                  onViewVoucher={() => setActiveVoucher(booking)}
-                  onCancel={() => handleCancelReservation(booking.id, booking.propertyName)}
-                  onCopyRef={(ref) => showToast(`Booking ref ${ref} copied`)}
-                />
+                <ReservationCard key={booking.id} booking={booking} onOpen={() => setActiveVoucher(booking)} />
               ))}
             </div>
           ) : (
@@ -293,70 +288,14 @@ export const Profile: React.FC = () => {
         </p>
       </div>
 
-      {/* ── Voucher modal ───────────────────────────────────────────────── */}
+      {/* ── Reservation details modal ───────────────────────────────────── */}
       {activeVoucher && (
-        <div
-          className="fixed inset-0 z-[300] flex items-end sm:items-center justify-center sm:p-4 bg-black/55 backdrop-blur-[2px]"
-          onClick={() => setActiveVoucher(null)}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Student room voucher"
-        >
-          <div
-            className="relative w-full max-w-md bg-[var(--color-modal-bg)] rounded-t-[24px] sm:rounded-[var(--radius-xl)] shadow-[var(--shadow-float-val)] overflow-hidden animate-fadeIn"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="grid grid-cols-[48px_1fr_48px] items-center px-3 py-2">
-              <span />
-              <h3 className="text-[18px] font-medium text-center">Room voucher</h3>
-              <button type="button" onClick={() => setActiveVoucher(null)} aria-label="Close" className="sk-iconbtn justify-self-end">
-                <X size={22} />
-              </button>
-            </div>
-
-            <div className="p-5 sm:p-6 flex flex-col items-center text-center">
-              <span className="sk-badge mb-4"><ShieldCheck size={13} /> Verified allocation</span>
-
-              <div className="p-4 bg-[var(--color-surface)] rounded-[var(--radius-card)] shadow-[0_2px_12px_rgba(20,24,26,0.12)] mb-4">
-                <div className="w-36 h-36 bg-[#1f2427] rounded-lg flex items-center justify-center text-white">
-                  <QrCode size={112} />
-                </div>
-              </div>
-
-              <span className="text-[13px] text-[var(--color-modal-subtext)]">Voucher code</span>
-              <div className="inline-flex items-center gap-2.5 mt-1.5 px-4 h-11 rounded-full bg-[var(--color-accent-muted)] text-[var(--color-accent-ink)] text-[20px] font-bold tabular-nums">
-                <span>{activeVoucher.bookingRef}</span>
-                <button
-                  type="button"
-                  onClick={() => handleCopy(activeVoucher.bookingRef, 'Voucher code')}
-                  className="hover:opacity-70 cursor-pointer"
-                  title="Copy code"
-                  aria-label="Copy voucher code"
-                >
-                  <Copy size={17} />
-                </button>
-              </div>
-
-              <div className="w-full mt-6 sk-list text-left text-[15px]">
-                {[
-                  ['Hostel', activeVoucher.propertyName],
-                  ['Room', activeVoucher.roomType],
-                  ['Student', `${activeVoucher.studentName} (${activeVoucher.studentId})`],
-                  ['Check-in', activeVoucher.checkInDate],
-                ].map(([k, v]) => (
-                  <div key={k} className="flex justify-between gap-4 px-4 py-3">
-                    <span className="text-[var(--color-modal-subtext)]">{k}</span>
-                    <span className="font-semibold text-right">{v}</span>
-                  </div>
-                ))}
-              </div>
-
-              <GlassButton type="button" onClick={() => setActiveVoucher(null)} className="sk-btn sk-btn-block mt-6">
-                Close voucher
-              </GlassButton>
-            </div>
-          </div>
-        </div>
+        <ReservationModal
+          booking={activeVoucher}
+          onClose={() => setActiveVoucher(null)}
+          onCancel={() => handleCancelReservation(activeVoucher.id, activeVoucher.propertyName)}
+          onCopyRef={(ref) => showToast(`Booking ref ${ref} copied`)}
+        />
       )}
 
     </div>
