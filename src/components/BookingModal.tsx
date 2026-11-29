@@ -4,6 +4,7 @@ import { X, CheckCircle2, ShieldCheck, MapPin, Award, ArrowRight, Copy, ChevronD
 import { ExtendedProperty } from '../data';
 import { useAppContext } from '../context/AppContext';
 import { supabase } from '../lib/supabase';
+import { goToLogin } from '../lib/auth';
 import { formatPrice } from '../lib/formatPrice';
 
 import { GlassButton } from './GlassButton';
@@ -54,7 +55,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       const token = data.session?.access_token;
       if (!token) {
         showToast('Please sign in to pay for a room.');
-        navigate('/login');
+        goToLogin('/login');
         return;
       }
       const res = await fetch('/api/paystack/initialize', {

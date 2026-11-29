@@ -1,3 +1,5 @@
+import { SignInBanner } from '../components/SignInBanner';
+import { isRealUser, signOutAll } from '../lib/auth';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -115,6 +117,11 @@ export const Profile: React.FC = () => {
             <Pencil size={18} />
           </GlassButton>
         </section>
+
+        <SignInBanner />
+        {isRealUser(user) && (
+          <button type="button" className="sk-btn sk-btn-soft" onClick={signOutAll}>Sign out</button>
+        )}
 
         {/* ── Shortcuts ────────────────────────────────────────────────── */}
         <div className="grid grid-cols-2 gap-3">
