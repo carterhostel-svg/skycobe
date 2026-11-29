@@ -63,11 +63,11 @@ const RatingDistribution: React.FC<{
       <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-16 items-center">
         {/* Average Rating Typography */}
         <div className="md:col-span-4 flex flex-col items-center md:items-start">
-          <div className="text-[4rem] sm:text-[5rem] font-bold text-slate-900 leading-none tracking-tighter mb-4">
+          <div className="text-[4rem] sm:text-[5rem] font-bold text-[var(--color-text-primary)] leading-none tracking-tighter mb-4">
             {averageRating.toFixed(1)}
           </div>
           <RatingBlocks rating={Math.round(averageRating)} size="md" />
-          <p className="text-[0.9rem] text-slate-500 mt-4 font-medium uppercase tracking-widest">
+          <p className="text-[14px] text-[var(--color-text-secondary)] mt-4 font-medium uppercase tracking-widest">
             {totalReviews} Total Review{totalReviews !== 1 ? 's' : ''}
           </p>
         </div>
@@ -79,8 +79,8 @@ const RatingDistribution: React.FC<{
             const percentage = totalReviews > 0 ? (count / totalReviews) * 100 : 0;
             return (
               <div key={level} className="flex items-center gap-4">
-                <span className="w-4 text-[0.85rem] font-bold text-slate-700 text-right">{level}</span>
-                <div className="flex-1 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                <span className="w-4 text-[14px] font-bold text-[var(--color-text-primary)] text-right">{level}</span>
+                <div className="flex-1 h-1.5 bg-[var(--color-surface-2)] rounded-full overflow-hidden">
                   <motion.div
                     initial={{ width: 0 }}
                     animate={{ width: `${percentage}%` }}
@@ -88,7 +88,7 @@ const RatingDistribution: React.FC<{
                     className="h-full bg-slate-800 rounded-full"
                   />
                 </div>
-                <span className="text-[0.8rem] text-slate-500 font-medium w-8 text-right tabular-nums">
+                <span className="text-[13px] text-[var(--color-text-secondary)] font-medium w-8 text-right tabular-nums">
                   {percentage > 0 ? `${Math.round(percentage)}%` : '0%'}
                 </span>
               </div>
@@ -153,10 +153,10 @@ const ReviewCard: React.FC<{
           <RatingBlocks rating={review.rating} size="sm" />
           
           <div className="mt-4">
-            <span className="block text-[0.9rem] text-slate-900 font-bold mb-1">
+            <span className="block text-[14px] text-[var(--color-text-primary)] font-bold mb-1">
               {review.reviewer_profile_visible ? `${review.user?.first_name || ''} ${review.user?.last_name || ''}`.trim() || 'Guest' : 'Anonymous Guest'}
             </span>
-            <span className="block text-[0.8rem] text-slate-500 font-medium tracking-wide">
+            <span className="block text-[13px] text-[var(--color-text-secondary)] font-medium tracking-wide">
               {new Date(review.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}
             </span>
           </div>
@@ -171,17 +171,17 @@ const ReviewCard: React.FC<{
 
         {/* Content Column */}
         <div className="md:col-span-9">
-          <h3 className="text-lg font-semibold text-slate-900 leading-tight tracking-tight mb-3">
+          <h3 className="text-lg font-semibold text-[var(--color-text-primary)] leading-tight tracking-tight mb-3">
             {review.title}
           </h3>
           
-          <p className="text-[0.95rem] text-slate-600 leading-relaxed mb-6 font-medium">
+          <p className="text-[15px] text-[var(--color-text-secondary)] leading-relaxed mb-6 font-medium">
             {review.content}
           </p>
 
           {/* FTC Disclosure */}
           {review.disclosure_status !== 'standard' && (
-            <div className="mb-6 flex items-start gap-2 text-[0.8rem] text-slate-500 italic">
+            <div className="mb-6 flex items-start gap-2 text-[13px] text-[var(--color-text-secondary)] italic">
               <AlertCircle size={14} className="mt-0.5 shrink-0" />
               <p>Disclosure: {review.disclosure_text}</p>
             </div>
@@ -192,7 +192,7 @@ const ReviewCard: React.FC<{
             <div className="flex flex-wrap gap-x-8 gap-y-3 mb-6">
               {Object.entries(review.aspects).map(([aspect, rating]: [string, any]) => (
                 <div key={aspect} className="flex flex-col gap-1.5">
-                  <span className="text-[0.7rem] text-slate-400 font-bold uppercase tracking-widest">
+                  <span className="text-[11px] text-[var(--color-text-secondary)] font-bold uppercase tracking-widest">
                     {aspect}
                   </span>
                   <RatingBlocks rating={rating} size="sm" />
@@ -203,14 +203,14 @@ const ReviewCard: React.FC<{
 
           {/* Helpful Voting */}
           <div className="flex items-center gap-4 pt-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-            <span className="text-[0.75rem] text-slate-400 font-bold uppercase tracking-widest">Helpful?</span>
+            <span className="text-[12px] text-[var(--color-text-secondary)] font-bold uppercase tracking-widest">Helpful?</span>
             <button
               onClick={() => handleVote(true)}
               disabled={loading}
-              className={`text-[0.8rem] font-bold transition-colors flex items-center gap-1.5 ${
+              className={`text-[13px] font-bold transition-colors flex items-center gap-1.5 ${
                 isHelpful === true
-                  ? 'text-slate-900'
-                  : 'text-slate-400 hover:text-slate-600'
+                  ? 'text-[var(--color-text-primary)]'
+                  : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-secondary)]'
               }`}
             >
               <ThumbsUp size={14} className={isHelpful === true ? 'fill-slate-900' : ''} /> 
@@ -219,10 +219,10 @@ const ReviewCard: React.FC<{
             <button
               onClick={() => handleVote(false)}
               disabled={loading}
-              className={`text-[0.8rem] font-bold transition-colors flex items-center gap-1.5 ${
+              className={`text-[13px] font-bold transition-colors flex items-center gap-1.5 ${
                 isHelpful === false
-                  ? 'text-slate-900'
-                  : 'text-slate-400 hover:text-slate-600'
+                  ? 'text-[var(--color-text-primary)]'
+                  : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-secondary)]'
               }`}
             >
               <ThumbsDown size={14} className={isHelpful === false ? 'fill-slate-900' : ''} /> 
@@ -233,7 +233,7 @@ const ReviewCard: React.FC<{
               <button
                 onClick={handleDelete}
                 disabled={loading}
-                className="ml-auto text-[0.8rem] font-bold text-red-500 hover:text-red-700 transition-colors flex items-center gap-1.5"
+                className="ml-auto text-[13px] font-bold text-red-500 hover:text-red-700 transition-colors flex items-center gap-1.5"
               >
                 Delete
               </button>
@@ -246,14 +246,14 @@ const ReviewCard: React.FC<{
               {review.replies.map((reply: any) => (
                 <div key={reply.id} className="pt-2">
                   <div className="flex items-center gap-3 mb-2">
-                    <span className="font-bold text-[0.85rem] text-slate-900">
+                    <span className="font-bold text-[14px] text-[var(--color-text-primary)]">
                       {`${reply.user?.first_name || ''} ${reply.user?.last_name || ''}`.trim() || 'Property Manager'}
                     </span>
-                    <span className="text-[0.65rem] text-slate-500 font-bold uppercase tracking-widest">
+                    <span className="text-[0.65rem] text-[var(--color-text-secondary)] font-bold uppercase tracking-widest">
                       Response
                     </span>
                   </div>
-                  <p className="text-[0.85rem] text-slate-600 leading-relaxed font-medium">{reply.content}</p>
+                  <p className="text-[14px] text-[var(--color-text-secondary)] leading-relaxed font-medium">{reply.content}</p>
                 </div>
               ))}
             </div>
@@ -314,27 +314,27 @@ const CreateReviewForm: React.FC<{
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       onSubmit={handleSubmit}
-      className="bg-white border border-slate-200 rounded-3xl p-8 sm:p-10 mb-16 relative"
+      className="bg-[var(--color-surface)] border border-slate-200 rounded-[var(--radius-xl)] p-8 sm:p-10 mb-16 relative"
     >
       <button 
         type="button" 
         onClick={onCancel}
-        className="absolute top-8 right-8 w-8 h-8 flex items-center justify-center text-slate-400 hover:text-slate-900 transition-colors"
+        className="absolute top-8 right-8 w-8 h-8 flex items-center justify-center text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition-colors"
       >
         <X size={20} />
       </button>
 
       <div className="mb-10 lg:pr-12">
-        <h3 className="text-2xl font-bold text-slate-900 tracking-tight mb-2">
+        <h3 className="text-2xl font-bold text-[var(--color-text-primary)] tracking-tight mb-2">
           Share Your Experience
         </h3>
-        <p className="text-[0.95rem] text-slate-500 font-medium">
+        <p className="text-[15px] text-[var(--color-text-secondary)] font-medium">
           Your feedback helps future students make better living decisions. Please be honest and detailed.
         </p>
       </div>
 
       {error && (
-        <div className="mb-8 p-4 bg-red-50 text-red-900 text-[0.85rem] font-bold rounded-xl flex items-center gap-3">
+        <div className="mb-8 p-4 bg-red-50 text-red-900 text-[14px] font-bold rounded-xl flex items-center gap-3">
           <AlertCircle size={16} />
           {error}
         </div>
@@ -342,7 +342,7 @@ const CreateReviewForm: React.FC<{
 
       {/* Rating */}
       <div className="mb-8">
-        <label className="block text-[0.75rem] font-bold text-slate-400 uppercase tracking-widest mb-4">
+        <label className="block text-[12px] font-bold text-[var(--color-text-secondary)] uppercase tracking-widest mb-4">
           Overall Rating
         </label>
         <RatingBlocks
@@ -355,7 +355,7 @@ const CreateReviewForm: React.FC<{
 
       {/* Title */}
       <div className="mb-8">
-        <label className="block text-[0.75rem] font-bold text-slate-400 uppercase tracking-widest mb-3">
+        <label className="block text-[12px] font-bold text-[var(--color-text-secondary)] uppercase tracking-widest mb-3">
           Review Headline
         </label>
         <input
@@ -364,14 +364,14 @@ const CreateReviewForm: React.FC<{
           onChange={(e) => setFormData({ ...formData, title: e.target.value })}
           placeholder="Sum up your experience in a few words"
           maxLength={100}
-          className="w-full px-5 py-4 border border-slate-200 rounded-2xl bg-slate-50/50 text-slate-900 hover:bg-slate-50 focus:bg-white focus:border-slate-900 focus:ring-1 focus:ring-slate-900 transition-all outline-none font-medium placeholder:text-slate-400"
+          className="w-full px-5 py-4 border border-slate-200 rounded-2xl bg-slate-50/50 text-[var(--color-text-primary)] hover:bg-[var(--color-surface-2)] focus:bg-[var(--color-surface)] focus:border-slate-900 focus:ring-1 focus:ring-slate-900 transition-all outline-none font-medium placeholder:text-[var(--color-text-secondary)]"
           required
         />
       </div>
 
       {/* Content */}
       <div className="mb-8">
-        <label className="block text-[0.75rem] font-bold text-slate-400 uppercase tracking-widest mb-3">
+        <label className="block text-[12px] font-bold text-[var(--color-text-secondary)] uppercase tracking-widest mb-3">
           Detailed Review
         </label>
         <textarea
@@ -380,7 +380,7 @@ const CreateReviewForm: React.FC<{
           placeholder="What did you love? What could be better? Consider mentioning noise levels, management responsiveness, and cleanliness."
           rows={6}
           maxLength={2000}
-          className="w-full px-5 py-4 border border-slate-200 rounded-2xl bg-slate-50/50 text-slate-900 hover:bg-slate-50 focus:bg-white focus:border-slate-900 focus:ring-1 focus:ring-slate-900 transition-all outline-none font-medium placeholder:text-slate-400 resize-y"
+          className="w-full px-5 py-4 border border-slate-200 rounded-2xl bg-slate-50/50 text-[var(--color-text-primary)] hover:bg-[var(--color-surface-2)] focus:bg-[var(--color-surface)] focus:border-slate-900 focus:ring-1 focus:ring-slate-900 transition-all outline-none font-medium placeholder:text-[var(--color-text-secondary)] resize-y"
           required
         />
       </div>
@@ -400,10 +400,10 @@ const CreateReviewForm: React.FC<{
             )}
           </div>
           <div>
-            <span className="block text-[0.95rem] font-bold text-slate-900 mb-1">
+            <span className="block text-[15px] font-bold text-[var(--color-text-primary)] mb-1">
               I certify that I actually stayed at this property
             </span>
-            <span className="block text-[0.85rem] text-slate-500 font-medium">
+            <span className="block text-[14px] text-[var(--color-text-secondary)] font-medium">
               Verified reviews display a special badge and help build community trust.
             </span>
           </div>
@@ -415,14 +415,14 @@ const CreateReviewForm: React.FC<{
         <button
           type="button"
           onClick={onCancel}
-          className="px-8 py-4 bg-white border border-slate-200 text-slate-900 font-bold text-[0.9rem] rounded-xl hover:bg-slate-50 transition-colors"
+          className="px-8 py-4 bg-[var(--color-surface)] border border-slate-200 text-[var(--color-text-primary)] font-bold text-[14px] rounded-xl hover:bg-[var(--color-surface-2)] transition-colors"
         >
           Cancel
         </button>
         <button
           type="submit"
           disabled={loading || !formData.title || !formData.content}
-          className="px-10 py-4 bg-[var(--color-button)] text-white font-bold text-[0.9rem] rounded-xl hover:bg-[var(--color-button-hover)] disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-md flex items-center gap-2"
+          className="px-10 py-4 bg-[var(--color-button)] text-white font-bold text-[14px] rounded-xl hover:bg-[var(--color-button-hover)] disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-md flex items-center gap-2"
         >
           {loading ? 'Posting...' : 'Submit Review'}
         </button>
@@ -443,7 +443,7 @@ export const PropertyReviews: React.FC = () => {
   const [showCreateForm, setShowCreateForm] = useState(false);
 
   return (
-    <div className="flex flex-col min-h-screen bg-white">
+    <div className="flex flex-col min-h-screen bg-[var(--color-surface)]">
       <PageHeader 
         title="Guest Feedback" 
         showBackButton={true}
@@ -481,10 +481,10 @@ export const PropertyReviews: React.FC = () => {
               ) : (
                 <div className="mb-16 pb-12 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
                   <div>
-                    <h4 className="text-xl font-bold text-slate-900 tracking-tight mb-2">
+                    <h4 className="text-xl font-bold text-[var(--color-text-primary)] tracking-tight mb-2">
                       Share Your Experience
                     </h4>
-                    <p className="text-[0.95rem] text-slate-500 font-medium">
+                    <p className="text-[15px] text-[var(--color-text-secondary)] font-medium">
                       Your review helps others find their perfect space.
                     </p>
                   </div>
@@ -496,7 +496,7 @@ export const PropertyReviews: React.FC = () => {
                       }
                       setShowCreateForm(true);
                     }}
-                    className="px-8 py-3.5 bg-[var(--color-button)] text-white rounded-xl font-bold text-[0.9rem] shadow-sm hover:bg-[var(--color-button-hover)] transition-colors flex items-center justify-center gap-2 whitespace-nowrap"
+                    className="px-8 py-3.5 bg-[var(--color-button)] text-white rounded-xl font-bold text-[14px] shadow-sm hover:bg-[var(--color-button-hover)] transition-colors flex items-center justify-center gap-2 whitespace-nowrap"
                   >
                     <MessageCircle size={18} />
                     Write a Review
@@ -507,15 +507,15 @@ export const PropertyReviews: React.FC = () => {
               {/* Filter / Sort Header */}
               {reviews.length > 0 && (
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-8 gap-6">
-                  <h3 className="text-[1.05rem] sm:text-[1.2rem] font-semibold tracking-tight text-slate-900 leading-tight">
+                  <h3 className="text-[17px] sm:text-[20px] font-semibold tracking-tight text-[var(--color-text-primary)] leading-tight">
                     All Reviews
                   </h3>
                   <div className="flex items-center gap-3">
-                    <span className="text-[0.75rem] text-slate-400 font-bold uppercase tracking-widest">Sort by</span>
+                    <span className="text-[12px] text-[var(--color-text-secondary)] font-bold uppercase tracking-widest">Sort by</span>
                     <select
                       value={sortBy}
                       onChange={(e) => setSortBy(e.target.value as any)}
-                      className="py-2 pl-3 pr-8 border-0 bg-slate-50 hover:bg-slate-100 rounded-lg text-[0.85rem] font-bold text-slate-900 outline-none cursor-pointer appearance-none transition-colors"
+                      className="py-2 pl-3 pr-8 border-0 bg-[var(--color-surface-2)] hover:bg-[var(--color-surface-2)] rounded-lg text-[14px] font-bold text-[var(--color-text-primary)] outline-none cursor-pointer appearance-none transition-colors"
                       style={{ backgroundImage: 'url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%231e293b%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E")', backgroundRepeat: 'no-repeat', backgroundPosition: 'right 0.7rem top 50%', backgroundSize: '0.65rem auto' }}
                     >
                       <option value="recent">Most Recent</option>
@@ -531,11 +531,11 @@ export const PropertyReviews: React.FC = () => {
               <div className="flex flex-col">
                 {reviews.length === 0 ? (
                   <div className="text-center py-24">
-                    <div className="w-16 h-16 bg-slate-50 text-slate-300 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                    <div className="w-16 h-16 bg-[var(--color-surface-2)] text-slate-300 rounded-2xl flex items-center justify-center mx-auto mb-6">
                       <MessageCircle size={32} />
                     </div>
-                    <h4 className="text-[1.05rem] sm:text-[1.2rem] font-semibold text-slate-900 tracking-tight leading-tight mb-2">No reviews yet</h4>
-                    <p className="text-[0.95rem] text-slate-500 font-medium max-w-[300px] mx-auto">
+                    <h4 className="text-[17px] sm:text-[20px] font-semibold text-[var(--color-text-primary)] tracking-tight leading-tight mb-2">No reviews yet</h4>
+                    <p className="text-[15px] text-[var(--color-text-secondary)] font-medium max-w-[300px] mx-auto">
                       Be the first to share your experience staying at this property!
                     </p>
                   </div>

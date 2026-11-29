@@ -150,7 +150,7 @@ export function AuthForm({ type }: AuthFormProps) {
 
   const InputField = ({ label, icon: Icon, id, type: inputType, placeholder, error }: any) => (
     <div className="flex flex-col gap-1.5 w-full">
-      <label htmlFor={id} className="text-[0.7rem] font-bold text-[var(--color-text-secondary)] uppercase tracking-wider ml-1">
+      <label htmlFor={id} className="text-[11px] font-bold text-[var(--color-text-secondary)] uppercase tracking-wider ml-1">
         {label}
       </label>
       <div className="relative flex items-center">
@@ -160,7 +160,7 @@ export function AuthForm({ type }: AuthFormProps) {
           type={inputType}
           id={id}
           placeholder={placeholder}
-          className={`w-full bg-[var(--color-surface)] border ${error ? 'border-red-500' : 'border-[var(--color-border)]'} rounded-[14px] py-3.5 pl-10 pr-4 outline-none focus:border-[var(--color-accent)]-500 focus:ring-[3px] focus:ring-[var(--color-accent)]/10 text-[0.9rem] transition-all shadow-sm font-medium`}
+          className={`w-full bg-[var(--color-surface)] border ${error ? 'border-red-500' : 'border-[var(--color-border)]'} rounded-[var(--radius-input)] py-3.5 pl-10 pr-4 outline-none focus:border-[var(--color-accent)]-500 focus:ring-[3px] focus:ring-[var(--color-accent)]/10 text-[14px] transition-all shadow-sm font-medium`}
         />
       </div>
       {error && <p className="text-red-500 text-xs mt-1 ml-1 font-medium">{error.message}</p>}
@@ -173,7 +173,7 @@ export function AuthForm({ type }: AuthFormProps) {
         <h2 className="text-[1.4rem] sm:text-[1.6rem] font-bold tracking-tight text-[var(--color-heading)]">
           {isLogin ? 'Welcome Back' : 'Create Account'}
         </h2>
-        <p className="text-[var(--color-text-secondary)] text-[0.85rem] mt-1">
+        <p className="text-[var(--color-text-secondary)] text-[14px] mt-1">
           {isLogin 
             ? 'Sign in to continue to SkyCobe.' 
             : `Signing up as a ${role === 'manager' ? 'Manager' : 'Student'}.`}
@@ -183,7 +183,7 @@ export function AuthForm({ type }: AuthFormProps) {
       <button
         onClick={handleGoogleAuth}
         type="button"
-        className="w-full bg-[var(--color-surface)] border border-gray-300 text-gray-700 font-bold text-[0.95rem] py-3.5 rounded-[14px] shadow-sm mb-6 flex items-center justify-center gap-3 transition-colors hover:bg-[var(--color-input-bg)] active:scale-[0.98]"
+        className="w-full bg-[var(--color-surface)] border border-gray-300 text-gray-700 font-bold text-[15px] py-3.5 rounded-[var(--radius-input)] shadow-sm mb-6 flex items-center justify-center gap-3 transition-colors hover:bg-[var(--color-input-bg)] active:scale-[0.98]"
       >
         <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google" className="w-5 h-5" />
         {isLogin ? 'Sign in with Google' : 'Sign up with Google'}
@@ -219,14 +219,14 @@ export function AuthForm({ type }: AuthFormProps) {
         )}
 
         <div className="flex flex-col gap-1.5 w-full">
-          <label className="text-[0.7rem] font-bold text-[var(--color-text-secondary)] uppercase tracking-wider ml-1">Password</label>
+          <label className="text-[11px] font-bold text-[var(--color-text-secondary)] uppercase tracking-wider ml-1">Password</label>
           <div className="relative flex items-center">
             <Lock className="absolute left-3.5 text-[var(--color-text-disabled)]" size={16} />
             <input
               {...register('password')}
               type={showPassword ? 'text' : 'password'}
               placeholder="Your password"
-              className={`w-full bg-[var(--color-surface)] border ${errors.password ? 'border-red-500' : 'border-[var(--color-border)]'} rounded-[14px] py-3.5 pl-10 pr-12 outline-none focus:border-[var(--color-accent)]-500 focus:ring-[3px] focus:ring-[var(--color-accent)]/10 text-[0.9rem] transition-all shadow-sm font-medium`}
+              className={`w-full bg-[var(--color-surface)] border ${errors.password ? 'border-red-500' : 'border-[var(--color-border)]'} rounded-[var(--radius-input)] py-3.5 pl-10 pr-12 outline-none focus:border-[var(--color-accent)]-500 focus:ring-[3px] focus:ring-[var(--color-accent)]/10 text-[14px] transition-all shadow-sm font-medium`}
             />
             <button
               type="button"
@@ -241,14 +241,14 @@ export function AuthForm({ type }: AuthFormProps) {
 
         {!isLogin && (
           <div className="flex flex-col gap-1.5 w-full">
-            <label className="text-[0.7rem] font-bold text-[var(--color-text-secondary)] uppercase tracking-wider ml-1">Confirm Password</label>
+            <label className="text-[11px] font-bold text-[var(--color-text-secondary)] uppercase tracking-wider ml-1">Confirm Password</label>
             <div className="relative flex items-center">
               <Lock className="absolute left-3.5 text-[var(--color-text-disabled)]" size={16} />
               <input
                 {...register('confirmPassword')}
                 type={showConfirmPassword ? 'text' : 'password'}
                 placeholder="Confirm password"
-                className={`w-full bg-[var(--color-surface)] border ${errors.confirmPassword ? 'border-red-500' : 'border-[var(--color-border)]'} rounded-[14px] py-3.5 pl-10 pr-12 outline-none focus:border-[var(--color-accent)]-500 focus:ring-[3px] focus:ring-[var(--color-accent)]/10 text-[0.9rem] transition-all shadow-sm font-medium`}
+                className={`w-full bg-[var(--color-surface)] border ${errors.confirmPassword ? 'border-red-500' : 'border-[var(--color-border)]'} rounded-[var(--radius-input)] py-3.5 pl-10 pr-12 outline-none focus:border-[var(--color-accent)]-500 focus:ring-[3px] focus:ring-[var(--color-accent)]/10 text-[14px] transition-all shadow-sm font-medium`}
               />
               <button
                 type="button"
@@ -265,7 +265,7 @@ export function AuthForm({ type }: AuthFormProps) {
         <button
           type="submit"
           disabled={isLoading}
-          className={`w-full text-white font-bold text-[0.95rem] py-4 rounded-[14px] shadow-lg transition-transform active:scale-[0.98] mt-2 flex justify-center items-center bg-[var(--color-button)] hover:bg-[var(--color-button-hover)] ${isLoading ? 'opacity-70 cursor-not-allowed' : ''}`}
+          className={`w-full text-white font-bold text-[15px] py-4 rounded-[var(--radius-input)] shadow-lg transition-transform active:scale-[0.98] mt-2 flex justify-center items-center bg-[var(--color-button)] hover:bg-[var(--color-button-hover)] ${isLoading ? 'opacity-70 cursor-not-allowed' : ''}`}
         >
           {isLoading ? (
             <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />

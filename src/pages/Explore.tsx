@@ -221,7 +221,7 @@ export const Explore: React.FC = () => {
   };
 
   return (
-    <div className="relative w-full h-dvh overflow-hidden bg-[#f1f3f4] select-none">
+    <div className="relative w-full h-dvh overflow-hidden bg-[var(--color-surface-2)] select-none">
       {/* ── 1. FULL-BLEED INTERACTIVE DAYLIGHT MAP CANVAS ─────────────────── */}
       <div className="absolute inset-0 z-0 isolate">
         <SkycobeMap
@@ -247,7 +247,7 @@ export const Explore: React.FC = () => {
 
       {/* ── 2. DESKTOP FLOATING SIDEBAR EXPLORER (lg+) ────────────────────── */}
       {isSidebarOpen ? (
-        <aside className="hidden lg:flex flex-col absolute top-4 left-4 bottom-5 w-[356px] xl:w-[392px] z-20 rounded-[28px] bg-[var(--color-surface)]/95 backdrop-blur-xl shadow-[0_18px_48px_rgba(17,19,21,0.14)] overflow-hidden">
+        <aside className="hidden lg:flex flex-col absolute top-4 left-4 bottom-5 w-[356px] xl:w-[392px] z-20 rounded-[var(--radius-xl)] bg-[var(--color-surface)]/95 backdrop-blur-xl shadow-[0_18px_48px_rgba(17,19,21,0.14)] overflow-hidden">
           {/* Header & Controls */}
           <div className="p-4 pb-3 space-y-3 shrink-0">
             <div className="flex items-center justify-between gap-2">
@@ -434,7 +434,7 @@ export const Explore: React.FC = () => {
                       cardRefs.current[String(property.id)] = el;
                     }}
                     onClick={() => handleSelectHostel(property, 16)}
-                    className={`p-3 rounded-[20px] transition-all cursor-pointer flex gap-3 ${
+                    className={`p-3 rounded-[var(--radius-card)] transition-all cursor-pointer flex gap-3 ${
                       isSelected
                         ? 'bg-[var(--color-accent-muted)] text-[var(--color-text-primary)]'
                         : 'bg-[var(--color-surface-2)] hover:bg-[var(--color-surface-hover)] text-[var(--color-text-primary)]'
@@ -543,7 +543,7 @@ export const Explore: React.FC = () => {
           type="button"
           onClick={() => setIsSidebarOpen(true)}
           aria-label="Open hostel list"
-          className="hidden lg:flex items-center gap-2 absolute top-4 left-4 z-20 px-4 py-2.5 rounded-full bg-white/95 backdrop-blur-md text-[#111315] text-[13px] font-semibold shadow-[0_6px_20px_rgba(17,19,21,0.14)] hover:bg-white transition cursor-pointer"
+          className="hidden lg:flex items-center gap-2 absolute top-4 left-4 z-20 px-4 py-2.5 rounded-full bg-white/95 backdrop-blur-md text-[var(--color-island-bg)] text-[13px] font-semibold shadow-[var(--shadow-float-val)] hover:bg-[var(--color-surface)] transition cursor-pointer"
         >
           <PanelLeftOpen size={16} />
           <span>Hostels ({visibleHostels.length})</span>
@@ -553,21 +553,21 @@ export const Explore: React.FC = () => {
       {/* ── 3. MOBILE TOP FLOATING SEARCH & CAMPUS STRIP (< lg) ───────────── */}
       <div className="lg:hidden absolute top-3 left-3 right-3 z-20 flex flex-col gap-2 pointer-events-none">
         <div className="flex items-center gap-2 pointer-events-auto">
-          <div className="flex-1 flex items-center gap-2.5 px-4 h-11 rounded-full bg-white/95 backdrop-blur-md shadow-[0_6px_22px_rgba(17,19,21,0.14)]">
-            <Search size={16} className="text-[#5f6368] shrink-0" />
+          <div className="flex-1 flex items-center gap-2.5 px-4 h-11 rounded-full bg-white/95 backdrop-blur-md shadow-[var(--shadow-float-val)]">
+            <Search size={16} className="text-[var(--color-text-secondary)] shrink-0" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search campus or hostel..."
-              className="w-full bg-transparent text-[14px] text-[#111315] placeholder-[#6b7280] outline-none"
+              className="w-full bg-transparent text-[14px] text-[var(--color-island-bg)] placeholder-[#6b7280] outline-none"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
                 aria-label="Clear search"
-                className="text-[#5f6368] p-1 cursor-pointer"
+                className="text-[var(--color-text-secondary)] p-1 cursor-pointer"
               >
                 <X size={14} />
               </button>
@@ -577,7 +577,7 @@ export const Explore: React.FC = () => {
           <GlassButton
             type="button"
             onClick={() => setIsMobileListOpen(true)}
-            className="h-11 px-4 rounded-full bg-[var(--color-button)] text-[var(--color-button-text)] text-[13px] font-semibold shadow-[0_6px_22px_rgba(17,19,21,0.2)] flex items-center gap-1.5 shrink-0 cursor-pointer whitespace-nowrap"
+            className="h-11 px-4 rounded-full bg-[var(--color-button)] text-[var(--color-button-text)] text-[13px] font-semibold shadow-[var(--shadow-float-val)] flex items-center gap-1.5 shrink-0 cursor-pointer whitespace-nowrap"
           >
             <List size={15} />
             <span className="tabular-nums">List ({visibleHostels.length})</span>
@@ -585,7 +585,7 @@ export const Explore: React.FC = () => {
         </div>
 
         {/* Mobile Unboxed Campus Selector Strip */}
-        <div className="pointer-events-auto overflow-x-auto scrollbar-hide rounded-2xl bg-white/90 backdrop-blur-md px-3.5 shadow-[0_4px_16px_rgba(17,19,21,0.08)]">
+        <div className="pointer-events-auto overflow-x-auto scrollbar-hide rounded-2xl bg-white/90 backdrop-blur-md px-3.5 shadow-[var(--shadow-float-val)]">
           <div className="flex items-center gap-5">
             {CAMPUS_OPTIONS.map((campus) => {
               const isActive = selectedCampus === campus.id;
@@ -596,8 +596,8 @@ export const Explore: React.FC = () => {
                   onClick={() => handleCampusChange(campus.id)}
                   className={`relative py-2.5 text-[14px] whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                     isActive
-                      ? 'text-[#111315] font-semibold'
-                      : 'text-[#5f6368] font-normal'
+                      ? 'text-[var(--color-island-bg)] font-semibold'
+                      : 'text-[var(--color-text-secondary)] font-normal'
                   }`}
                 >
                   <span>{campus.label}</span>
@@ -614,7 +614,7 @@ export const Explore: React.FC = () => {
       {/* ── 4. TOP-RIGHT / RIGHT-EDGE GOOGLE-STYLE MAP CONTROLS ────────────── */}
       <div className="absolute right-3 sm:right-4 top-28 lg:top-4 z-20 flex flex-col items-end gap-2">
         {/* Layer & Ring Toggles */}
-        <div className="flex items-center gap-1.5 p-1 rounded-full bg-white/95 backdrop-blur-md shadow-[0_6px_20px_rgba(17,19,21,0.14)]">
+        <div className="flex items-center gap-1.5 p-1 rounded-full bg-white/95 backdrop-blur-md shadow-[var(--shadow-float-val)]">
           <button
             type="button"
             onClick={() => setShowLandmarks((v) => !v)}
@@ -623,7 +623,7 @@ export const Explore: React.FC = () => {
             className={`h-9 px-3 rounded-full text-[12px] font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap ${
               showLandmarks
                 ? 'bg-[var(--color-button)] text-[var(--color-button-text)]'
-                : 'text-[#3c4043] hover:bg-[#f1f3f4]'
+                : 'text-[var(--color-text-primary)] hover:bg-[var(--color-surface-2)]'
             }`}
           >
             <Layers size={14} />
@@ -638,7 +638,7 @@ export const Explore: React.FC = () => {
             className={`h-9 px-3 rounded-full text-[12px] font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap ${
               basemap === 'satellite'
                 ? 'bg-[var(--color-button)] text-[var(--color-button-text)]'
-                : 'text-[#3c4043] hover:bg-[#f1f3f4]'
+                : 'text-[var(--color-text-primary)] hover:bg-[var(--color-surface-2)]'
             }`}
           >
             <Satellite size={14} />
@@ -653,7 +653,7 @@ export const Explore: React.FC = () => {
             className={`h-9 px-3 rounded-full text-[12px] font-semibold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap ${
               showWalkRings
                 ? 'bg-[var(--color-button)] text-[var(--color-button-text)]'
-                : 'text-[#3c4043] hover:bg-[#f1f3f4]'
+                : 'text-[var(--color-text-primary)] hover:bg-[var(--color-surface-2)]'
             }`}
           >
             <Footprints size={14} />
@@ -662,12 +662,12 @@ export const Explore: React.FC = () => {
         </div>
 
         {/* Compact Zoom Stack + Recenter */}
-        <div className="flex flex-col rounded-2xl bg-white/95 backdrop-blur-md shadow-[0_6px_20px_rgba(17,19,21,0.14)] overflow-hidden">
+        <div className="flex flex-col rounded-2xl bg-white/95 backdrop-blur-md shadow-[var(--shadow-float-val)] overflow-hidden">
           <button
             type="button"
             onClick={handleZoomIn}
             aria-label="Zoom in"
-            className="w-11 h-11 flex items-center justify-center text-[#3c4043] hover:bg-[#f1f3f4] transition cursor-pointer"
+            className="w-11 h-11 flex items-center justify-center text-[var(--color-text-primary)] hover:bg-[var(--color-surface-2)] transition cursor-pointer"
           >
             <Plus size={18} />
           </button>
@@ -676,7 +676,7 @@ export const Explore: React.FC = () => {
             type="button"
             onClick={handleZoomOut}
             aria-label="Zoom out"
-            className="w-11 h-11 flex items-center justify-center text-[#3c4043] hover:bg-[#f1f3f4] transition cursor-pointer"
+            className="w-11 h-11 flex items-center justify-center text-[var(--color-text-primary)] hover:bg-[var(--color-surface-2)] transition cursor-pointer"
           >
             <Minus size={18} />
           </button>
@@ -686,7 +686,7 @@ export const Explore: React.FC = () => {
             onClick={handleRecenter}
             aria-label="Recenter campus view"
             title="Recenter map"
-            className="w-11 h-11 flex items-center justify-center text-[#1a73e8] hover:bg-[#f1f3f4] transition cursor-pointer"
+            className="w-11 h-11 flex items-center justify-center text-[#1a73e8] hover:bg-[var(--color-surface-2)] transition cursor-pointer"
           >
             <LocateFixed size={17} />
           </button>
@@ -695,15 +695,15 @@ export const Explore: React.FC = () => {
 
       {/* ── 5. ACTIVE LANDMARK INFO PILL (IF CLICKED) ──────────────────────── */}
       {activeLandmark && (
-        <div className="hidden lg:flex items-center justify-between gap-3 absolute bottom-5 right-5 z-20 w-[330px] rounded-[24px] bg-white/96 backdrop-blur-xl p-4 shadow-[0_14px_38px_rgba(17,19,21,0.18)]">
+        <div className="hidden lg:flex items-center justify-between gap-3 absolute bottom-5 right-5 z-20 w-[330px] rounded-[var(--radius-xl)] bg-white/96 backdrop-blur-xl p-4 shadow-[var(--shadow-float-val)]">
           <div className="min-w-0">
-            <span className="text-[11px] font-semibold uppercase tracking-wide text-[#5f6368]">
+            <span className="text-[11px] font-semibold uppercase tracking-wide text-[var(--color-text-secondary)]">
               {activeLandmark.category}
             </span>
-            <h3 className="text-[15px] font-semibold text-[#111315] truncate">
+            <h3 className="text-[15px] font-semibold text-[var(--color-island-bg)] truncate">
               {activeLandmark.name}
             </h3>
-            <p className="text-[12px] text-[#5f6368] truncate">
+            <p className="text-[12px] text-[var(--color-text-secondary)] truncate">
               {activeLandmark.subtitle}
             </p>
           </div>
@@ -711,7 +711,7 @@ export const Explore: React.FC = () => {
             type="button"
             onClick={() => setActiveLandmark(null)}
             aria-label="Close landmark info"
-            className="w-8 h-8 rounded-full bg-[#f1f3f4] text-[#111315] flex items-center justify-center shrink-0 cursor-pointer"
+            className="w-8 h-8 rounded-full bg-[var(--color-surface-2)] text-[var(--color-island-bg)] flex items-center justify-center shrink-0 cursor-pointer"
           >
             <X size={15} />
           </button>
@@ -720,7 +720,7 @@ export const Explore: React.FC = () => {
 
       {/* ── 6. DESKTOP BOTTOM-RIGHT SPOTLIGHT CARD (CLEARS NAV DOCK) ────────── */}
       {!activeLandmark && selectedHostel && (
-        <div className="hidden lg:flex items-center justify-between gap-3 absolute bottom-5 right-5 z-20 w-[336px] rounded-[20px] bg-[var(--color-surface)]/97 backdrop-blur-xl p-3.5 shadow-[var(--shadow-float-val)]">
+        <div className="hidden lg:flex items-center justify-between gap-3 absolute bottom-5 right-5 z-20 w-[336px] rounded-[var(--radius-card)] bg-[var(--color-surface)]/97 backdrop-blur-xl p-3.5 shadow-[var(--shadow-float-val)]">
           <div className="flex items-center gap-3 min-w-0">
             <img
               src={selectedHostel.img}
@@ -763,15 +763,15 @@ export const Explore: React.FC = () => {
       {/* ── 7. MOBILE BOTTOM PEEK CARD (SITS CLEANLY ABOVE NAV DOCK) ────────── */}
       {activeLandmark ? (
         <div className="lg:hidden absolute bottom-[88px] left-3 right-3 z-20">
-          <div className="rounded-[24px] bg-white/96 backdrop-blur-xl p-4 shadow-[0_14px_36px_rgba(17,19,21,0.2)] flex items-center justify-between gap-3">
+          <div className="rounded-[var(--radius-xl)] bg-white/96 backdrop-blur-xl p-4 shadow-[0_14px_36px_rgba(17,19,21,0.2)] flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <span className="text-[11px] font-semibold uppercase tracking-wide text-[#5f6368]">
+              <span className="text-[11px] font-semibold uppercase tracking-wide text-[var(--color-text-secondary)]">
                 {activeLandmark.category}
               </span>
-              <h4 className="text-[15px] font-semibold text-[#111315] truncate">
+              <h4 className="text-[15px] font-semibold text-[var(--color-island-bg)] truncate">
                 {activeLandmark.name}
               </h4>
-              <p className="text-[12px] text-[#5f6368] truncate">
+              <p className="text-[12px] text-[var(--color-text-secondary)] truncate">
                 {activeLandmark.subtitle}
               </p>
             </div>
@@ -779,7 +779,7 @@ export const Explore: React.FC = () => {
               type="button"
               onClick={() => setActiveLandmark(null)}
               aria-label="Close landmark info"
-              className="w-10 h-10 rounded-full bg-[#f1f3f4] text-[#111315] flex items-center justify-center shrink-0 cursor-pointer"
+              className="w-10 h-10 rounded-full bg-[var(--color-surface-2)] text-[var(--color-island-bg)] flex items-center justify-center shrink-0 cursor-pointer"
             >
               <X size={16} />
             </button>
@@ -787,7 +787,7 @@ export const Explore: React.FC = () => {
         </div>
       ) : selectedHostel ? (
         <div className="lg:hidden absolute bottom-[88px] left-3 right-3 z-20">
-          <div className="rounded-[20px] bg-[var(--color-surface)]/97 backdrop-blur-xl p-3.5 shadow-[var(--shadow-float-val)] flex items-center justify-between gap-2.5">
+          <div className="rounded-[var(--radius-card)] bg-[var(--color-surface)]/97 backdrop-blur-xl p-3.5 shadow-[var(--shadow-float-val)] flex items-center justify-between gap-2.5">
             {visibleHostels.length > 1 && (
               <button
                 type="button"
@@ -882,7 +882,7 @@ export const Explore: React.FC = () => {
                       handleSelectHostel(property, 16);
                       setIsMobileListOpen(false);
                     }}
-                    className={`p-3 rounded-[20px] flex gap-3 cursor-pointer ${
+                    className={`p-3 rounded-[var(--radius-card)] flex gap-3 cursor-pointer ${
                       isSelected
                         ? 'bg-[var(--color-accent-muted)] text-[var(--color-text-primary)]'
                         : 'bg-[var(--color-surface-2)] text-[var(--color-text-primary)]'

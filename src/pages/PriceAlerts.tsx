@@ -31,17 +31,17 @@ export const PriceAlerts: React.FC = () => {
       <div className="w-full pb-20">
         <div className="max-w-screen-md mx-auto w-full px-5 py-6">
           <div className="text-center mb-8">
-            <div className="w-16 h-16 bg-teal-light text-teal-600 rounded-[20px] flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-teal-light text-teal-600 rounded-[var(--radius-card)] flex items-center justify-center mx-auto mb-4">
               <Bell size={32} />
           </div>
-          <h2 className="text-[1.2rem] font-semibold text-text-primary mb-2">Never Miss a Drop</h2>
-          <p className="text-[0.9rem] text-text-muted">Set up alerts to get notified instantly when the perfect room hits your dream price.</p>
+          <h2 className="text-[20px] font-semibold text-text-primary mb-2">Never Miss a Drop</h2>
+          <p className="text-[14px] text-text-muted">Set up alerts to get notified instantly when the perfect room hits your dream price.</p>
         </div>
 
         <div className="flex justify-between items-center mb-4">
-          <h3 className="font-bold text-text-primary text-[1.1rem]">Your Alerts</h3>
+          <h3 className="font-bold text-text-primary text-[17px]">Your Alerts</h3>
           <button 
-             className="text-teal-600 font-bold text-[0.8rem] flex items-center gap-1 active:opacity-70"
+             className="text-teal-600 font-bold text-[13px] flex items-center gap-1 active:opacity-70"
              onClick={() => setIsAdding(!isAdding)}
           >
             <Plus size={16} /> New Alert
@@ -49,21 +49,21 @@ export const PriceAlerts: React.FC = () => {
         </div>
 
         {isAdding && (
-          <div className="bg-card-bg rounded-[18px] border border-teal-200 p-4 mb-4 shadow-sm animate-in fade-in slide-in-from-top-2">
+          <div className="bg-card-bg rounded-[var(--radius-card)] border border-teal-200 p-4 mb-4 shadow-sm animate-in fade-in slide-in-from-top-2">
               <div className="flex flex-col gap-3">
               <input 
                  id="new-alert-area"
                  type="text" 
                  placeholder="Area/Property (e.g., East Legon)" 
-                 className="w-full bg-app-bg border border-border-subtle rounded-xl px-3 py-2 text-[0.85rem] outline-none focus:border-teal" 
+                 className="w-full bg-app-bg border border-border-subtle rounded-xl px-3 py-2 text-[14px] outline-none focus:border-teal" 
               />
               <div className="flex items-center gap-2">
-                <span className="text-[0.85rem] font-semibold text-text-muted">Max: GH₵</span>
+                <span className="text-[14px] font-semibold text-text-muted">Max: GH₵</span>
                 <input 
                   id="new-alert-price"
                   type="number" 
                   placeholder="3500" 
-                  className="w-full max-w-[100px] bg-app-bg border border-border-subtle rounded-xl px-3 py-2 text-[0.85rem] outline-none focus:border-teal" 
+                  className="w-full max-w-[100px] bg-app-bg border border-border-subtle rounded-xl px-3 py-2 text-[14px] outline-none focus:border-teal" 
                 />
               </div>
               <button 
@@ -94,7 +94,7 @@ export const PriceAlerts: React.FC = () => {
                   }
 
                 }}
-                className="bg-teal text-white font-bold py-2.5 rounded-xl shadow-sm mt-2 text-[0.85rem] active:scale-[0.98]"
+                className="bg-teal text-white font-bold py-2.5 rounded-xl shadow-sm mt-2 text-[14px] active:scale-[0.98]"
               >
                 Save Alert
               </button>
@@ -104,15 +104,15 @@ export const PriceAlerts: React.FC = () => {
 
         <div className="flex flex-col gap-3">
           {alerts.map((alert) => (
-            <div key={alert.id} className="bg-card-bg rounded-[18px] p-4 border-transparent border shadow-sm flex items-center justify-between">
+            <div key={alert.id} className="bg-card-bg rounded-[var(--radius-card)] p-4 border-transparent border shadow-sm flex items-center justify-between">
               <div>
-                <strong className="block text-[1rem] font-bold text-text-primary mb-0.5">{alert.loc}</strong>
-                <span className="text-[0.8rem] text-text-muted font-medium">Under GH₵{alert.maxPrice.toLocaleString()} / sem</span>
+                <strong className="block text-[16px] font-bold text-text-primary mb-0.5">{alert.loc}</strong>
+                <span className="text-[13px] text-text-muted font-medium">Under GH₵{alert.maxPrice.toLocaleString()} / sem</span>
               </div>
               
               <button 
                 onClick={() => handleToggle(alert.id)}
-                className={`w-[50px] h-[30px] rounded-full relative transition-colors duration-300 ${alert.active ? 'bg-teal' : 'bg-slate-200'}`}
+                className={`w-[50px] h-[30px] rounded-full relative transition-colors duration-300 ${alert.active ? 'bg-teal' : 'bg-[var(--color-surface-hover)]'}`}
               >
                 <div className={`w-[22px] h-[22px] bg-[var(--color-surface)] rounded-full absolute top-[4px] shadow-sm transition-all duration-300 flex items-center justify-center ${alert.active ? 'left-[24px]' : 'left-[4px]'}`}>
                   {alert.active && <Check size={12} className="text-teal" />}

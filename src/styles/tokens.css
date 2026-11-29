@@ -85,10 +85,22 @@
   --shadow-float-val:       0 12px 32px rgba(20, 24, 26, 0.12);
 
   /* ── Shape ─────────────────────────────────────────────────────────────── */
-  --radius-card:            16px;
-  --radius-input:           12px;
+  --radius-sm:              8px;   /* tags, small thumbnails          */
+  --radius-input:           12px;  /* inputs, inner tiles, buttons    */
+  --radius-card:            16px;  /* every card                      */
+  --radius-xl:              24px;  /* hero cards, modals, sheets      */
   --radius-pill:            999px;
+
+  /* ── Spacing scale (4px base): 4 8 12 16 24 32 48 ─────────────────────── */
+  --page-gutter:            16px;  /* horizontal page padding, grows with breakpoint */
+  --section-gap:            24px;  /* vertical gap between page sections */
+  --card-pad:               16px;
+  --control-h:              48px;  /* inputs + primary buttons        */
+  --control-h-sm:           40px;  /* small buttons, icon buttons     */
 }
+
+@media (min-width: 640px)  { :root { --page-gutter: 24px; } }
+@media (min-width: 1024px) { :root { --page-gutter: 32px; } }
 
 [data-theme="dark"] {
   --color-bg:               #0e1211;

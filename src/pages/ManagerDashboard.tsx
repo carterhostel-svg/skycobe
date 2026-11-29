@@ -392,7 +392,7 @@ export const ManagerDashboard: React.FC = () => {
       {/* Sidebar */}
       <div className={`fixed md:relative flex flex-col z-50 h-full bg-[var(--color-surface)] border-r border-[var(--color-border)] w-[260px] shrink-0 transform transition-transform duration-300 ${isSidebarOpen ? "translate-x-0" : "-translate-x-full"} md:translate-x-0`}>
         <div className="flex items-center justify-between p-4 border-b border-[var(--color-border)] shrink-0 h-[60px]">
-          <span className="text-[1.2rem] font-semibold tracking-tight text-[var(--color-text-primary)]">Property Portal</span>
+          <span className="text-[20px] font-semibold tracking-tight text-[var(--color-text-primary)]">Property Portal</span>
           <button className="text-text-muted md:hidden" onClick={() => setSidebarOpen(false)}><X size={24} /></button>
         </div>
         <div className="flex flex-col p-4 gap-2">
@@ -434,7 +434,7 @@ export const ManagerDashboard: React.FC = () => {
 };
 
 const NavItem = ({ icon, label, active, onClick }: { icon: React.ReactNode; label: string; active: boolean; onClick: () => void }) => (
-  <button onClick={onClick} className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-colors font-semibold text-[0.9rem] ${active ? "bg-[var(--color-button)] text-white shadow-sm" : "text-text-muted hover:bg-slate-800/50 hover:text-text-primary"}`}>
+  <button onClick={onClick} className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-colors font-semibold text-[14px] ${active ? "bg-[var(--color-button)] text-white shadow-sm" : "text-text-muted hover:bg-slate-800/50 hover:text-text-primary"}`}>
     {icon} {label}
   </button>
 );
@@ -450,7 +450,7 @@ const Overview = ({ onAddNew, onEdit, onDelete, properties }: { onAddNew: () => 
         <h1 className=" text-3xl font-bold tracking-tight text-[var(--color-text-primary)]">Overview</h1>
         <p className="text-sm font-normal text-[var(--color-text-secondary)] mt-1">Manage your properties and track performance.</p>
       </div>
-      <button onClick={onAddNew} className="bg-[var(--color-button)] text-white font-bold px-5 py-2.5 rounded-xl shadow-sm hover:bg-[var(--color-button)]/90 active:scale-95 transition-all flex items-center gap-2 justify-center w-full">
+      <button onClick={onAddNew} className="sk-btn sk-btn-sm">
         <Plus size={18} /> New Listing
       </button>
     </div>
@@ -670,7 +670,7 @@ const CreateEditListing = ({ onBack, onSave, initialData }: { onBack: () => void
   return (
     <div className="p-6 flex flex-col gap-6 w-full mx-auto pb-20">
       <div className="flex items-center gap-3 mb-2">
-        <button onClick={onBack} className="text-text-muted hover:text-slate-900"><ChevronLeft size={20} /></button>
+        <button onClick={onBack} className="text-text-muted hover:text-[var(--color-text-primary)]"><ChevronLeft size={20} /></button>
         <h1 className=" text-3xl font-bold tracking-tight text-[var(--color-text-primary)]">Add New Listing</h1>
       </div>
 
@@ -708,7 +708,7 @@ const CreateEditListing = ({ onBack, onSave, initialData }: { onBack: () => void
                   placeholder="e.g. GM-132-4567"
                   required
                 />
-                <button type="button" onClick={handleVerifyGPS} disabled={isVerifying || !formData.ghanaPostGPS} className="bg-slate-800 text-slate-900 font-bold px-4 rounded-xl text-sm whitespace-nowrap active:scale-95 disabled:opacity-50">
+                <button type="button" onClick={handleVerifyGPS} disabled={isVerifying || !formData.ghanaPostGPS} className="bg-slate-800 text-[var(--color-text-primary)] font-bold px-4 rounded-xl text-sm whitespace-nowrap active:scale-95 disabled:opacity-50">
                   {isVerifying ? "Verifying…" : "Verify"}
                 </button>
               </div>
@@ -800,7 +800,7 @@ const CreateEditListing = ({ onBack, onSave, initialData }: { onBack: () => void
                   </div>
                   <div className="flex flex-col gap-1.5">
                     <label className="text-sm font-normal text-[var(--color-text-secondary)]">Room Image *</label>
-                    <div className="relative border-2 border-dashed border-[var(--color-accent)]-light bg-[var(--color-surface)] rounded-xl h-24 flex flex-col items-center justify-center text-text-muted gap-1 cursor-pointer hover:bg-slate-50 transition-colors overflow-hidden">
+                    <div className="relative border-2 border-dashed border-[var(--color-accent)]-light bg-[var(--color-surface)] rounded-xl h-24 flex flex-col items-center justify-center text-text-muted gap-1 cursor-pointer hover:bg-[var(--color-surface-2)] transition-colors overflow-hidden">
                       {room.imageUrlPreview ? <img src={room.imageUrlPreview} alt="Room" className="w-full h-full object-cover" /> : <><UploadCloud size={18} className="text-[var(--color-accent)]" /><span className="text-xs">Upload Room Image</span></>}
                       <input type="file" accept="image/*" title="Room Image" className="absolute inset-0 opacity-0 cursor-pointer" onChange={(e) => { if (e.target.files?.[0]) { const f = e.target.files[0]; const nr = [...formData.roomTypes!]; nr[index].imageFile = f; nr[index].imageUrlPreview = URL.createObjectURL(f); setFormData({ ...formData, roomTypes: nr }); } }} />
                     </div>
@@ -820,14 +820,14 @@ const CreateEditListing = ({ onBack, onSave, initialData }: { onBack: () => void
             <h2 className="text-xl font-semibold text-[var(--color-text-primary)] mb-2">Media Uploads</h2>
             <div className="flex flex-col gap-1.5">
               <label className="text-base font-medium text-[var(--color-text-primary)]">Compound Image *</label>
-              <div className="relative border-2 border-dashed border-[var(--color-accent)]-light bg-[var(--color-surface)] rounded-xl h-32 flex flex-col items-center justify-center text-text-muted gap-2 cursor-pointer hover:bg-slate-50 transition-colors overflow-hidden">
+              <div className="relative border-2 border-dashed border-[var(--color-accent)]-light bg-[var(--color-surface)] rounded-xl h-32 flex flex-col items-center justify-center text-text-muted gap-2 cursor-pointer hover:bg-[var(--color-surface-2)] transition-colors overflow-hidden">
                 {formData.compoundImagePreview ? <img src={formData.compoundImagePreview} alt="Compound" className="w-full h-full object-cover" /> : <><UploadCloud size={24} className="text-[var(--color-accent)]" /><span className="text-sm">Upload Compound Image</span></>}
                 <input type="file" accept="image/*" title="Compound Image" required className="absolute inset-0 opacity-0 cursor-pointer" onChange={(e) => { if (e.target.files?.[0]) { const f = e.target.files[0]; setFormData({ ...formData, compoundImageFile: f, compoundImagePreview: URL.createObjectURL(f) }); } }} />
               </div>
             </div>
             <div className="flex flex-col gap-1.5 mt-2">
               <label className="text-base font-medium text-[var(--color-text-primary)]">360 Virtual Tour Image (Optional)</label>
-              <div className="relative border-2 border-dashed border-[var(--color-accent)]-light bg-[var(--color-surface)] rounded-xl h-32 flex flex-col items-center justify-center text-text-muted gap-2 cursor-pointer hover:bg-slate-50 transition-colors overflow-hidden">
+              <div className="relative border-2 border-dashed border-[var(--color-accent)]-light bg-[var(--color-surface)] rounded-xl h-32 flex flex-col items-center justify-center text-text-muted gap-2 cursor-pointer hover:bg-[var(--color-surface-2)] transition-colors overflow-hidden">
                 {formData.image360Preview ? <img src={formData.image360Preview} alt="360 Tour" className="w-full h-full object-cover" /> : <><UploadCloud size={24} className="text-[var(--color-accent)]" /><span className="text-sm">Upload 360 Panorama</span></>}
                 <input type="file" accept="image/*" title="360 Image" className="absolute inset-0 opacity-0 cursor-pointer" onChange={(e) => { if (e.target.files?.[0]) { const f = e.target.files[0]; setFormData({ ...formData, image360File: f, image360Preview: URL.createObjectURL(f) }); } }} />
               </div>
@@ -867,9 +867,9 @@ const CreateEditListing = ({ onBack, onSave, initialData }: { onBack: () => void
             {step === 1 ? "Cancel" : "Back"}
           </button>
           {step < 4 ? (
-            <button type="button" onClick={handleNext} className="bg-[var(--color-button)] text-white font-bold px-8 py-2.5 rounded-xl shadow-sm hover:bg-[var(--color-button)]/90 active:scale-95 transition-all">Next</button>
+            <button type="button" onClick={handleNext} className="sk-btn sk-btn-sm">Next</button>
           ) : (
-            <button type="submit" className="bg-[var(--color-button)] text-white font-bold px-8 py-2.5 rounded-xl shadow-sm hover:bg-[var(--color-button-hover)] active:scale-95 transition-all flex items-center gap-2">
+            <button type="submit" className="sk-btn sk-btn-sm">
               Publish <CheckCircle2 size={16} />
             </button>
           )}

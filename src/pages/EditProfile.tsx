@@ -207,7 +207,7 @@ export const EditProfile: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setPhotoModalState({ isOpen: true, type: 'cover' })}
-                className="absolute top-3 right-3 h-9 px-3.5 bg-white/95 text-[#1f2327] rounded-full flex items-center gap-1.5 shadow-sm hover:bg-white transition-colors cursor-pointer text-[13px] font-semibold"
+                className="absolute top-3 right-3 h-9 px-3.5 bg-white/95 text-[var(--color-text-primary)] rounded-full flex items-center gap-1.5 shadow-sm hover:bg-[var(--color-surface)] transition-colors cursor-pointer text-[13px] font-semibold"
               >
                 <Camera size={15} />
                 Change cover

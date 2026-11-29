@@ -64,9 +64,9 @@ const PropertyRow = ({ title, data, seeAllLink, savedProperties, toggleSave, set
   if (!data || data.length === 0) return null;
 
   return (
-    <div className="mt-4 mb-2 max-w-screen-2xl mx-auto w-full flex flex-col px-4 sm:px-6 lg:px-8">
+    <div className="mt-4 mb-2 max-w-screen-2xl mx-auto w-full flex flex-col px-[var(--page-gutter)]">
       <div className="flex justify-between items-center py-4 pb-4">
-        <h2 className="text-[1.05rem] sm:text-[1.2rem] font-semibold tracking-tight text-[var(--color-heading)] leading-tight">{title}</h2>
+        <h2 className="text-[17px] sm:text-[20px] font-semibold tracking-tight text-[var(--color-heading)] leading-tight">{title}</h2>
         <span 
           onClick={() => navigate(seeAllLink)} 
           className="text-sm font-semibold text-[var(--color-accent)] cursor-pointer tracking-tight hover:text-[var(--color-accent-hover)] transition-colors flex items-center gap-1"
@@ -81,7 +81,7 @@ const PropertyRow = ({ title, data, seeAllLink, savedProperties, toggleSave, set
         {!isMobile && canScroll && scrolled && (
           <button 
             onClick={handlePrev}
-            className="absolute -left-3 lg:-left-5 top-[40%] -translate-y-1/2 z-20 bg-card-bg/95 backdrop-blur-md text-text-primary shadow-[0_4px_16px_rgba(0,0,0,0.15)] rounded-full w-10 h-10 flex items-center justify-center border border-border-subtle hover:scale-110 hover:bg-[var(--color-button)] hover:text-white transition-all cursor-pointer"
+            className="absolute -left-3 lg:-left-5 top-[40%] -translate-y-1/2 z-20 bg-card-bg/95 backdrop-blur-md text-text-primary shadow-[var(--shadow-float-val)] rounded-full w-10 h-10 flex items-center justify-center border border-border-subtle hover:scale-110 hover:bg-[var(--color-button)] hover:text-white transition-all cursor-pointer"
           >
             <ChevronLeft size={22} />
           </button>
@@ -91,7 +91,7 @@ const PropertyRow = ({ title, data, seeAllLink, savedProperties, toggleSave, set
         {!isMobile && canScroll && !scrolled && (
           <button 
             onClick={handleNext}
-            className="absolute -right-3 lg:-right-5 top-[40%] -translate-y-1/2 z-20 bg-card-bg/95 backdrop-blur-md text-text-primary shadow-[0_4px_16px_rgba(0,0,0,0.15)] rounded-full w-10 h-10 flex items-center justify-center border border-border-subtle hover:scale-110 hover:bg-[var(--color-button)] hover:text-white transition-all cursor-pointer"
+            className="absolute -right-3 lg:-right-5 top-[40%] -translate-y-1/2 z-20 bg-card-bg/95 backdrop-blur-md text-text-primary shadow-[var(--shadow-float-val)] rounded-full w-10 h-10 flex items-center justify-center border border-border-subtle hover:scale-110 hover:bg-[var(--color-button)] hover:text-white transition-all cursor-pointer"
           >
             <ChevronRight size={22} />
           </button>
@@ -191,7 +191,7 @@ export const DesktopHome: React.FC = () => {
       {activeTab === 'all' && (
         <>
           {/* SEARCH BAR UNDER HEADER */}
-          <div className="px-4 sm:px-6 lg:px-8 relative z-10 mb-4 mt-6 max-w-4xl mx-auto w-full">
+          <div className="px-[var(--page-gutter)] relative z-10 mb-4 mt-6 max-w-4xl mx-auto w-full">
             <button 
               onClick={() => navigate("/explore")}
               className="w-full bg-card-bg rounded-2xl p-4 flex items-center gap-3 shadow-sm border border-border-subtle transition-all hover:shadow-md hover:border-[var(--color-accent-muted)] text-left group"
@@ -202,12 +202,12 @@ export const DesktopHome: React.FC = () => {
           </div>
 
           {/* FILTER CHIPS */}
-          <div className="flex gap-2 overflow-x-auto hide-scrollbar px-4 sm:px-6 lg:px-8 pb-2 pt-4 max-w-screen-2xl mx-auto w-full">
+          <div className="flex gap-2 overflow-x-auto hide-scrollbar px-[var(--page-gutter)] pb-2 pt-4 max-w-screen-2xl mx-auto w-full">
             {FILTERS.map((f) => (
               <button
                 key={f.id}
                 onClick={() => setActiveFilter(f.id)}
-                className={`flex flex-row items-center gap-1.5 shrink-0 px-4 py-2.5 rounded-full text-[0.85rem] font-medium transition-all border ${
+                className={`flex flex-row items-center gap-1.5 shrink-0 px-4 py-2.5 rounded-full text-[14px] font-medium transition-all border ${
                   activeFilter === f.id 
                     ? 'bg-[var(--color-button)] text-white border-transparent shadow-[var(--shadow-button)]' 
                     : 'bg-card-bg text-text-secondary border-border-subtle hover:bg-[var(--color-surface-hover)] hover:text-text-primary'
@@ -252,9 +252,9 @@ export const DesktopHome: React.FC = () => {
           />
 
           {/* QUICK ACTIONS */}
-          <div className="mt-2 text-text-primary px-4 sm:px-6 lg:px-8 max-w-screen-2xl mx-auto w-full pb-4">
+          <div className="mt-2 text-text-primary px-[var(--page-gutter)] max-w-screen-2xl mx-auto w-full pb-4">
             <div className="flex justify-between items-center py-4 pb-3">
-              <h2 className="text-[1.05rem] sm:text-[1.2rem] font-semibold tracking-tight text-[var(--color-heading)] leading-tight">Quick Actions</h2>
+              <h2 className="text-[17px] sm:text-[20px] font-semibold tracking-tight text-[var(--color-heading)] leading-tight">Quick Actions</h2>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
               <div className="modern-card" onClick={() => navigate("/virtual-tour")}>
@@ -285,12 +285,12 @@ export const DesktopHome: React.FC = () => {
 
           {/* FEATURED CAROUSEL */}
           <div className="mt-2 max-w-screen-2xl mx-auto w-full">
-            <div className="flex justify-between items-center px-4 sm:px-6 lg:px-8 py-4 pb-3">
-              <h2 className="text-[1.05rem] sm:text-[1.2rem] font-semibold tracking-tight text-[var(--color-heading)] leading-tight">Featured Picks</h2>
+            <div className="flex justify-between items-center px-[var(--page-gutter)] py-4 pb-3">
+              <h2 className="text-[17px] sm:text-[20px] font-semibold tracking-tight text-[var(--color-heading)] leading-tight">Featured Picks</h2>
               <span onClick={() => navigate('/see-all/featured')} className="text-sm font-semibold text-[var(--color-accent)] cursor-pointer tracking-tight hover:text-[var(--color-accent-hover)] transition-colors">See all →</span>
             </div>
             
-            <div className="px-4 sm:px-6 lg:px-8">
+            <div className="px-[var(--page-gutter)]">
               <div 
                 className="flex gap-3 sm:gap-4 overflow-x-auto hide-scrollbar scroll-smooth pb-4 snap-x snap-mandatory items-stretch" 
                 ref={trackRef} 

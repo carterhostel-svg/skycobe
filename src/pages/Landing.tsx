@@ -168,7 +168,7 @@ export function Landing() {
         <div className="w-full max-w-[400px] mx-auto pointer-events-auto">
           <button
             onClick={() => navigate('/signup')}
-            className="w-full py-4 rounded-[14px] bg-white text-black font-bold text-[16px] shadow-[0_4px_24px_rgba(255,255,255,0.2)] active:scale-[0.98] transition-transform"
+            className="w-full py-4 rounded-[var(--radius-input)] bg-white text-black font-bold text-[16px] shadow-[var(--shadow-float-val)] active:scale-[0.98] transition-transform"
           >
             Get Started
           </button>

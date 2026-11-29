@@ -129,7 +129,7 @@ export const CampusGuide: React.FC = () => {
     <div className="w-full flex-1 flex flex-col bg-[var(--color-bg)] font-sans">
       {/* Header Bar */}
       <div className="border-b border-[var(--color-border)] bg-[var(--color-surface)] sticky top-16 z-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+        <div className="max-w-7xl mx-auto px-[var(--page-gutter)] py-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
@@ -185,7 +185,7 @@ export const CampusGuide: React.FC = () => {
       </div>
 
       {/* Main Dual-Pane Content */}
-      <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 flex-1 flex flex-col lg:flex-row gap-6">
+      <div className="max-w-7xl mx-auto w-full px-[var(--page-gutter)] py-6 flex-1 flex flex-col lg:flex-row gap-6">
         {/* Left Column: Landmark List */}
         <div className="w-full lg:w-[420px] shrink-0 flex flex-col gap-3">
           <div className="flex items-center justify-between text-xs font-semibold text-[var(--color-text-secondary)] px-1">
@@ -217,7 +217,7 @@ export const CampusGuide: React.FC = () => {
                           ? 'bg-amber-50 text-amber-700'
                           : landmark.category === 'fitness'
                           ? 'bg-blue-50 text-blue-700'
-                          : 'bg-slate-100 text-slate-700'
+                          : 'bg-[var(--color-surface-2)] text-[var(--color-text-primary)]'
                       }`}
                     >
                       <Icon size={18} />
@@ -248,7 +248,7 @@ export const CampusGuide: React.FC = () => {
                         {landmark.highlights.map((h, idx) => (
                           <span
                             key={idx}
-                            className="text-[10px] bg-[var(--color-bg)] border border-[var(--color-border)] px-1.5 py-0.5 rounded text-[var(--color-text-secondary)] font-medium"
+                            className="text-[11px] bg-[var(--color-bg)] border border-[var(--color-border)] px-1.5 py-0.5 rounded text-[var(--color-text-secondary)] font-medium"
                           >
                             {h}
                           </span>
@@ -264,7 +264,7 @@ export const CampusGuide: React.FC = () => {
 
         {/* Right Column: Live Campus Map & Focused Detail */}
         <div className="flex-1 flex flex-col gap-4 min-h-[500px]">
-          <div className="flex-1 rounded-2xl overflow-hidden border border-[var(--color-border)] shadow-sm bg-slate-100 relative min-h-[420px]">
+          <div className="flex-1 rounded-2xl overflow-hidden border border-[var(--color-border)] shadow-sm bg-[var(--color-surface-2)] relative min-h-[420px]">
             <MapContainer
               center={selectedLandmark ? [selectedLandmark.lat, selectedLandmark.lng] : [5.65083, -0.18694]}
               zoom={15}
@@ -287,9 +287,9 @@ export const CampusGuide: React.FC = () => {
                 >
                   <Popup>
                     <div className="p-1 font-sans">
-                      <strong className="text-xs font-bold text-slate-900 block">{landmark.name}</strong>
-                      <p className="text-[11px] text-slate-600 mt-0.5">{landmark.desc}</p>
-                      <span className="text-[10px] text-teal-700 font-bold block mt-1">~{landmark.walkMinutes} min walk from residences</span>
+                      <strong className="text-xs font-bold text-[var(--color-text-primary)] block">{landmark.name}</strong>
+                      <p className="text-[11px] text-[var(--color-text-secondary)] mt-0.5">{landmark.desc}</p>
+                      <span className="text-[11px] text-teal-700 font-bold block mt-1">~{landmark.walkMinutes} min walk from residences</span>
                     </div>
                   </Popup>
                 </Marker>
@@ -301,7 +301,7 @@ export const CampusGuide: React.FC = () => {
           {selectedLandmark && (
             <div className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-accent)]">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--color-accent)]">
                   Selected Hotspot
                 </span>
                 <h4 className="text-base font-bold text-[var(--color-heading)] mt-0.5">

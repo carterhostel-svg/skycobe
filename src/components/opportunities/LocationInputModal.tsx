@@ -37,7 +37,7 @@ export const LocationInputModal: React.FC<LocationInputModalProps> = ({ onSave, 
 
   return (
     <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-card-bg w-full max-w-sm rounded-[24px] overflow-hidden shadow-float animate-in fade-in zoom-in-95 duration-200">
+      <div className="bg-card-bg w-full max-w-sm rounded-[var(--radius-xl)] overflow-hidden shadow-float animate-in fade-in zoom-in-95 duration-200">
         <div className="p-6 relative">
           <button 
             onClick={onDismiss}
@@ -51,7 +51,7 @@ export const LocationInputModal: React.FC<LocationInputModalProps> = ({ onSave, 
           </div>
           
           <h2 className="text-xl font-bold text-text-primary tracking-tight mb-2">Where are you located?</h2>
-          <p className="text-[0.85rem] text-text-muted mb-6 leading-relaxed">
+          <p className="text-[14px] text-text-muted mb-6 leading-relaxed">
             Enter your Ghana Post GPS address or community name to find relevant companies near you. 
             <span className="block mt-1 opacity-80 italic">Used only to find nearby companies. Stored on your device.</span>
           </p>
@@ -67,10 +67,10 @@ export const LocationInputModal: React.FC<LocationInputModalProps> = ({ onSave, 
                   setError('');
                 }}
                 placeholder="e.g. GM-123-1234 or Madina" 
-                className="w-full pl-11 pr-4 py-3.5 bg-app-bg border border-border-subtle rounded-xl text-[0.95rem] font-medium placeholder:text-text-muted focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all"
+                className="w-full pl-11 pr-4 py-3.5 bg-app-bg border border-border-subtle rounded-xl text-[15px] font-medium placeholder:text-text-muted focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all"
               />
             </div>
-            {error && <p className="text-red-500 text-[0.75rem] font-medium ml-1 mb-2">{error}</p>}
+            {error && <p className="text-red-500 text-[12px] font-medium ml-1 mb-2">{error}</p>}
             
             <button 
               type="submit"

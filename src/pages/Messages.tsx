@@ -141,7 +141,7 @@ export const Messages: React.FC = () => {
     <div className="w-full flex-1 flex flex-col bg-[var(--color-bg)] font-sans">
       {/* Top Header */}
       <div className="border-b border-[var(--color-border)] bg-[var(--color-surface)] sticky top-16 z-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+        <div className="max-w-7xl mx-auto px-[var(--page-gutter)] py-5">
           <div className="flex items-center justify-between">
             <div>
               <span className="text-[11px] font-semibold tracking-wider uppercase text-[var(--color-accent)]">
@@ -161,13 +161,13 @@ export const Messages: React.FC = () => {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 flex-1 flex flex-col md:flex-row gap-6">
+      <div className="max-w-7xl mx-auto w-full px-[var(--page-gutter)] py-6 flex-1 flex flex-col md:flex-row gap-6">
         {/* Left Column: Thread List */}
         <div className="w-full md:w-[340px] lg:w-[380px] shrink-0 bg-[var(--color-surface)] rounded-2xl border border-[var(--color-border)] shadow-xs flex flex-col overflow-hidden h-[620px]">
           <div className="p-4 border-b border-[var(--color-border)]">
             <div className="relative">
               <Search
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-text-secondary)]"
                 size={16}
               />
               <input
@@ -175,7 +175,7 @@ export const Messages: React.FC = () => {
                 placeholder="Search conversations..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 bg-[var(--color-bg)] border border-[var(--color-border)] rounded-lg text-xs font-medium focus:outline-none focus:border-[var(--color-accent)] text-[var(--color-text-primary)] placeholder:text-slate-400"
+                className="w-full pl-9 pr-4 py-2 bg-[var(--color-bg)] border border-[var(--color-border)] rounded-lg text-xs font-medium focus:outline-none focus:border-[var(--color-accent)] text-[var(--color-text-primary)] placeholder:text-[var(--color-text-secondary)]"
               />
             </div>
           </div>
@@ -195,7 +195,7 @@ export const Messages: React.FC = () => {
                   className={`p-4 flex gap-3 items-center cursor-pointer transition-colors ${
                     isActive
                       ? 'bg-teal-50/50 border-l-4 border-l-[var(--color-accent)]'
-                      : 'hover:bg-slate-50 border-l-4 border-l-transparent'
+                      : 'hover:bg-[var(--color-surface-2)] border-l-4 border-l-transparent'
                   }`}
                 >
                   <div
@@ -209,7 +209,7 @@ export const Messages: React.FC = () => {
                       <h3 className="font-bold text-xs text-[var(--color-heading)] truncate">
                         {thread.name}
                       </h3>
-                      <span className="text-[10px] text-slate-400 font-medium shrink-0 ml-1">
+                      <span className="text-[11px] text-[var(--color-text-secondary)] font-medium shrink-0 ml-1">
                         {thread.time}
                       </span>
                     </div>
@@ -267,7 +267,7 @@ export const Messages: React.FC = () => {
           {/* Message Stream */}
           <div className="flex-1 overflow-y-auto p-5 space-y-4 bg-[var(--color-bg)]/40 hide-scrollbar">
             <div className="text-center my-2">
-              <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider bg-[var(--color-surface)] border border-[var(--color-border)] px-2.5 py-1 rounded-full">
+              <span className="text-[11px] font-semibold text-[var(--color-text-secondary)] uppercase tracking-wider bg-[var(--color-surface)] border border-[var(--color-border)] px-2.5 py-1 rounded-full">
                 Booking Inquiries · Today
               </span>
             </div>
@@ -288,7 +288,7 @@ export const Messages: React.FC = () => {
                   >
                     {msg.text}
                   </div>
-                  <span className="text-[10px] text-slate-400 mt-1 px-1">{msg.time}</span>
+                  <span className="text-[11px] text-[var(--color-text-secondary)] mt-1 px-1">{msg.time}</span>
                 </div>
               );
             })}
@@ -304,7 +304,7 @@ export const Messages: React.FC = () => {
               placeholder="Type your question or booking request..."
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
-              className="flex-1 px-4 py-2.5 text-xs rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-accent)] placeholder:text-slate-400"
+              className="flex-1 px-4 py-2.5 text-xs rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-accent)] placeholder:text-[var(--color-text-secondary)]"
             />
             <button
               type="submit"

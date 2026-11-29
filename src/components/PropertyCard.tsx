@@ -40,7 +40,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
         onClick={handleCardClick}
         className="group flex w-full bg-[var(--color-surface)] rounded-2xl p-2.5 gap-3.5 transition-all duration-200 hover:shadow-sm cursor-pointer"
       >
-        <div className="w-28 sm:w-32 h-24 shrink-0 relative rounded-xl overflow-hidden bg-slate-100">
+        <div className="w-28 sm:w-32 h-24 shrink-0 relative rounded-xl overflow-hidden bg-[var(--color-surface-2)]">
           <img
             src={property.img}
             alt={property.name}
@@ -75,7 +75,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
               </div>
             </div>
 
-            <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider truncate mt-1">
+            <p className="text-xs font-semibold text-[var(--color-text-secondary)] uppercase tracking-wider truncate mt-1">
               {formatSimpleLocation(property.loc)}
             </p>
           </div>
@@ -100,7 +100,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
       className="group flex flex-col bg-[var(--color-surface)] rounded-2xl overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-md cursor-pointer"
     >
       {/* Visual Image Container (65-70% visual presence) */}
-      <div className="w-full aspect-[4/3] relative overflow-hidden bg-slate-100">
+      <div className="w-full aspect-[4/3] relative overflow-hidden bg-[var(--color-surface-2)]">
         <img
           src={property.img}
           alt={property.name}
@@ -138,7 +138,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
 
         {/* Subtle photo count */}
         {property.images && property.images.length > 1 && (
-          <div className="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded text-[10px] font-medium bg-black/60 text-white backdrop-blur-xs">
+          <div className="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded text-[11px] font-medium bg-black/60 text-white backdrop-blur-xs">
             1/{property.images.length}
           </div>
         )}
@@ -159,7 +159,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
           </div>
 
           {/* Location */}
-          <div className="flex items-center gap-1.5 text-xs text-slate-400 font-semibold uppercase tracking-wider mt-1.5">
+          <div className="flex items-center gap-1.5 text-xs text-[var(--color-text-secondary)] font-semibold uppercase tracking-wider mt-1.5">
             <MapPin size={13} className="shrink-0 text-[var(--color-accent)]" />
             <span className="truncate">{formatSimpleLocation(property.loc)}</span>
           </div>

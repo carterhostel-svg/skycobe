@@ -89,7 +89,7 @@ export const Opportunities: React.FC = () => {
           location && (
             <button 
               onClick={() => setShowLocationPrompt(true)}
-              className="bg-[var(--color-surface)] shadow-sm rounded-full px-4 py-2 flex items-center justify-center gap-2 border border-border-subtle text-text-primary text-[0.8rem] font-bold hover:bg-slate-50 transition-colors pointer-events-auto"
+              className="bg-[var(--color-surface)] shadow-sm rounded-full px-4 py-2 flex items-center justify-center gap-2 border border-border-subtle text-text-primary text-[13px] font-bold hover:bg-slate-50 transition-colors pointer-events-auto"
             >
                <Target size={16} className="text-[var(--color-accent)]" /> 
                {location.value}
@@ -129,7 +129,7 @@ export const Opportunities: React.FC = () => {
           {location && filteredCompanies.length > 0 && (
             <div className="inline-flex items-center gap-1.5 bg-card-bg/90 backdrop-blur rounded-full px-3 py-1.5 self-start shadow-[0_2px_10px_rgba(0,0,0,0.1)] pointer-events-none">
               <span className="w-1.5 h-1.5 rounded-full bg-teal animate-pulse"></span>
-              <span className="text-[0.7rem] sm:text-[0.75rem] font-bold text-[var(--color-accent)]">{filteredCompanies.length} result{filteredCompanies.length === 1 ? '' : 's'} found</span>
+              <span className="text-[11px] sm:text-[12px] font-bold text-[var(--color-accent)]">{filteredCompanies.length} result{filteredCompanies.length === 1 ? '' : 's'} found</span>
             </div>
           )}
         </div>
@@ -149,7 +149,7 @@ export const Opportunities: React.FC = () => {
             </div>
             <div className="space-y-4 flex-1 overflow-hidden">
               {[...Array(4)].map((_, i) => (
-                <div key={i} className="w-full h-[140px] animate-pulse bg-slate-200 rounded-[20px]"></div>
+                <div key={i} className="w-full h-[140px] animate-pulse bg-slate-200 rounded-[var(--radius-card)]"></div>
               ))}
             </div>
           </div>
@@ -181,7 +181,7 @@ export const Opportunities: React.FC = () => {
               <div className="h-6 w-40 animate-pulse bg-slate-200 rounded-md mb-6"></div>
               <div className="space-y-4 overflow-hidden">
                 {[...Array(2)].map((_, i) => (
-                  <div key={i} className="w-full h-[120px] animate-pulse bg-slate-200 rounded-[20px]"></div>
+                  <div key={i} className="w-full h-[120px] animate-pulse bg-slate-200 rounded-[var(--radius-card)]"></div>
                 ))}
               </div>
             </div>
@@ -196,13 +196,13 @@ export const Opportunities: React.FC = () => {
             <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4 text-slate-300">
               <Search size={28} />
             </div>
-            <h4 className="text-[1.05rem] font-semibold text-text-primary mb-2">No companies found</h4>
-            <p className="text-[0.9rem] text-text-muted max-w-sm mb-6">
+            <h4 className="text-[17px] font-semibold text-text-primary mb-2">No companies found</h4>
+            <p className="text-[14px] text-text-muted max-w-sm mb-6">
               We didn't find any companies for "{selectedSector !== 'all' ? selectedSector : 'this sector'}" in {location.resolvedCity || location.value}.
             </p>
             <button 
               onClick={() => setShowLocationPrompt(true)}
-              className="px-6 py-2.5 bg-[#1c1c1e] text-white font-bold text-[0.85rem] rounded-full hover:bg-[var(--color-button-hover)] transition-colors w-full"
+              className="px-6 py-2.5 bg-[#1c1c1e] text-white font-bold text-[14px] rounded-full hover:bg-[var(--color-button-hover)] transition-colors w-full"
             >
               Try a different location
             </button>
@@ -214,11 +214,11 @@ export const Opportunities: React.FC = () => {
       {showPaymentPrompt && (
         <div className="absolute inset-0 z-[2000] flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/60 backdrop-blur-md" onClick={() => navigate(-1)} />
-          <div className="relative bg-[var(--color-card-bg)] shadow-2xl rounded-3xl p-6 md:p-8 max-w-sm w-full text-center animate-in zoom-in-95 duration-300 border border-[var(--color-border)]">
+          <div className="relative bg-[var(--color-card-bg)] shadow-2xl rounded-[var(--radius-xl)] p-6 md:p-8 max-w-sm w-full text-center animate-in zoom-in-95 duration-300 border border-[var(--color-border)]">
             <div className="w-16 h-16 bg-[var(--color-accent-muted)] text-[var(--color-accent)] rounded-full flex items-center justify-center mx-auto mb-4">
               <Briefcase size={32} />
             </div>
-            <h2 className="text-[1.2rem] font-semibold text-[var(--color-text-primary)] mb-2">Unlock Opportunity Hub</h2>
+            <h2 className="text-[20px] font-semibold text-[var(--color-text-primary)] mb-2">Unlock Opportunity Hub</h2>
             <p className="text-sm text-[var(--color-text-secondary)] mb-6 leading-relaxed">
               We found <b>{filteredCompanies.length}</b> opportunities near you! Pay a one-time fee of <b>GH₵ 5.00</b> to unlock company names, exact locations, and direct contact details.
             </p>
