@@ -444,7 +444,7 @@ select.sk-input { appearance: none; cursor: pointer; }
 }
 
 /* Calibrate CartoDB Voyager to match clean cool-gray/white daylight street map */
-.skycobe-map-container[data-basemap='map'] .maplibregl-canvas {
+.skycobe-map-container[data-basemap='map'][data-tiles='carto'] .maplibregl-canvas {
   filter: brightness(1.03) contrast(1.06) saturate(0.76) hue-rotate(-3deg);
 }
 

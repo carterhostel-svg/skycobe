@@ -4,7 +4,59 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import type { MapLandmark } from '../lib/mapConfig';
 import { createHostelPinElement, createLandmarkElement } from '../lib/mapMarkers';
 
-// CARTO Voyager raster tiles (same look as the original Leaflet map)
+// Light vector basemap, recolored at runtime to a Google-Maps-like palette
+const VECTOR_STYLE = 'https://tiles.openfreemap.org/styles/positron';
+
+const PALETTE = {
+  land: '#f1f3f6',
+  residential: '#eceff3',
+  building: '#e6e9ee',
+  park: '#d9eed6',
+  water: '#8fd3f0',
+  road: '#ffffff',
+  roadCasing: '#d2d8e1',
+  highway: '#8ea8d0',
+  highwayCasing: '#7791bd',
+  label: '#3c4043',
+  placeLabel: '#202124',
+};
+
+function applyGoogleLook(map: maplibregl.Map) {
+  const layers = map.getStyle()?.layers ?? [];
+  for (const layer of layers) {
+    const id = layer.id.toLowerCase();
+    try {
+      if (layer.type === 'background') {
+        map.setPaintProperty(layer.id, 'background-color', PALETTE.land);
+      } else if (layer.type === 'fill') {
+        if (/water/.test(id)) map.setPaintProperty(layer.id, 'fill-color', PALETTE.water);
+        else if (/park|wood|forest|grass|garden|cemetery|pitch|golf|green|landcover|nature/.test(id))
+          map.setPaintProperty(layer.id, 'fill-color', PALETTE.park);
+        else if (/building/.test(id)) map.setPaintProperty(layer.id, 'fill-color', PALETTE.building);
+        else if (/residential|landuse|urban/.test(id)) map.setPaintProperty(layer.id, 'fill-color', PALETTE.residential);
+      } else if (layer.type === 'line') {
+        if (/waterway|river|stream|canal/.test(id)) map.setPaintProperty(layer.id, 'line-color', PALETTE.water);
+        else if (/boundary|admin/.test(id)) map.setPaintProperty(layer.id, 'line-color', '#cdd3dc');
+        else if (/rail|transit|ferry/.test(id)) map.setPaintProperty(layer.id, 'line-color', '#d6dbe3');
+        else if (/motorway|trunk/.test(id)) {
+          const casing = /casing|outline|case/.test(id);
+          map.setPaintProperty(layer.id, 'line-color', casing ? PALETTE.highwayCasing : PALETTE.highway);
+        } else if (/casing|outline|case/.test(id)) map.setPaintProperty(layer.id, 'line-color', PALETTE.roadCasing);
+        else if (/road|street|bridge|tunnel|path|link|service|minor|primary|secondary|tertiary|highway|pedestrian/.test(id))
+          map.setPaintProperty(layer.id, 'line-color', PALETTE.road);
+      } else if (layer.type === 'symbol') {
+        const place = /place|city|town|suburb|village|neighbo|hamlet|country|state/.test(id);
+        map.setPaintProperty(layer.id, 'text-color', place ? PALETTE.placeLabel : PALETTE.label);
+        map.setPaintProperty(layer.id, 'text-halo-color', 'rgba(255,255,255,0.95)');
+        map.setPaintProperty(layer.id, 'text-halo-width', 1.5);
+      }
+    } catch {
+      /* layer doesn't support that property — skip */
+    }
+  }
+}
+
+// CARTO Voyager raster tiles (fallback if the vector tiles can't load)
 const CARTO_STYLE: StyleSpecification = {
   version: 8,
   sources: {
@@ -137,7 +189,7 @@ export const SkycobeMap = forwardRef<SkycobeMapHandle, Props>(function SkycobeMa
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markersRef = useRef<maplibregl.Marker[]>([]);
   const loadedRef = useRef(false);
-  const fellBackRef = useRef(false);
+  const modeRef = useRef<'vector' | 'carto' | 'osm' | 'satellite'>('vector');
   const latest = useRef({ ringCenters, showRings, onSelectHostel, onSelectLandmark });
   latest.current = { ringCenters, showRings, onSelectHostel, onSelectLandmark };
 
@@ -173,7 +225,7 @@ export const SkycobeMap = forwardRef<SkycobeMapHandle, Props>(function SkycobeMa
     if (!containerRef.current) return;
     const map = new maplibregl.Map({
       container: containerRef.current,
-      style: CARTO_STYLE,
+      style: VECTOR_STYLE,
       center: [center[1], center[0]],
       zoom,
       attributionControl: { compact: true },
@@ -184,13 +236,28 @@ export const SkycobeMap = forwardRef<SkycobeMapHandle, Props>(function SkycobeMa
     mapRef.current = map;
 
     map.on('load', () => { loadedRef.current = true; applyRings(); });
-    let tileErrors = 0;
+    // Recolor whenever the vector style (re)loads
+    map.on('style.load', () => {
+      if (modeRef.current === 'vector') applyGoogleLook(map);
+    });
+
+    // Fallback chain: vector -> CARTO raster -> OSM raster
+    let errors = 0;
     map.on('error', (e) => {
       const srcId = (e as { sourceId?: string }).sourceId;
-      if (srcId !== 'carto' || fellBackRef.current) return;
-      tileErrors += 1;
-      if (tileErrors >= 4) {
-        fellBackRef.current = true;
+      const mode = modeRef.current;
+      if (mode === 'satellite') return;
+      const isStyleFail = !srcId && !map.isStyleLoaded();
+      if (!isStyleFail && !srcId) return;
+      errors += 1;
+      if (mode === 'vector' && (isStyleFail || errors >= 4)) {
+        modeRef.current = 'carto';
+        errors = 0;
+        containerRef.current?.setAttribute('data-tiles', 'carto');
+        map.setStyle(CARTO_STYLE);
+        map.once('style.load', () => applyRings());
+      } else if (mode === 'carto' && errors >= 4) {
+        modeRef.current = 'osm';
         containerRef.current?.setAttribute('data-tiles', 'osm');
         map.setStyle(OSM_FALLBACK_STYLE);
         map.once('style.load', () => applyRings());
@@ -213,11 +280,20 @@ export const SkycobeMap = forwardRef<SkycobeMapHandle, Props>(function SkycobeMa
 
   // Switch basemap (rings are re-added once the new style is ready)
   const basemapRef = useRef<Basemap>('map');
+  const prevModeRef = useRef<'vector' | 'carto' | 'osm'>('vector');
   useEffect(() => {
     const map = mapRef.current;
     if (!map || basemapRef.current === basemap) return;
     basemapRef.current = basemap;
-    map.setStyle(basemap === 'satellite' ? SATELLITE_STYLE : fellBackRef.current ? OSM_FALLBACK_STYLE : CARTO_STYLE);
+    const lastMap = modeRef.current === 'satellite' ? prevModeRef.current : modeRef.current;
+    if (basemap === 'satellite') {
+      prevModeRef.current = lastMap;
+      modeRef.current = 'satellite';
+      map.setStyle(SATELLITE_STYLE);
+    } else {
+      modeRef.current = prevModeRef.current;
+      map.setStyle(modeRef.current === 'vector' ? VECTOR_STYLE : modeRef.current === 'carto' ? CARTO_STYLE : OSM_FALLBACK_STYLE);
+    }
     map.once('style.load', () => applyRings());
   }, [basemap]); // eslint-disable-line react-hooks/exhaustive-deps
 
