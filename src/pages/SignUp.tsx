@@ -196,18 +196,24 @@ export function SignUp() {
     return msg || 'Something went wrong. Please try again.';
   };
 
+  const postJson = async (url: string, payload: any) => {
+    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    const j = await r.json().catch(() => ({}));
+    return { ok: r.ok, status: r.status, data: j };
+  };
+
   const forgotPassword = async () => {
     const email = (signInForm.getValues('emailOrUsername') || '').trim();
     if (!email || !email.includes('@')) { toast.error('Type your email above first, then tap "Forgot password?".'); return; }
-    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: getAuthRedirectUrl('/reset-password') });
-    if (error) toast.error(friendlyAuthError(error.message));
+    const r = await postJson('/api/auth/forgot', { email });
+    if (!r.ok) toast.error(r.data?.error || 'Could not send the reset email. Try again.');
     else toast.success('If that email has an account, a reset link is on its way. Check your inbox and spam.', { duration: 8000 });
   };
 
   const resendConfirmation = async (email: string) => {
-    const { error } = await supabase.auth.resend({ type: 'signup', email: email.trim(), options: { emailRedirectTo: getAuthRedirectUrl('/auth/callback') } });
-    if (error) toast.error(friendlyAuthError(error.message));
-    else toast.success('Confirmation email sent again. Check your inbox and spam.', { duration: 8000 });
+    const r = await postJson('/api/auth/resend', { email: email.trim() });
+    if (!r.ok) toast.error(r.data?.error || 'Could not resend. Try again.');
+    else toast.success('We sent you a new link. Check your inbox and spam.', { duration: 8000 });
   };
 
   const onSignIn = async (data: SignInData) => {
@@ -244,50 +250,23 @@ export function SignUp() {
       const isHost = selectedSignupRole === 'manager';
       const redirectDashboard = isHost ? '/manager/dashboard' : '/student/dashboard';
 
-      const { error, data: authData } = await supabase.auth.signUp({
-        email: data.email.trim(),
-        password: data.password,
-        options: {
-          emailRedirectTo: getAuthRedirectUrl('/auth/callback'),
-          data: {
-            first_name: data.fullName.split(" ")[0] || "",
-            last_name: data.fullName.split(" ").slice(1).join(" ") || "",
-            full_name: data.fullName,
-            account_type: selectedSignupRole,
-            role: selectedSignupRole,
-            referred_by: data.referralCode || null,
-          }
-        }
+      const r = await postJson('/api/auth/signup', {
+        email: data.email.trim(), password: data.password, fullName: data.fullName,
+        role: selectedSignupRole, referralCode: data.referralCode || null,
       });
-
-      if (error) {
-        toast.error(friendlyAuthError(error.message));
+      if (!r.ok) {
+        toast.error(r.data?.error || 'Could not create your account. Please try again.');
         return;
       }
-      // Supabase returns a user with no identities when the email is already registered
-      if (authData.user && authData.user.identities && authData.user.identities.length === 0) {
-        toast.error(friendlyAuthError('already registered'));
-        return;
+      if (data.referralCode && r.data?.userId) localStorage.setItem(`credits_${r.data.userId}`, '10');
+      if (r.data?.userId) {
+        localStorage.setItem(`skycobe_onboarding_${r.data.userId}`, 'done');
+        localStorage.setItem(`skycobe_role_${r.data.userId}`, selectedSignupRole);
       }
-
-      if (data.referralCode && authData.user) {
-        localStorage.setItem(`credits_${authData.user.id}`, '10');
-      }
-      if (authData.user) {
-        localStorage.setItem(`skycobe_onboarding_${authData.user.id}`, 'done');
-        localStorage.setItem(`skycobe_role_${authData.user.id}`, selectedSignupRole);
-      }
-
-      if (authData.session?.access_token) {
-        // Signed in straight away (email confirmation is off)
-        try { localStorage.removeItem('skycobe_demo_user'); } catch {}
-        toast.success("Account created successfully!");
-        navigate(redirectDashboard, { replace: true });
-      } else {
-        // Email confirmation is on: wait for the user to confirm
-        toast.success("Account created! Check your email to confirm it, then sign in.", { duration: 8000 });
-        setMode("signin");
-      }
+      localStorage.setItem('signupRole', selectedSignupRole);
+      // The confirmation link is emailed through Brevo; the user is signed in when they tap it.
+      toast.success('Account created! We emailed you a link — tap it to confirm your email and sign in.', { duration: 10000 });
+      setMode('signin');
     } catch (err: any) {
       toast.error(friendlyAuthError(err?.message));
     } finally {

@@ -6,7 +6,7 @@ export const esc = (s: unknown) =>
 
 export function layout(title: string, bodyHtml: string, cta?: { label: string; path: string }) {
   const button = cta
-    ? `<p style="margin:28px 0 8px"><a href="${SITE}${cta.path}" style="background:#0b5fff;color:#ffffff;padding:13px 26px;border-radius:12px;text-decoration:none;font-weight:600;display:inline-block">${esc(cta.label)}</a></p>`
+    ? `<p style="margin:28px 0 8px"><a href="${cta.path.startsWith('http') ? cta.path : SITE + cta.path}" style="background:#0b5fff;color:#ffffff;padding:13px 26px;border-radius:12px;text-decoration:none;font-weight:600;display:inline-block">${esc(cta.label)}</a></p>`
     : '';
   return `<!doctype html><html><body style="margin:0;background:#f4f6fa">
   <div style="font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:560px;margin:0 auto;padding:24px">

@@ -7,6 +7,7 @@ import cors from "cors";
 import { initialize, verify, webhook } from "./server/paystack";
 import { sendEmailRoute } from "./server/sendEmailRoute";
 import { welcome } from "./server/welcome";
+import { authSignup, authResend, authForgot } from "./server/authEmail";
 
 async function startServer() {
   const app = express();
@@ -21,6 +22,9 @@ async function startServer() {
   app.get("/api/paystack/verify", verify);
   app.post("/api/send-email", sendEmailRoute);
   app.post("/api/welcome", welcome);
+  app.post("/api/auth/signup", authSignup);
+  app.post("/api/auth/resend", authResend);
+  app.post("/api/auth/forgot", authForgot);
 
   // Vite middleware for development
   if (process.env.NODE_ENV !== "production") {
