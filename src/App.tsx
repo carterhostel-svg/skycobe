@@ -20,6 +20,27 @@ import { Toast } from "./components/Toast";
 import { Toaster } from "sonner";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { AuthCallback } from "./components/AuthCallback";
+import { RoleGuard } from "./components/guards/RoleGuard";
+import { OWNER_ROLES } from "./types/roles";
+import { Messages } from "./pages/Messages";
+import { Notifications } from "./pages/Notifications";
+import { Settings } from "./pages/Settings";
+import { Support } from "./pages/Support";
+import { Referrals } from "./pages/Referrals";
+import { PriceAlerts } from "./pages/PriceAlerts";
+import { CampusGuide } from "./pages/CampusGuide";
+import { SeeAll } from "./pages/SeeAll";
+import { RecentlyViewedPage } from "./pages/RecentlyViewedPage";
+import { PropertyReviews } from "./pages/PropertyReviews";
+import { ManagerDashboard } from "./pages/ManagerDashboard";
+import { Opportunities } from "./pages/Opportunities";
+import { NotAuthorisedPage } from "./pages/NotAuthorisedPage";
+import { Bookings } from "./pages/Bookings";
+import { Help } from "./pages/Help";
+import { About } from "./pages/About";
+import { Terms } from "./pages/Terms";
+import { Privacy } from "./pages/Privacy";
+import { NotFound } from "./pages/NotFound";
 
 const AppContent: React.FC = () => {
   const { user, profileLoading } = useAppContext();
@@ -113,25 +134,47 @@ const AppContent: React.FC = () => {
         <Route path="/signup" element={<SignUp />} />
         <Route path="/auth/callback" element={<AuthCallback />} />
 
-        {/* Redirect all old extraneous routes cleanly into core hostel views */}
-        <Route path="/opportunities" element={<Navigate to="/" replace />} />
-        <Route path="/manager/*" element={<Navigate to="/profile" replace />} />
-        <Route path="/campus-guide" element={<Navigate to="/explore" replace />} />
-        <Route path="/price-alerts" element={<Navigate to="/saved" replace />} />
-        <Route path="/referrals" element={<Navigate to="/profile" replace />} />
-        <Route path="/notifications" element={<Navigate to="/profile" replace />} />
-        <Route path="/messages" element={<Navigate to="/profile" replace />} />
-        <Route path="/settings" element={<Navigate to="/profile" replace />} />
-        <Route path="/support" element={<Navigate to="/profile" replace />} />
+        {/* Student account */}
+        <Route path="/bookings" element={<AppShell><Bookings /></AppShell>} />
+        <Route path="/messages" element={<AppShell><Messages /></AppShell>} />
+        <Route path="/notifications" element={<AppShell><Notifications /></AppShell>} />
+        <Route path="/price-alerts" element={<AppShell><PriceAlerts /></AppShell>} />
+        <Route path="/referrals" element={<AppShell><Referrals /></AppShell>} />
+        <Route path="/recently-viewed" element={<AppShell><RecentlyViewedPage /></AppShell>} />
+        <Route path="/settings" element={<AppShell><Settings /></AppShell>} />
+
+        {/* Discovery */}
+        <Route path="/campus-guide" element={<AppShell><CampusGuide /></AppShell>} />
+        <Route path="/opportunities" element={<AppShell><Opportunities /></AppShell>} />
+        <Route path="/see-all/:type" element={<AppShell><SeeAll /></AppShell>} />
+        <Route path="/reviews/:propertyId" element={<AppShell><PropertyReviews /></AppShell>} />
+
+        {/* Hostel owners */}
+        <Route
+          path="/manager/dashboard"
+          element={
+            <RoleGuard allowedRoles={OWNER_ROLES}>
+              <AppShell><ManagerDashboard /></AppShell>
+            </RoleGuard>
+          }
+        />
+        <Route path="/manager/*" element={<Navigate to="/manager/dashboard" replace />} />
+
+        {/* Help & legal */}
+        <Route path="/support" element={<AppShell><Support /></AppShell>} />
+        <Route path="/help" element={<AppShell><Help /></AppShell>} />
+        <Route path="/about" element={<AppShell><About /></AppShell>} />
+        <Route path="/terms" element={<AppShell><Terms /></AppShell>} />
+        <Route path="/privacy" element={<AppShell><Privacy /></AppShell>} />
+        <Route path="/not-authorised" element={<NotAuthorisedPage />} />
+
+        {/* Legacy URLs */}
         <Route path="/student/dashboard" element={<Navigate to="/" replace />} />
-        <Route path="/see-all/*" element={<Navigate to="/" replace />} />
+        <Route path="/see-all" element={<Navigate to="/see-all/featured" replace />} />
         <Route path="/landing" element={<Navigate to="/" replace />} />
 
-        {/* Catch-all fallback */}
-        <Route
-          path="*"
-          element={<Navigate to="/" replace />}
-        />
+        {/* 404 */}
+        <Route path="*" element={<AppShell><NotFound /></AppShell>} />
       </Routes>
     </div>
   );
