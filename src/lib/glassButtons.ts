@@ -12,7 +12,7 @@
  * limit on WebGL contexts, however many buttons are on screen.
  */
 
-export type GlassVariant = 'primary' | 'lime' | 'soft' | 'white' | 'danger';
+export type GlassVariant = 'primary' | 'lime' | 'soft' | 'white' | 'danger' | 'clear' | 'bead';
 
 export interface GlassSurface {
   canvas: HTMLCanvasElement;
@@ -100,7 +100,8 @@ const FRAG = `
 precision highp float;
 uniform vec2 u_res;            // region in device px
 uniform vec2 u_size;           // button in css px
-uniform float u_t, u_dpr, u_rad, u_press, u_margin;
+uniform float u_t, u_dpr, u_rad, u_press, u_margin, u_mode;
+uniform vec3 u_tint;
 uniform sampler2D u_img;
 const float TAU = 6.2831853;
 
@@ -167,6 +168,35 @@ void main() {
   vec2 wv = water(p, caus);
   vec2 vap = 3.5 * vec2(sin(p.y * .03 + 3. * u_t), cos(p.x * .022 - 3. * u_t));
   vec2 off = disp + wv + vap;
+
+  // ── Clear glass (u_mode 1) and glass bead (u_mode 2) ─────────────────────────────
+  // The page behind is refracted by a CSS backdrop filter, so this pass only adds what a
+  // real pane would add on top: rim light, thickness shadow, vapor shimmer and caustics.
+  if (u_mode > .5) {
+    float rimBand = 1. - smoothstep(0., 3.2, dist);
+    vec2 L = normalize(vec2(-.55, -.85));
+    float lit = max(dot(n, L), 0.);
+    float under = max(dot(n, -L), 0.);
+    float shimmer = .5 + .5 * sin(dot(p, vec2(.05, .032)) + 6. * u_t);
+    float aw = rimBand * (.62 * lit + .10 + .18 * under) + prof * .12 * lit + caus * .06
+             + (1. - smoothstep(0., .55, p.y / u_size.y)) * .07 + shimmer * .03 * (.4 + prof) + .05 * u_press;
+    float ad = rimBand * .20 * (1. - lit) + smoothstep(.55, 1., p.y / u_size.y) * .07;
+    vec3 fringe = vec3(.60, .88, 1.) * max(n.x, 0.) + vec3(1., .66, .84) * max(-n.x, 0.);   // prismatic edge
+    vec3 c = min(mix(vec3(1.), fringe + .25, rimBand * .55), vec3(1.));
+    float a = aw;
+    vec3 rgb = c * aw;
+    if (u_mode > 1.5) {                               // active tab: tinted glass bead
+      float shade = 1. - .22 * smoothstep(0., 1., p.y / u_size.y);
+      float fillA = .74;
+      rgb = u_tint * fillA * shade + c * aw * .85;
+      a = clamp(fillA + aw * .3, 0., 1.);
+      ad *= .6;
+    }
+    a = a + ad * (1. - a);
+    rgb = min(rgb, vec3(a));
+    gl_FragColor = vec4(clamp(rgb, 0., 1.) * cov, clamp(a, 0., 1.) * cov);
+    return;
+  }
   float f = .26 * prof * mix(.35, 1., sizeK);
   vec3 g = vec3(bg(p + off * (1. + f)).r, bg(p + off).g, bg(p + off * (1. - f)).b);
 
@@ -227,7 +257,7 @@ class GlassPipeline {
       const loc = gl.getAttribLocation(prog, 'a');
       gl.enableVertexAttribArray(loc);
       gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-      for (const n of ['u_res', 'u_size', 'u_t', 'u_dpr', 'u_rad', 'u_press', 'u_margin', 'u_img']) this.U[n] = gl.getUniformLocation(prog, n);
+      for (const n of ['u_res', 'u_size', 'u_t', 'u_dpr', 'u_rad', 'u_press', 'u_margin', 'u_img', 'u_mode', 'u_tint']) this.U[n] = gl.getUniformLocation(prog, n);
       gl.uniform1i(this.U.u_img, 0);
       gl.uniform1f(this.U.u_margin, MARGIN);
       gl.enable(gl.SCISSOR_TEST);
@@ -361,7 +391,8 @@ class GlassPipeline {
 
     const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
     const variant = e.s.getVariant();
-    const key = `${variant === 'lime' ? 'lime' : variant}-${variant === 'lime' ? 'light' : theme}`;
+    const mode = variant === 'clear' ? 1 : variant === 'bead' ? 2 : 0;
+    const key = mode ? 'soft-light' : `${variant}-${variant === 'lime' ? 'light' : theme}`;
     const tex = this.texture(key);
     if (!tex) return;
 
@@ -377,6 +408,8 @@ class GlassPipeline {
     gl.uniform1f(this.U.u_rad, rad);
     gl.uniform1f(this.U.u_t, this.animating() ? this.phase : 0.8);
     gl.uniform1f(this.U.u_press, e.press);
+    gl.uniform1f(this.U.u_mode, mode);
+    gl.uniform3f(this.U.u_tint, 0.8, 1.0, 0.0);   // lime bead
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
     const ctx = canvas.getContext('2d');
