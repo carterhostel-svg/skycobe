@@ -42,7 +42,7 @@ export const HostReservations: React.FC = () => {
 
       {unavailable ? (
         <Empty icon={<CalendarCheck size={44} strokeWidth={1.5} />} title="Reservations aren't set up yet"
-          text="Run the migration supabase/migrations/20261129000000_create_bookings.sql in your Supabase project. New student bookings will then appear here." />
+          text="Run the migration supabase/migrations/20261129000100_create_bookings.sql in your Supabase project. New student bookings will then appear here." />
       ) : loading ? (
         <div className="sk-card h-40 animate-pulse" />
       ) : list.length === 0 ? (

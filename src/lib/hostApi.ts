@@ -222,7 +222,7 @@ export async function deleteListing(p: Property) {
   }
 }
 
-// ─── Reservations (table: public.bookings — see supabase/migrations/20261129000000_create_bookings.sql) ──
+// ─── Reservations (table: public.bookings — see supabase/migrations/20261129000100_create_bookings.sql) ──
 export interface HostBooking {
   id: string;
   hostelId: string;
