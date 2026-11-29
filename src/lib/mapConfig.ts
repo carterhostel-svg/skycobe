@@ -214,7 +214,7 @@ export const CAMPUS_LANDMARKS: MapLandmark[] = [
   },
 ];
 
-const CATEGORY_STYLE: Record<
+export const CATEGORY_STYLE: Record<
   PoiCategory,
   { badgeBg: string; labelColor: string; svgGlyph: string }
 > = {
@@ -255,7 +255,7 @@ const CATEGORY_STYLE: Record<
   },
 };
 
-function escapeHtml(text: string): string {
+export function escapeHtml(text: string): string {
   return text
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
