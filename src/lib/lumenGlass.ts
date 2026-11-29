@@ -15,9 +15,9 @@ export interface LumenFilterNodes {
   blue: SVGFEDisplacementMapElement;
 }
 
-const SHIFT = 30; // max px the edge pulls the backdrop inward
-const SPLIT = 0.14; // red / blue separation at the rim
-const DOME = 0.22; // gentle magnification across the whole surface (convex lens)
+const SHIFT = 24; // max px the edge pulls the backdrop inward
+const SPLIT = 0.1; // red / blue separation at the rim
+const DOME = 0.18; // gentle magnification across the whole surface (convex lens)
 
 type NavigatorWithBrands = Navigator & { userAgentData?: { brands: { brand: string }[] } };
 
