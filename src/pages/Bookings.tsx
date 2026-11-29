@@ -4,6 +4,7 @@ import { CalendarCheck } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 import { PageHeader } from '../components/layout/PageHeader';
 import { ReservationCard } from '../components/ReservationCard';
+import { ReservationModal } from '../components/ReservationModal';
 import type { HostelBooking } from '../types';
 
 const FILTERS: Array<'All' | HostelBooking['status']> = ['All', 'Confirmed', 'Pending Review', 'Checked In'];
@@ -11,12 +12,15 @@ const FILTERS: Array<'All' | HostelBooking['status']> = ['All', 'Confirmed', 'Pe
 export const Bookings: React.FC = () => {
   const navigate = useNavigate();
   const { bookings, cancelBooking, showToast } = useAppContext();
+  const [activeId, setActiveId] = useState<string | null>(null);
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>('All');
 
+  const active = bookings.find((x) => x.id === activeId) ?? null;
   const list = filter === 'All' ? bookings : bookings.filter((b) => b.status === filter);
 
   const handleCancel = (b: HostelBooking) => {
     cancelBooking(b.id);
+    setActiveId(null);
     showToast(`Reservation at ${b.propertyName} cancelled`);
   };
 
@@ -45,16 +49,18 @@ export const Bookings: React.FC = () => {
           </div>
         ) : (
           list.map((b) => (
-            <ReservationCard
-              key={b.id}
-              booking={b}
-              onViewVoucher={() => navigate('/profile')}
-              onCancel={() => handleCancel(b)}
-              onCopyRef={(ref) => showToast(`Booking ref ${ref} copied`)}
-            />
+            <ReservationCard key={b.id} booking={b} onOpen={() => setActiveId(b.id)} />
           ))
         )}
       </div>
+      {active && (
+        <ReservationModal
+          booking={active}
+          onClose={() => setActiveId(null)}
+          onCancel={() => handleCancel(active)}
+          onCopyRef={(ref) => showToast(`Booking ref ${ref} copied`)}
+        />
+      )}
     </div>
   );
 };
