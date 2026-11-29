@@ -1,7 +1,7 @@
 import { Resend } from 'resend';
 
 const FROM = process.env.EMAIL_FROM || 'SKYCOBE <onboarding@resend.dev>';
-const SITE = process.env.SITE_URL || 'https://uninest-lyart.vercel.app';
+const SITE = process.env.SITE_URL || 'https://skycobe-chi.vercel.app';
 
 export const esc = (s: unknown) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));

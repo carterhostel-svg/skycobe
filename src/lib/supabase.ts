@@ -59,7 +59,7 @@ export const supabase = createClient(supabaseUrl, supabaseKey, {
 });
 
 // Canonical application URL configured for the site
-export const CANONICAL_SITE_URL = 'https://uninest-lyart.vercel.app';
+export const CANONICAL_SITE_URL = 'https://skycobe-chi.vercel.app';
 
 /**
  * Returns the exact redirect URL to use for Supabase auth flows (OAuth and email confirmation).
@@ -76,7 +76,7 @@ export const getAuthRedirectUrl = (path: string = '/auth/callback'): string => {
     }
 
     // If on the canonical Vercel site
-    if (window.location.hostname.includes('uninest-lyart.vercel.app')) {
+    if (window.location.hostname.includes('skycobe-chi.vercel.app')) {
       return `${CANONICAL_SITE_URL}${cleanPath}`;
     }
 

@@ -5,7 +5,7 @@ import { notifyUser } from './notify.js';
 import { esc } from './email.js';
 
 const PAYSTACK = 'https://api.paystack.co';
-const SITE = process.env.SITE_URL || 'https://uninest-lyart.vercel.app';
+const SITE = process.env.SITE_URL || 'https://skycobe-chi.vercel.app';
 const secret = () => process.env.PAYSTACK_SECRET_KEY || '';
 
 async function paystack(path: string, init?: RequestInit) {
