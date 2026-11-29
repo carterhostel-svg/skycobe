@@ -1,3 +1,4 @@
+import { isOwner } from '../types/roles';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -26,6 +27,7 @@ import {
   LifeBuoy,
   Info,
   FileText,
+  Building2,
   Lock
 } from 'lucide-react';
 import defaultAvatar from '../assets/images/student_alex_avatar_1793064702975.jpg';
@@ -234,6 +236,7 @@ export const Profile: React.FC = () => {
         <section className="flex flex-col gap-3">
           {[
             { title: 'Account', items: [
+              ...(isOwner(profile?.role) ? [{ icon: Building2, label: 'Host dashboard', to: '/host' }] : []),
               { icon: CalendarCheck, label: 'My bookings', to: '/bookings' },
               { icon: Bell, label: 'Notifications', to: '/notifications' },
               { icon: History, label: 'Recently viewed', to: '/recently-viewed' },
