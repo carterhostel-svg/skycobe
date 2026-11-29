@@ -17,7 +17,8 @@ import {
   Users,
   Eye,
   Check,
-  Copy
+  Copy,
+  Crown
 } from "lucide-react";
 import { useAppContext } from "../context/AppContext";
 import { supabase } from "../lib/supabase";
@@ -28,6 +29,10 @@ import { formatSimpleLocation } from "../components/HostelCard";
 import { VaporFavoriteButton } from "../components/VaporFavoriteButton";
 
 import { GlassButton } from '../components/GlassButton';
+
+// Room tiers at or above this semester price get the image-backed "premium" card
+const PREMIUM_TIER_MIN_PRICE = 5000;
+
 export const Details: React.FC = () => {
   const {
     selectedPropertyId,
@@ -108,6 +113,7 @@ export const Details: React.FC = () => {
         price: formatPrice(r.pricePerSem || property.priceNum, ''),
         avail: r.availableCount ? `${r.availableCount} rooms left` : "Available",
         img: property.images?.[idx] || property.img,
+        premium: (r.pricePerSem || property.priceNum) >= PREMIUM_TIER_MIN_PRICE,
       }))
     : fallbackRooms;
 
@@ -277,12 +283,28 @@ export const Details: React.FC = () => {
                   role="radio"
                   aria-checked={isSelected}
                   onClick={() => setActiveRoomMode(idx)}
-                  className={`w-full p-4 rounded-[var(--radius-card)] text-left cursor-pointer flex items-center gap-4 transition-colors ${
-                    isSelected
+                  className={`relative overflow-hidden isolate w-full p-4 rounded-[var(--radius-card)] text-left cursor-pointer flex items-center gap-4 transition-colors ${
+                    room.premium
+                      ? `text-white shadow-[0_10px_28px_rgba(17,19,21,0.28)] ${isSelected ? "ring-2 ring-[var(--color-accent)]" : ""}`
+                      : isSelected
                       ? "bg-[var(--color-accent-muted)]"
                       : "bg-[var(--color-surface)] hover:bg-[var(--color-surface-hover)] shadow-[var(--shadow-card-val)]"
                   }`}
                 >
+                  {room.premium && (
+                    <>
+                      <img
+                        src={room.img}
+                        alt=""
+                        aria-hidden="true"
+                        className="absolute inset-0 -z-10 w-full h-full object-cover"
+                      />
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-0 -z-10 bg-gradient-to-r from-black/80 via-black/60 to-black/35"
+                      />
+                    </>
+                  )}
                   <span
                     className={`w-6 h-6 rounded-full shrink-0 flex items-center justify-center ${
                       isSelected
@@ -294,15 +316,20 @@ export const Details: React.FC = () => {
                   </span>
 
                   <span className="flex-1 min-w-0">
+                    {room.premium && (
+                      <span className="inline-flex items-center gap-1 mb-1 px-2 py-0.5 rounded-full bg-white/20 backdrop-blur-sm text-[10px] font-bold uppercase tracking-wider">
+                        <Crown size={10} /> Premium
+                      </span>
+                    )}
                     <span className="block text-[16px] font-semibold leading-snug">{room.name}</span>
-                    <span className="block text-[13px] text-[var(--color-text-secondary)] mt-0.5">
+                    <span className={`block text-[13px] mt-0.5 ${room.premium ? "text-white/80" : "text-[var(--color-text-secondary)]"}`}>
                       {room.occ} · {room.size}
                     </span>
                   </span>
 
                   <span className="text-right shrink-0">
                     <span className="block text-[16px] font-bold tabular-nums">{room.price}</span>
-                    <span className="block text-[12px] font-semibold text-[var(--color-accent-ink)]">{room.avail}</span>
+                    <span className={`block text-[12px] font-semibold ${room.premium ? "text-white/90" : "text-[var(--color-accent-ink)]"}`}>{room.avail}</span>
                   </span>
                 </button>
               );
