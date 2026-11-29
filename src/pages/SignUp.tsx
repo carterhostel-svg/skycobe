@@ -191,6 +191,7 @@ export function SignUp() {
     if (m.includes('failed to fetch') || m.includes('network')) return 'Could not reach the server. Check your internet and try again.';
     if (m.includes('invalid login')) return 'Wrong email or password.';
     if (m.includes('email not confirmed')) return 'Please confirm your email first. Check your inbox (and spam) for the link.';
+    if (m.includes('rate limit') || m.includes('too many')) return 'Too many emails were requested. Please wait a few minutes and try again.';
     if (m.includes('already registered')) return 'That email already has an account. Try signing in.';
     return msg || 'Something went wrong. Please try again.';
   };
