@@ -27,13 +27,26 @@ function supportsBackdropSvgFilter(): boolean {
   return !!(window as unknown as { chrome?: unknown }).chrome && !/Firefox/.test(navigator.userAgent);
 }
 
-function buildMap(dock: HTMLElement, nodes: LumenFilterNodes) {
+export interface LumenOptions {
+  /** width of the curved rim in px (default: half the element's height, a full pill) */
+  bezel?: number;
+  /** max px the rim pulls the backdrop inward */
+  shift?: number;
+  /** magnification across the whole surface (0 = none) */
+  dome?: number;
+}
+
+let activeUsers = 0; // elements currently refracting; the page-level `.refract` class stays while any remain
+
+function buildMap(dock: HTMLElement, nodes: LumenFilterNodes, opts: LumenOptions) {
   const w = Math.round(dock.offsetWidth);
   const h = Math.round(dock.offsetHeight);
   if (!w || !h) return;
 
   const r = Math.min(parseFloat(getComputedStyle(dock).borderTopLeftRadius) || 0, w / 2, h / 2);
-  const B = h / 2; // bezel spans the full half-height so the whole rim curves like a lens
+  const B = Math.min(opts.bezel ?? h / 2, h / 2, w / 2); // pills curve across the full half-height; big panels only at the rim
+  const shift = opts.shift ?? SHIFT;
+  const dome = opts.dome ?? DOME;
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
@@ -68,8 +81,8 @@ function buildMap(dock: HTMLElement, nodes: LumenFilterNodes) {
 
       const i = (y * w + x) * 4;
       // edge pull + dome: sample slightly toward the centre everywhere (magnifies the middle)
-      const vx = Math.max(-1, Math.min(1, -nx * mag - (dx / hw) * DOME));
-      const vy = Math.max(-1, Math.min(1, -ny * mag - (dy / hh) * DOME));
+      const vx = Math.max(-1, Math.min(1, -nx * mag - (dx / hw) * dome));
+      const vy = Math.max(-1, Math.min(1, -ny * mag - (dy / hh) * dome));
       img.data[i] = Math.round(128 + 127 * vx);
       img.data[i + 1] = Math.round(128 + 127 * vy);
       img.data[i + 2] = 128;
@@ -83,17 +96,18 @@ function buildMap(dock: HTMLElement, nodes: LumenFilterNodes) {
     el.setAttribute('height', String(h));
   }
   nodes.map.setAttribute('href', canvas.toDataURL('image/png'));
-  nodes.red.setAttribute('scale', String(2 * SHIFT * (1 + SPLIT)));
-  nodes.green.setAttribute('scale', String(2 * SHIFT));
-  nodes.blue.setAttribute('scale', String(2 * SHIFT * (1 - SPLIT)));
+  nodes.red.setAttribute('scale', String(2 * shift * (1 + SPLIT)));
+  nodes.green.setAttribute('scale', String(2 * shift));
+  nodes.blue.setAttribute('scale', String(2 * shift * (1 - SPLIT)));
   document.documentElement.classList.add('refract');
 }
 
 /** Wires the refraction map to the dock's size. Returns a cleanup function. */
-export function attachLumenRefraction(dock: HTMLElement, nodes: LumenFilterNodes): () => void {
+export function attachLumenRefraction(dock: HTMLElement, nodes: LumenFilterNodes, opts: LumenOptions = {}): () => void {
   if (!supportsBackdropSvgFilter()) return () => {};
 
-  const build = () => buildMap(dock, nodes);
+  activeUsers++;
+  const build = () => buildMap(dock, nodes, opts);
   build();
   const ro = new ResizeObserver(build);
   ro.observe(dock);
@@ -101,6 +115,6 @@ export function attachLumenRefraction(dock: HTMLElement, nodes: LumenFilterNodes
 
   return () => {
     ro.disconnect();
-    document.documentElement.classList.remove('refract');
+    if (--activeUsers <= 0) document.documentElement.classList.remove('refract');
   };
 }
