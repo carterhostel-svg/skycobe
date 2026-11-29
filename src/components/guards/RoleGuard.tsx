@@ -5,6 +5,7 @@ import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAppContext } from '../../context/AppContext';   
 import type { UserRole } from '../../types/roles';
+import { resolveRole } from '../../lib/roleAccess';
 
 interface RoleGuardProps {
   children:      React.ReactNode;
@@ -38,16 +39,13 @@ export function RoleGuard({
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  // Role check with resilient fallbacks
-  const effectiveRole = (
-    profile?.role ||
-    user?.user_metadata?.role ||
-    user?.user_metadata?.account_type ||
-    (user?.id ? (localStorage.getItem(`skycobe_role_${user.id}`) as UserRole) : null) ||
-    'student'
-  ) as UserRole;
+  // Role check (profile, sign-up metadata, or the role saved at onboarding)
+  const effectiveRole = resolveRole(user, profile);
 
-  // In preview mode, allow full access to all areas of the application
+  if (!allowedRoles.includes(effectiveRole)) {
+    return fallback ? <>{fallback}</> : <Navigate to={redirectTo} replace />;
+  }
+
   return <>{children}</>;
 }
 

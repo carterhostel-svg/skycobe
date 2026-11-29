@@ -154,7 +154,7 @@ const AppContent: React.FC = () => {
         <Route path="/reviews/:propertyId" element={<AppShell><PropertyReviews /></AppShell>} />
 
         {/* Host side (hostel owners) */}
-        <Route path="/host" element={<RoleGuard allowedRoles={OWNER_ROLES}><HostShell /></RoleGuard>}>
+        <Route path="/host" element={<RoleGuard allowedRoles={OWNER_ROLES} redirectTo="/"><HostShell /></RoleGuard>}>
           <Route index element={<HostOverview />} />
           <Route path="listings" element={<HostListings />} />
           <Route path="listings/new" element={<HostListingEditor />} />

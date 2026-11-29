@@ -1,4 +1,3 @@
-import { isOwner } from '../types/roles';
 import { SignInBanner } from '../components/SignInBanner';
 import { isRealUser, signOutAll } from '../lib/auth';
 import React, { useState } from 'react';
@@ -29,7 +28,6 @@ import {
   LifeBuoy,
   Info,
   FileText,
-  Building2,
   Lock
 } from 'lucide-react';
 import defaultAvatar from '../assets/images/student_alex_avatar_1793064702975.jpg';
@@ -47,9 +45,7 @@ export const Profile: React.FC = () => {
   const { resolved, setMode } = useTheme();
   const navigate = useNavigate();
 
-  const moreGroups = isOwner(profile?.role)
-    ? [{ title: 'Host', items: [{ icon: Building2, label: 'Host dashboard', to: '/host' }] }, ...MORE_LINK_GROUPS]
-    : MORE_LINK_GROUPS;
+  const moreGroups = MORE_LINK_GROUPS;
 
   const [activeVoucher, setActiveVoucher] = useState<HostelBooking | null>(null);
 

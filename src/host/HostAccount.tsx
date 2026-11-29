@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, LifeBuoy, LogOut } from 'lucide-react';
+import { LifeBuoy, LogOut } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAppContext } from '../context/AppContext';
 import { GlassButton } from '../components/GlassButton';
@@ -31,7 +31,6 @@ export const HostAccount: React.FC = () => {
       </div>
       <div className="sk-list">
         <button type="button" className="sk-row" onClick={() => navigate('/support')}><LifeBuoy size={19} className="text-[var(--color-accent)]" /><span className="flex-1 text-left font-medium">Help & support</span></button>
-        <button type="button" className="sk-row" onClick={() => navigate('/')}><ArrowLeft size={19} className="text-[var(--color-accent)]" /><span className="flex-1 text-left font-medium">Switch to student view</span></button>
       </div>
       <GlassButton className="sk-btn sk-btn-danger-soft sk-btn-block" onClick={async () => { await supabase.auth.signOut(); navigate('/'); }}><LogOut size={17} /> Sign out</GlassButton>
     </HostPage>

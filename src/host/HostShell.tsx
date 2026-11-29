@@ -1,6 +1,6 @@
 import React from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { Building2, CalendarCheck, LayoutDashboard, Star, UserCircle, ArrowLeft } from 'lucide-react';
+import { NavLink, Outlet } from 'react-router-dom';
+import { Building2, CalendarCheck, LayoutDashboard, Star, UserCircle } from 'lucide-react';
 
 const NAV = [
   { to: '/host', label: 'Overview', icon: LayoutDashboard, end: true },
@@ -11,7 +11,6 @@ const NAV = [
 ];
 
 export const HostShell: React.FC = () => {
-  const navigate = useNavigate();
   return (
     <div className="min-h-dvh w-full bg-[var(--color-bg)] text-[var(--color-text-primary)] lg:grid lg:grid-cols-[264px_1fr]">
       {/* Desktop sidebar */}
@@ -36,9 +35,6 @@ export const HostShell: React.FC = () => {
             </NavLink>
           ))}
         </nav>
-        <button type="button" onClick={() => navigate('/')} className="mt-auto flex items-center gap-2 h-11 px-4 rounded-full text-[14px] font-semibold text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-2)] cursor-pointer">
-          <ArrowLeft size={16} /> Student view
-        </button>
       </aside>
 
       <main className="min-w-0"><Outlet /></main>
