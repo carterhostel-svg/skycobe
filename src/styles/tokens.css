@@ -85,16 +85,16 @@
   --shadow-float-val:       0 12px 32px rgba(20, 24, 26, 0.12);
 
   /* ── Shape ─────────────────────────────────────────────────────────────── */
-  --radius-sm:              8px;   /* tags, small thumbnails          */
-  --radius-input:           12px;  /* inputs, inner tiles, buttons    */
-  --radius-card:            16px;  /* every card                      */
-  --radius-xl:              24px;  /* hero cards, modals, sheets      */
+  --radius-sm:              8px;   /* tags, tiny thumbnails                         */
+  --radius-input:           12px;  /* inputs, small tiles                           */
+  --radius-card:            40px;  /* every card, sheet, modal — the app tray radius */
+  --radius-xl:              40px;  /* same value, kept as an alias for sheets/modals */
   --radius-pill:            999px;
 
   /* ── Spacing scale (4px base): 4 8 12 16 24 32 48 ─────────────────────── */
   --page-gutter:            16px;  /* horizontal page padding, grows with breakpoint */
   --section-gap:            24px;  /* vertical gap between page sections */
-  --card-pad:               16px;
+  --card-pad:               20px;
   --control-h:              48px;  /* inputs + primary buttons        */
   --control-h-sm:           40px;  /* small buttons, icon buttons     */
 }

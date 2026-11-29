@@ -6,8 +6,8 @@ Use tokens from `src/styles/tokens.css` and primitives from `src/index.css`. No 
 |---|---|
 | Page padding | `px-[var(--page-gutter)]` (16 → 24 → 32px by breakpoint) |
 | Section gap | `gap-6` (24px); gap inside a card `gap-3` (12px) |
-| Card | `.sk-card` / `rounded-[var(--radius-card)]` (16px), padding 16px |
-| Hero card / modal / sheet | `rounded-[var(--radius-xl)]` (24px) |
+| Card | `.sk-card` / `rounded-[var(--radius-card)]` (40px, the tray corner), padding 20px |
+| Modal / sheet / hero card | `rounded-[var(--radius-xl)]` (40px, same as cards) |
 | Inputs, inner tiles | `rounded-[var(--radius-input)]` (12px), height 48px (`.sk-input`) |
 | Buttons | `.sk-btn` (48px) or `.sk-btn sk-btn-sm` (40px). Never hand-roll a button |
 | Icon buttons | `.sk-iconbtn` (40px) |
