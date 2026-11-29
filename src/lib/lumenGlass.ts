@@ -36,6 +36,8 @@ export interface LumenOptions {
   dome?: number;
   /** water ripple strength (1 = the Lumen original, 0 = still glass) */
   water?: number;
+  /** how many of the six waves to draw (fewer = lighter on the GPU); the most visible ones come first */
+  waveCount?: number;
   /** start with the water moving (default true); change later with handle.setActive() */
   active?: boolean;
 }
@@ -153,7 +155,7 @@ function el<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, 
 }
 
 /** (Re)builds the water layer inside the filter. Returns the animations so they can be started/stopped. */
-function buildWater(nodes: LumenFilterNodes, w: number, h: number, gain: number): SVGAnimationElement[] {
+function buildWater(nodes: LumenFilterNodes, w: number, h: number, gain: number, count: number): SVGAnimationElement[] {
   nodes.filter.querySelectorAll('[data-water]').forEach((n) => n.remove());
   const anims: SVGAnimationElement[] = [];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -162,7 +164,8 @@ function buildWater(nodes: LumenFilterNodes, w: number, h: number, gain: number)
     return anims;
   }
 
-  const list = waves(gain);
+  const all = waves(gain);
+  const list = [0, 4, 1, 5, 2, 3].slice(0, Math.max(1, Math.min(6, count))).map((i) => all[i]); // shimmer + main ripples first
   const maxAmp = list.reduce((sum, wv) => sum + wv.amp, 0);
   const firstLens = nodes.red; // water nodes go in front of the lens displacement
 
@@ -255,12 +258,17 @@ export function attachLumenRefraction(dock: HTMLElement, nodes: LumenFilterNodes
     }
   };
 
+  let builtW = 0;
+  let builtH = 0;
   const build = () => {
-    buildMap(dock, nodes, opts);
     const w = Math.round(dock.offsetWidth);
     const h = Math.round(dock.offsetHeight);
     if (!w || !h) return;
-    anims = buildWater(nodes, w, h, opts.water ?? 1);
+    if (w === builtW && h === builtH) return; // size unchanged: nothing to rebuild
+    builtW = w;
+    builtH = h;
+    buildMap(dock, nodes, opts);
+    anims = buildWater(nodes, w, h, opts.water ?? 1, opts.waveCount ?? 4);
     run();
   };
 

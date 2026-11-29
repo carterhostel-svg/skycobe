@@ -89,6 +89,7 @@ export function Navigation() {
 
   const [open, setOpen] = useState(false);
   const [pressing, setPressing] = useState(false);
+  const [settled, setSettled] = useState(false); // sheet has finished opening
   const timerRef = useRef(0);
   const startRef = useRef({ x: 0, y: 0 });
   const swallowClickRef = useRef(false);
@@ -152,6 +153,17 @@ export function Navigation() {
     }
   };
 
+  // Water only moves while it is seen being used: it waits until the sheet has finished opening
+  // (so the opening animation gets the whole frame budget) and rests when it closes.
+  useEffect(() => {
+    if (!open) {
+      setSettled(false);
+      return;
+    }
+    const t = window.setTimeout(() => setSettled(true), 650);
+    return () => window.clearTimeout(t);
+  }, [open]);
+
   // Close on route change, Escape, and when the dock hides.
   useEffect(() => {
     setOpen(false);
@@ -182,8 +194,8 @@ export function Navigation() {
   return (
     <>
       {/* Lumen refraction filters (must stay rendered, not display:none). Maps are generated in lib/lumenGlass.ts */}
-      <LumenFilter id="lumen-refract" targetRef={dockRef} />
-      <LumenFilter id="lumen-refract-sheet" targetRef={sheetRef} opts={SHEET_OPTS} active={open} />
+      <LumenFilter id="lumen-refract" targetRef={dockRef} active={pressing || (open && settled)} />
+      <LumenFilter id="lumen-refract-sheet" targetRef={sheetRef} opts={SHEET_OPTS} active={open && settled} />
 
       {/* Tap anywhere outside to close */}
       {open && <div className="fixed inset-0 z-40" onPointerDown={closeSheet} aria-hidden="true" />}
