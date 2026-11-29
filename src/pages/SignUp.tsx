@@ -14,7 +14,7 @@ import { useAppContext } from "../context/AppContext";
 import { GlassButton } from '../components/GlassButton';
 // ─── Zod schemas ──────────────────────────────────────────────────────────────
 const signInSchema = z.object({
-  emailOrUsername: z.string().min(1, "Email or username is required"),
+  emailOrUsername: z.string().min(1, "Email is required").email("Enter a valid email address"),
   password: z.string().min(6, "Password must be at least 6 characters").optional(),
 });
 
@@ -195,6 +195,20 @@ export function SignUp() {
     return msg || 'Something went wrong. Please try again.';
   };
 
+  const forgotPassword = async () => {
+    const email = (signInForm.getValues('emailOrUsername') || '').trim();
+    if (!email || !email.includes('@')) { toast.error('Type your email above first, then tap "Forgot password?".'); return; }
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: getAuthRedirectUrl('/reset-password') });
+    if (error) toast.error(friendlyAuthError(error.message));
+    else toast.success('If that email has an account, a reset link is on its way. Check your inbox and spam.', { duration: 8000 });
+  };
+
+  const resendConfirmation = async (email: string) => {
+    const { error } = await supabase.auth.resend({ type: 'signup', email: email.trim(), options: { emailRedirectTo: getAuthRedirectUrl('/auth/callback') } });
+    if (error) toast.error(friendlyAuthError(error.message));
+    else toast.success('Confirmation email sent again. Check your inbox and spam.', { duration: 8000 });
+  };
+
   const onSignIn = async (data: SignInData) => {
     if (!isSupabaseConfigured) { toast.error(friendlyAuthError()); return; }
     setLoading(true);
@@ -204,7 +218,12 @@ export function SignUp() {
         password: data.password || '',
       });
       if (error) {
-        toast.error(friendlyAuthError(error.message));
+        if ((error.message || '').toLowerCase().includes('email not confirmed')) {
+          toast.error('Please confirm your email first. Check your inbox and spam.', { duration: 8000 });
+          await resendConfirmation(data.emailOrUsername);
+        } else {
+          toast.error(friendlyAuthError(error.message));
+        }
         return;
       }
       try { localStorage.removeItem('skycobe_demo_user'); } catch {}
@@ -336,10 +355,10 @@ export function SignUp() {
 
               <form onSubmit={signInForm.handleSubmit(onSignIn)} noValidate>
                 <AuthInput
-                  label="Email or username"
+                  label="Email"
                   required
                   placeholder="e.g. alex@st.ug.edu.gh"
-                  autoComplete="username"
+                  autoComplete="email"
                   error={signInForm.formState.errors.emailOrUsername?.message}
                   {...signInForm.register("emailOrUsername")}
                 />
@@ -354,6 +373,12 @@ export function SignUp() {
                   trailing={<EyeToggle shown={showPassword} onToggle={() => setShowPassword(v => !v)} />}
                   {...signInForm.register("password")}
                 />
+
+                <div className="flex justify-end -mt-1 mb-1">
+                  <button type="button" onClick={forgotPassword} className="text-[13px] font-medium text-[var(--color-accent-ink)] hover:underline">
+                    Forgot password?
+                  </button>
+                </div>
 
                 <PrimaryBtn type="submit" loading={loading} className="mt-2">
                   Continue

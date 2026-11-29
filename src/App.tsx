@@ -22,6 +22,7 @@ import { ErrorBoundary } from "./ErrorBoundary";
 import { AuthCallback } from "./components/AuthCallback";
 import { RoleGuard } from "./components/guards/RoleGuard";
 import { OWNER_ROLES } from "./types/roles";
+import { ResetPassword } from './pages/ResetPassword';
 import { PaymentCallback } from './pages/PaymentCallback';
 import { Notifications } from "./pages/Notifications";
 import { Settings } from "./pages/Settings";
@@ -132,6 +133,7 @@ const AppContent: React.FC = () => {
         <Route path="/login" element={<SignUp />} />
         <Route path="/signup" element={<SignUp />} />
         <Route path="/auth/callback" element={<AuthCallback />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/payment/callback" element={<PaymentCallback />} />
 
         {/* Student account */}
