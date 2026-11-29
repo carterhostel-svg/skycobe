@@ -7,7 +7,6 @@ const FAQS = [
   { q: 'How do I book a room?', a: 'Open a hostel, choose a room type and tap Reserve. Fill in your details and confirm. Your booking then appears under My Bookings with a room voucher.' },
   { q: 'Are the hostels verified?', a: 'Listings are reviewed before they appear. Look for the verified badge on a hostel page.' },
   { q: 'Can I cancel a reservation?', a: 'Yes. Open My Bookings and cancel the reservation. Refund terms depend on the property, so check them before you pay.' },
-  { q: 'How do price alerts work?', a: 'Turn on a price alert for a saved hostel and we will notify you when its price changes.' },
   { q: 'How do I see hostels near my campus?', a: 'Use the Explore map. Pick your campus, and the walking rings show 500 m and 1 km from campus.' },
   { q: 'I am a hostel owner. How do I list my property?', a: 'Create an owner account, then open the Manager Dashboard to add your property, rooms and photos.' },
   { q: 'How do I change my profile or password?', a: 'Go to Profile, then Edit profile. For password help, use the Support page.' },
