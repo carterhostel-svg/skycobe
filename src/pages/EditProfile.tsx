@@ -11,6 +11,7 @@ import { PageHeader } from '../components/layout/PageHeader';
 import { PhotoModal } from '../components/profile/PhotoModal';
 
 import { GlassButton } from '../components/GlassButton';
+import { IMAGES } from '../assets/images';
 export const EditProfile: React.FC = () => {
   const { user, profile, refreshProfile, showToast } = useAppContext();
   const navigate = useNavigate();
@@ -28,10 +29,10 @@ export const EditProfile: React.FC = () => {
   });
 
   const [coverUrl, setCoverUrl] = useState<string>(
-    profile?.cover_url || user?.user_metadata?.cover_url || "/src/assets/images/campus_quad_cover_1793064715898.jpg"
+    profile?.cover_url || user?.user_metadata?.cover_url || IMAGES.campusQuad
   );
   const [avatarUrl, setAvatarUrl] = useState<string>(
-    profile?.avatar_url || user?.user_metadata?.avatar_url || "/src/assets/images/student_alex_avatar_1793064702975.jpg"
+    profile?.avatar_url || user?.user_metadata?.avatar_url || IMAGES.studentAvatar
   );
 
   // Extend basic schema based on role

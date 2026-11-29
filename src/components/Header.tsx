@@ -3,6 +3,7 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import { Compass, Heart, Sun, Moon, CalendarCheck, ShieldCheck } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 import { useTheme } from '../context/ThemeContext';
+import { IMAGES } from '../assets/images';
 
 export const Header: React.FC = () => {
   const { savedProperties, bookings } = useAppContext();
@@ -127,7 +128,7 @@ export const Header: React.FC = () => {
             title="Student Profile & Bookings"
           >
             <img
-              src="/src/assets/images/student_alex_avatar_1793064702975.jpg"
+              src={IMAGES.studentAvatar}
               alt="Alex Owusu"
               className="w-7 h-7 rounded-full object-cover"
             />

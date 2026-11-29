@@ -4,6 +4,7 @@ import { AppState, ViewState, Property, HostelBooking } from '../types';
 import { PROPERTIES as INITIAL_PROPERTIES } from '../data';
 import type { UserProfile, UserRole } from '../types/roles';
 import { isOwner } from '../types/roles';
+import { IMAGES } from '../assets/images';
 
 interface AppContextType extends AppState, ViewState {
   properties: Property[];
@@ -83,7 +84,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         propertyId: 1,
         propertyName: 'Akuafo Hall Annex (Platinum Wing)',
         propertyLoc: 'UG Legon · 3 min walk to Balme Library',
-        propertyImg: '/src/assets/images/hero_student_residence_haven_1793064306511.jpg',
+        propertyImg: IMAGES.heroResidence,
         roomType: '2-in-a-Room Premium En-Suite',
         semester: 'First Semester (Academic Year 2026/2027)',
         totalPrice: 5200,
@@ -505,7 +506,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
             tags: h.amenities ? h.amenities.slice(0, 3) : [],
             category: "standard",
             avail: "Available",
-            img: h.image_url || "/src/assets/images/hero_student_residence_haven_1793064306511.jpg",
+            img: h.image_url || IMAGES.heroResidence,
             desc: h.description,
             dbId: h.id,
             manager_id: h.manager_id
