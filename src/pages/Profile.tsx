@@ -35,6 +35,7 @@ import { formatPrice } from '../lib/formatPrice';
 import { HostelBooking } from '../types';
 
 import { GlassButton } from '../components/GlassButton';
+import { ReservationCard } from '../components/ReservationCard';
 export const Profile: React.FC = () => {
   const { bookings, cancelBooking, savedProperties, showToast, user, profile } = useAppContext();
   const { resolved, setMode } = useTheme();
@@ -62,11 +63,10 @@ export const Profile: React.FC = () => {
   };
 
   const handleCancelReservation = (bookingId: string, propertyName: string) => {
-    if (window.confirm(`Are you sure you want to cancel your reservation at ${propertyName}?`)) {
-      cancelBooking(bookingId);
-      showToast(`Reservation at ${propertyName} cancelled.`);
-      if (activeVoucher?.id === bookingId) setActiveVoucher(null);
-    }
+    // The card asks for confirmation inline before calling this
+    cancelBooking(bookingId);
+    showToast(`Reservation at ${propertyName} cancelled.`);
+    if (activeVoucher?.id === bookingId) setActiveVoucher(null);
   };
 
   const detailRows = [
@@ -141,62 +141,13 @@ export const Profile: React.FC = () => {
           {bookings.length > 0 ? (
             <div className="flex flex-col gap-4">
               {bookings.map((booking) => (
-                <article key={booking.id} className="sk-card overflow-hidden">
-                  <div className="flex gap-4 p-4">
-                    <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-[var(--radius-input)] overflow-hidden shrink-0 bg-[var(--color-surface-2)]">
-                      <img src={booking.propertyImg} alt={booking.propertyName} className="w-full h-full object-cover" />
-                    </div>
-
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-start justify-between gap-2">
-                        <h3 className="text-[17px] font-semibold leading-snug">{booking.propertyName}</h3>
-                        <span className="sk-badge shrink-0">{booking.status}</span>
-                      </div>
-                      <p className="text-[14px] text-[var(--color-text-secondary)] flex items-center gap-1 mt-1">
-                        <MapPin size={14} className="shrink-0 text-[var(--color-accent)]" />
-                        <span className="truncate">{booking.propertyLoc}</span>
-                      </p>
-                      <p className="text-[13px] text-[var(--color-text-secondary)] mt-1.5">
-                        Ref <span className="font-semibold text-[var(--color-text-primary)] tabular-nums">{booking.bookingRef}</span>
-                      </p>
-                    </div>
-                  </div>
-
-                  <dl className="grid grid-cols-2 text-[14px]">
-                    <div className="bg-[var(--color-surface)] px-4 py-3">
-                      <dt className="text-[12px] text-[var(--color-text-secondary)]">Room</dt>
-                      <dd className="font-semibold truncate mt-0.5">{booking.roomType}</dd>
-                    </div>
-                    <div className="bg-[var(--color-surface)] px-4 py-3">
-                      <dt className="text-[12px] text-[var(--color-text-secondary)]">Term</dt>
-                      <dd className="font-semibold truncate mt-0.5">{booking.semester}</dd>
-                    </div>
-                  </dl>
-
-                  <div className="flex items-center justify-between gap-3 p-4">
-                    <div>
-                      <span className="text-[12px] text-[var(--color-text-secondary)] block">Semester rent</span>
-                      <span className="text-[19px] font-bold tabular-nums">{formatPrice(booking.totalPrice, '')}</span>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => handleCancelReservation(booking.id, booking.propertyName)}
-                        className="sk-iconbtn w-11 h-11 text-[var(--color-error)] hover:bg-[var(--color-error-muted)]"
-                        title="Cancel reservation"
-                        aria-label={`Cancel reservation at ${booking.propertyName}`}
-                      >
-                        <Trash2 size={18} />
-                      </button>
-
-                      <GlassButton type="button" onClick={() => setActiveVoucher(booking)} className="sk-btn sk-btn-sm">
-                        <QrCode size={16} />
-                        Room voucher
-                      </GlassButton>
-                    </div>
-                  </div>
-                </article>
+                <ReservationCard
+                  key={booking.id}
+                  booking={booking}
+                  onViewVoucher={() => setActiveVoucher(booking)}
+                  onCancel={() => handleCancelReservation(booking.id, booking.propertyName)}
+                  onCopyRef={(ref) => showToast(`Booking ref ${ref} copied`)}
+                />
               ))}
             </div>
           ) : (
