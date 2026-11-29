@@ -18,7 +18,19 @@ import {
   GraduationCap,
   IdCard,
   Mail,
-  ChevronRight
+  ChevronRight,
+  Bell,
+  BellRing,
+  MessageCircle,
+  History,
+  Gift,
+  Settings2,
+  Briefcase,
+  HelpCircle,
+  LifeBuoy,
+  Info,
+  FileText,
+  Lock
 } from 'lucide-react';
 import defaultAvatar from '../assets/images/student_alex_avatar_1793064702975.jpg';
 import { useAppContext } from '../context/AppContext';
@@ -274,6 +286,45 @@ export const Profile: React.FC = () => {
               );
             })}
           </div>
+        </section>
+
+        {/* ── More: links to every other screen ───────────────────────────── */}
+        <section className="flex flex-col gap-3">
+          {[
+            { title: 'Account', items: [
+              { icon: CalendarCheck, label: 'My bookings', to: '/bookings' },
+              { icon: Bell, label: 'Notifications', to: '/notifications' },
+              { icon: MessageCircle, label: 'Messages', to: '/messages' },
+              { icon: BellRing, label: 'Price alerts', to: '/price-alerts' },
+              { icon: History, label: 'Recently viewed', to: '/recently-viewed' },
+              { icon: Gift, label: 'Refer a friend', to: '/referrals' },
+              { icon: Settings2, label: 'Settings', to: '/settings' },
+            ]},
+            { title: 'Discover', items: [
+              { icon: GraduationCap, label: 'Campus guide', to: '/campus-guide' },
+              { icon: Briefcase, label: 'Opportunities near you', to: '/opportunities' },
+            ]},
+            { title: 'Help & legal', items: [
+              { icon: HelpCircle, label: 'Help center', to: '/help' },
+              { icon: LifeBuoy, label: 'Contact support', to: '/support' },
+              { icon: Info, label: 'About Skycobe', to: '/about' },
+              { icon: FileText, label: 'Terms of service', to: '/terms' },
+              { icon: Lock, label: 'Privacy policy', to: '/privacy' },
+            ]},
+          ].map((group) => (
+            <div key={group.title} className="flex flex-col gap-2">
+              <h2 className="sk-section-title">{group.title}</h2>
+              <div className="sk-list">
+                {group.items.map(({ icon: Icon, label, to }) => (
+                  <button key={to} type="button" className="sk-row" onClick={() => navigate(to)}>
+                    <Icon size={20} className="text-[var(--color-accent)] shrink-0" />
+                    <span className="flex-1 text-[15px] font-medium">{label}</span>
+                    <ChevronRight size={18} className="text-[var(--color-text-secondary)]" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
         </section>
 
         {/* ── Helpline ─────────────────────────────────────────────────── */}
