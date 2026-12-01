@@ -1,8 +1,8 @@
 import crypto from 'crypto';
 import { admin, adminConfigured, getUser } from './supabaseAdmin.js';
-import { priceBooking } from './pricing.js';
+import { priceBooking, priceHostel } from './pricing.js';
 import { notifyUser } from './notify.js';
-import { receiptBody } from './email.js';
+import { receiptBody, esc } from './email.js';
 
 const PAYSTACK = 'https://api.paystack.co';
 import { SITE } from './siteUrl.js';
@@ -34,17 +34,29 @@ export async function initialize(req: any, res: any) {
   if (!user?.email) return res.status(401).json({ error: 'Please sign in to pay.' });
 
   const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body || {};
-  const { propertyId, tierType, semester, studentName, studentId, studentPhone } = body;
-  const priced = priceBooking(propertyId, tierType);
-  if (!priced) return res.status(400).json({ error: 'Invalid property or room type.' });
-  if (!studentName || !semester) return res.status(400).json({ error: 'Missing booking details.' });
+  const { propertyId, hostelId, roomId, tierType, semester, studentName, studentId, studentPhone } = body;
+  if (!studentName || !semester || !String(studentPhone || '').trim() || !String(studentId || '').trim())
+    return res.status(400).json({ error: 'Please fill in your name, student ID and phone number.' });
+
+  const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const dbId = [hostelId, propertyId].map(String).find((v) => UUID.test(v)) || null;
+  let priced: { propertyId: number | null; hostelId: string | null; name: string; loc: string; img: string | null; tierLabel: string; total: number; managerId: string | null } | null = null;
+  if (dbId) {
+    const h = await priceHostel(dbId, roomId);
+    if (h) priced = { propertyId: null, hostelId: h.hostelId, name: h.name, loc: h.loc, img: h.img, tierLabel: h.tierLabel, total: h.total, managerId: h.managerId };
+  } else {
+    const c = priceBooking(propertyId, tierType);
+    if (c) priced = { propertyId: c.property.id, hostelId: null, name: c.property.name, loc: c.property.loc, img: null, tierLabel: c.tierLabel, total: c.total, managerId: null };
+  }
+  if (!priced) return res.status(400).json({ error: 'That room is no longer available. Please pick another.' });
+  if (priced.managerId && priced.managerId === user.id) return res.status(400).json({ error: 'You cannot book a room in your own listing.' });
 
   const reference = makeRef();
   const amountPesewas = priced.total * 100;
 
   const { data: booking, error: bErr } = await admin.from('bookings').insert({
-    user_id: user.id, property_id: priced.property.id, property_name: priced.property.name,
-    property_loc: priced.property.loc, property_img: null, room_type: priced.tierLabel, semester,
+    user_id: user.id, property_id: priced.propertyId, hostel_id: priced.hostelId, property_name: priced.name,
+    property_loc: priced.loc, property_img: priced.img, room_type: priced.tierLabel, semester,
     student_name: studentName, student_id: studentId || null, student_phone: studentPhone || null,
     total_amount: priced.total, status: 'Pending Payment', booking_ref: reference,
   }).select('id').single();
@@ -61,7 +73,7 @@ export async function initialize(req: any, res: any) {
       email: user.email, amount: amountPesewas, currency: 'GHS', reference,
       callback_url: `${SITE}/payment/callback`,
       channels: ['card', 'mobile_money', 'bank_transfer'],
-      metadata: { booking_id: booking.id, user_id: user.id, property: priced.property.name },
+      metadata: { booking_id: booking.id, user_id: user.id, property: priced.name },
     }),
   });
   if (!init.status) {
@@ -125,6 +137,33 @@ export async function finalizePayment(reference: string) {
     }),
     cta: { label: 'View my bookings', path: '/bookings' },
   });
+
+  // Tell the host (in-app + email) that a reservation was paid for.
+  try {
+    if (booking?.hostel_id) {
+      const { data: h } = await admin.from('hostels').select('manager_id,name').eq('id', booking.hostel_id).maybeSingle();
+      if (h?.manager_id) {
+        const { data: mu } = await admin.auth.admin.getUserById(h.manager_id);
+        await notifyUser({
+          userId: h.manager_id, email: mu?.user?.email, type: 'booking',
+          title: 'New paid reservation',
+          message: `${booking.student_name} reserved ${booking.room_type} at ${h.name}. Ref ${reference}.`,
+          bodyHtml: `<p>You have a new paid reservation at <strong>${esc(h.name)}</strong>.</p>
+            <table style="border-collapse:collapse;font-size:14px;width:100%">
+              <tr><td style="padding:6px 14px 6px 0;color:#6b7686">Student</td><td style="font-weight:600">${esc(booking.student_name)}</td></tr>
+              <tr><td style="padding:6px 14px 6px 0;color:#6b7686">Student ID</td><td>${esc(booking.student_id)}</td></tr>
+              <tr><td style="padding:6px 14px 6px 0;color:#6b7686">Phone</td><td>${esc(booking.student_phone)}</td></tr>
+              <tr><td style="padding:6px 14px 6px 0;color:#6b7686">Room</td><td>${esc(booking.room_type)}</td></tr>
+              <tr><td style="padding:6px 14px 6px 0;color:#6b7686">Term</td><td>${esc(booking.semester)}</td></tr>
+              <tr><td style="padding:6px 14px 6px 0;color:#6b7686">Amount</td><td>${esc(amount)}</td></tr>
+              <tr><td style="padding:6px 14px 6px 0;color:#6b7686">Reference</td><td>${esc(reference)}</td></tr>
+            </table>`,
+          cta: { label: 'View reservations', path: '/host/reservations' },
+        });
+      }
+    }
+  } catch (e) { console.error('host notify failed:', e); }
+
   return { ok: true, status: 'success' as const, booking };
 }
 

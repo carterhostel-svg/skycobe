@@ -137,7 +137,9 @@ export const ReservationModal: React.FC<Props> = ({ booking, onClose, onCancel, 
 
         {/* Footer actions */}
         <div className="shrink-0 flex items-center gap-3 p-4 sm:px-6 bg-[var(--color-modal-bg)] border-t border-[var(--color-surface-2)]">
-          {confirming ? (
+          {booking.status === 'Cancelled' || booking.status === 'Checked In' ? (
+            <GlassButton type="button" className="sk-btn sk-btn-sm flex-1" onClick={onClose}>Done</GlassButton>
+          ) : confirming ? (
             <>
               <p className="flex-1 text-[14px] text-[var(--color-text-secondary)] leading-snug">Cancel this reservation?</p>
               <GlassButton type="button" className="sk-btn sk-btn-sm sk-btn-soft" onClick={() => setConfirming(false)}>Keep</GlassButton>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { X, CheckCircle2, ShieldCheck, MapPin, Award, ArrowRight, Copy, ChevronDown, Loader2 } from 'lucide-react';
 import { ExtendedProperty } from '../data';
@@ -27,19 +27,27 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   const [semester, setSemester] = useState('First Semester (Academic Year 2026/2027)');
   const [roommatePref, setRoommatePref] = useState<'match' | 'friend' | 'single'>('match');
   const [friendId, setFriendId] = useState('');
-  const [studentName, setStudentName] = useState(profile?.full_name || 'Alex Owusu');
-  const [studentId, setStudentId] = useState('10984721');
-  const [studentPhone, setStudentPhone] = useState(profile?.phone || '+233 55 123 4567');
+  const [studentName, setStudentName] = useState(profile?.full_name || '');
+  const [studentId, setStudentId] = useState('');
+  const [studentPhone, setStudentPhone] = useState(profile?.phone || '');
   const [submitting, setSubmitting] = useState(false);
   const [confirmedBooking, setConfirmedBooking] = useState<any>(null);
 
+  useEffect(() => {
+    if (profile?.full_name) setStudentName((v) => v || profile.full_name);
+    if (profile?.phone) setStudentPhone((v) => v || profile.phone);
+  }, [profile?.full_name, profile?.phone]);
+
   if (!isOpen || !property) return null;
 
-  const roomTiers = property.roomTiers || [
-    { type: '1-in-a-room', label: '1 in a Room (En-Suite)', pricePerSem: property.priceNum * 1.4, availableCount: 2, hasAc: true, hasBath: 'Private' },
-    { type: '2-in-a-room', label: '2 in a Room (Standard)', pricePerSem: property.priceNum, availableCount: 4, hasAc: true, hasBath: 'Private' },
-    { type: '4-in-a-room', label: '4 in a Room (Budget)', pricePerSem: property.priceNum * 0.65, availableCount: 8, hasAc: false, hasBath: 'Shared' },
-  ];
+  const dbRooms: any[] | null = (property as any).dbId && Array.isArray((property as any).rooms) && (property as any).rooms.length ? (property as any).rooms : null;
+  const roomTiers: any[] = property.roomTiers || (dbRooms
+    ? dbRooms.map((r: any) => ({ type: String(r.id), roomId: String(r.id), label: r.room_type, pricePerSem: Number(r.price), capacity: Number(r.capacity) || 1, dbRoom: true }))
+    : [
+        { type: '1-in-a-room', label: '1 in a Room (En-Suite)', pricePerSem: property.priceNum * 1.4, availableCount: 2, hasAc: true, hasBath: 'Private' },
+        { type: '2-in-a-room', label: '2 in a Room (Standard)', pricePerSem: property.priceNum, availableCount: 4, hasAc: true, hasBath: 'Private' },
+        { type: '4-in-a-room', label: '4 in a Room (Budget)', pricePerSem: property.priceNum * 0.65, availableCount: 8, hasAc: false, hasBath: 'Shared' },
+      ]);
 
   const activeTier = roomTiers[selectedTierIndex] || roomTiers[0];
   const rentPrice = Math.round(activeTier.pricePerSem);
@@ -62,7 +70,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({
-          propertyId: property.id, tierType: activeTier.type, semester,
+          propertyId: property.id, hostelId: (property as any).dbId || null, roomId: activeTier.roomId || null, tierType: activeTier.type, semester,
           studentName, studentId, studentPhone,
         }),
       });
@@ -226,9 +234,9 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                     >
                       <div className="flex items-center justify-between gap-3 sm:block">
                         <div>
-                          <div className="text-[15px] font-semibold">{tierLabel(tier.type)}</div>
+                          <div className="text-[15px] font-semibold">{tier.dbRoom ? tier.label : tierLabel(tier.type)}</div>
                           <div className="text-[12px] text-[var(--color-modal-subtext)] mt-0.5">
-                            {tier.hasBath} bath · {tier.hasAc ? 'AC' : 'Fan'}
+                            {tier.dbRoom ? `Sleeps ${tier.capacity}` : `${tier.hasBath} bath · ${tier.hasAc ? 'AC' : 'Fan'}`}
                           </div>
                         </div>
                         <div className="sm:mt-2 text-[15px] font-bold tabular-nums whitespace-nowrap">
@@ -305,7 +313,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                   required
                   value={studentName}
                   onChange={(e) => setStudentName(e.target.value)}
-                  placeholder="e.g. Alex Owusu"
+                  placeholder="Your full name"
                   className="sk-input"
                 />
               </div>

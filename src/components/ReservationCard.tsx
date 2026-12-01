@@ -13,6 +13,11 @@ export const STATUS_STYLE: Record<Status, { dot: string; bg: string; fg: string 
     bg: 'color-mix(in srgb, var(--color-warning) 14%, var(--color-surface))',
     fg: 'var(--color-warning)',
   },
+  Cancelled: {
+    dot: 'var(--color-error)',
+    bg: 'color-mix(in srgb, var(--color-error) 12%, var(--color-surface))',
+    fg: 'var(--color-error)',
+  },
   'Checked In': {
     dot: 'var(--color-info)',
     bg: 'color-mix(in srgb, var(--color-info) 14%, var(--color-surface))',

@@ -8,6 +8,7 @@ import { initialize, verify, webhook } from "./server/paystack";
 import { sendEmailRoute } from "./server/sendEmailRoute";
 import { welcome } from "./server/welcome";
 import { health } from "./server/health";
+import { cancelBookingRoute } from "./server/bookings";
 import { authSignup, authResend, authForgot } from "./server/authEmail";
 
 async function startServer() {
@@ -24,6 +25,7 @@ async function startServer() {
   app.post("/api/send-email", sendEmailRoute);
   app.post("/api/welcome", welcome);
   app.get("/api/health", health);
+  app.post("/api/bookings/cancel", cancelBookingRoute);
   app.post("/api/auth/signup", authSignup);
   app.post("/api/auth/resend", authResend);
   app.post("/api/auth/forgot", authForgot);

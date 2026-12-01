@@ -2,14 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, Loader2, XCircle } from 'lucide-react';
 import { supabase } from '../lib/supabase';
-import { PROPERTIES } from '../data';
-import { useAppContext } from '../context/AppContext';
 import { GlassButton } from '../components/GlassButton';
 
 export const PaymentCallback: React.FC = () => {
   const [params] = useSearchParams();
   const navigate = useNavigate();
-  const { addBooking } = useAppContext();
   const [state, setState] = useState<'checking' | 'success' | 'failed' | 'pending'>('checking');
   const reference = params.get('reference') || params.get('trxref') || '';
 
@@ -25,13 +22,6 @@ export const PaymentCallback: React.FC = () => {
         });
         const j = await r.json().catch(() => ({}));
         if (j.status === 'success') {
-          const b = j.booking;
-          if (b) addBooking({
-            propertyId: b.property_id, propertyName: b.property_name, propertyLoc: b.property_loc,
-            propertyImg: PROPERTIES.find((p) => p.id === Number(b.property_id))?.img || '', roomType: b.room_type, semester: b.semester, totalPrice: Number(b.total_amount),
-            depositPaid: Number(b.total_amount), studentName: b.student_name, studentId: b.student_id,
-            studentPhone: b.student_phone, status: 'Confirmed', checkInDate: b.check_in_date,
-          } as any);
           return setState('success');
         }
         if (j.status === 'failed' || j.status === 'mismatch' || j.status === 'unknown') return setState('failed');
