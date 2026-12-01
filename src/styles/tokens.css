@@ -88,6 +88,7 @@
   --radius-sm:              8px;   /* tags, small badges                            */
   --radius-input:           14px;  /* inputs, text areas                            */
   --radius-control:         14px;  /* buttons, chips, search bars, segmented controls */
+  --radius-compact:         24px;  /* small list/selection cards (room tiers, rows) */
   --radius-tile:            18px;  /* thumbnails, icon tiles, panels inside a card   */
   --radius-card:            40px;  /* every card — the app tray radius               */
   --radius-sheet:           40px;  /* bottom sheets and modals                       */
