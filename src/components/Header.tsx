@@ -131,7 +131,7 @@ export const Header: React.FC = () => {
           {/* Student Profile Quick Access */}
           <NavLink
             to="/profile"
-            className="flex items-center gap-2 pl-1 pr-2 py-1 rounded-full bg-[var(--color-surface)] hover:bg-[var(--color-surface-2)] transition-colors cursor-pointer"
+            className="flex items-center gap-2 pl-1 pr-2 py-1 rounded-[var(--radius-control)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-2)] transition-colors cursor-pointer"
             title="Student Profile & Bookings"
           >
             <img

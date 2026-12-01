@@ -1,3 +1,4 @@
+import { useNotifications } from '../lib/useNotifications';
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -36,6 +37,7 @@ export const Home: React.FC = () => {
     profile?.avatar_url || user?.user_metadata?.avatar_url || defaultAvatar;
   const { resolved, toggle } = useTheme();
   const navigate = useNavigate();
+  const { unread: unreadCount } = useNotifications();
 
   // Search & Filter State
   const [searchQuery, setSearchQuery] = useState('');
@@ -182,12 +184,12 @@ export const Home: React.FC = () => {
 
             <GlassButton
               type="button"
-              onClick={() => navigate('/profile')}
+              onClick={() => navigate('/notifications')}
               className="sk-iconbtn sk-iconbtn-round w-11 h-11 relative"
-              aria-label="Notifications"
+              aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}
             >
               <Bell size={19} />
-              <span className="absolute top-2.5 right-3 w-2.5 h-2.5 rounded-full bg-[var(--color-required)]" />
+              {unreadCount > 0 && <span className="absolute top-2.5 right-3 w-2.5 h-2.5 rounded-full bg-[var(--color-required)]" />}
             </GlassButton>
           </div>
         </header>

@@ -12,7 +12,7 @@ export function NotAuthorisedPage() {
 
   return (
     <div className="min-h-screen bg-app-bg flex items-center justify-center px-6 text-center">
-      <div className="max-w-sm w-full bg-[var(--color-card-bg)] p-8 rounded-[var(--radius-xl)] border border-[var(--color-border)] shadow-float text-center m-auto">
+      <div className="max-w-sm w-full bg-[var(--color-card-bg)] p-8 rounded-[var(--radius-sheet)] border border-[var(--color-border)] shadow-float text-center m-auto">
         <div className="w-16 h-16 rounded-2xl mx-auto mb-6 flex items-center justify-center bg-red-500/10 border border-red-500/20">
           <ShieldOff size={30} className="text-red-500" />
         </div>

@@ -102,7 +102,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       aria-label="Reserve a room"
     >
       <div
-        className="relative w-full max-w-xl sk-on-white bg-[var(--color-modal-bg)] rounded-t-[24px] sm:rounded-[var(--radius-xl)] shadow-[var(--shadow-float-val)] overflow-hidden sm:my-8 max-h-[94dvh] sm:max-h-none flex flex-col text-[var(--color-modal-text)] animate-fadeIn"
+        className="relative w-full max-w-xl sk-on-white bg-[var(--color-modal-bg)] rounded-t-[24px] sm:rounded-[var(--radius-sheet)] shadow-[var(--shadow-float-val)] overflow-hidden sm:my-8 max-h-[94dvh] sm:max-h-none flex flex-col text-[var(--color-modal-text)] animate-fadeIn"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header — reference pattern: centered title, plain controls */}

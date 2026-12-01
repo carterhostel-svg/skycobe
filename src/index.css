@@ -5,8 +5,10 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
-  /* Tailwind's large radii follow the one site radius (tray corner) */
-  --radius-2xl: var(--radius-card);
+  /* Radius scale: only 3xl is the big card corner. Everything smaller is a control or a tile. */
+  --radius-lg: 10px;
+  --radius-xl: var(--radius-control);
+  --radius-2xl: var(--radius-tile);
   --radius-3xl: var(--radius-card);
   --font-sans: 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   
@@ -144,7 +146,7 @@ select.sk-input { appearance: none; cursor: pointer; }
 .sk-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   height: 48px; padding: 0 24px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control);
   background: var(--color-button); color: var(--color-button-text);
   font-size: 16px; font-weight: 600; line-height: 1;
   border: 0; cursor: pointer; white-space: nowrap;
@@ -164,7 +166,7 @@ select.sk-input { appearance: none; cursor: pointer; }
 
 .sk-chip {
   display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
-  height: 36px; padding: 0 16px; border-radius: var(--radius-pill);
+  height: 36px; padding: 0 14px; border-radius: 12px;
   background: var(--color-surface);
   color: var(--color-text-secondary); font-size: 14px; font-weight: 500; white-space: nowrap; cursor: pointer;
   transition: background-color 0.15s, color 0.15s;

@@ -352,7 +352,7 @@ export const Settings: React.FC = () => {
                 type="button"
                 onClick={() => setSegment(s.id)}
                 aria-current={active ? 'page' : undefined}
-                className={`flex items-center gap-2.5 whitespace-nowrap rounded-full md:rounded-xl px-4 py-2.5 md:py-3.5 text-[14.5px] transition-colors ${
+                className={`flex items-center gap-2.5 whitespace-nowrap rounded-[var(--radius-control)] px-4 py-2.5 md:py-3.5 text-[14.5px] transition-colors ${
                   active ? 'bg-[var(--color-accent-muted)] text-[var(--color-accent-ink)] font-semibold' : 'bg-[var(--color-card-bg)] md:bg-transparent text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
                 }`}
               >

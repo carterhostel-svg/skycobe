@@ -164,7 +164,7 @@ export function OnboardingModal() {
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 15 }}
         transition={{ duration: 0.25, ease: 'easeOut' }}
-        className="w-full max-w-lg bg-[var(--color-card-bg)] text-[var(--color-text-primary)] rounded-[var(--radius-xl)] border border-[var(--color-border)] shadow-2xl p-6 sm:p-8 m-auto relative max-h-[92vh] flex flex-col overflow-hidden"
+        className="w-full max-w-lg bg-[var(--color-card-bg)] text-[var(--color-text-primary)] rounded-[var(--radius-sheet)] border border-[var(--color-border)] shadow-2xl p-6 sm:p-8 m-auto relative max-h-[92vh] flex flex-col overflow-hidden"
       >
         {/* Close Button - available if user already onboarded or opened manually */}
         {(isManualOpen || localStorage.getItem(`skycobe_onboarding_${user?.id}`) === 'done') && (

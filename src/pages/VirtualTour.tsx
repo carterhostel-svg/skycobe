@@ -69,7 +69,7 @@ export const VirtualTour: React.FC = () => {
             </button>
           </div>
           <div className="flex-1 flex items-center justify-center p-4">
-             <div className="relative w-full aspect-video rounded-2xl overflow-hidden flex items-center justify-center group">
+             <div className="relative w-full aspect-video rounded-[var(--radius-card)] overflow-hidden flex items-center justify-center group">
                 {selectedVideo.includes('pano') ? (
                   <img onClick={() => { setSelectedVideo(null); navigate("/details"); }} src={selectedVideo} className="absolute inset-0 w-full h-full object-cover blur-sm opacity-50 cursor-pointer" />
                 ) : (

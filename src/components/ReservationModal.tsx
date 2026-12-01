@@ -69,7 +69,7 @@ export const ReservationModal: React.FC<Props> = ({ booking, onClose, onCancel, 
       aria-label={`Reservation at ${booking.propertyName}`}
     >
       <div
-        className="relative w-full max-w-md max-h-[92dvh] flex flex-col bg-[var(--color-modal-bg)] rounded-t-[var(--radius-xl)] sm:rounded-[var(--radius-xl)] shadow-[var(--shadow-float-val)] overflow-hidden animate-fadeIn"
+        className="relative w-full max-w-md max-h-[92dvh] flex flex-col bg-[var(--color-modal-bg)] rounded-t-[var(--radius-sheet)] sm:rounded-[var(--radius-sheet)] shadow-[var(--shadow-float-val)] overflow-hidden animate-fadeIn"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

@@ -1,271 +1,145 @@
-import React, { useEffect, useState } from 'react';
-import { supabase } from '../lib/supabase';
-import { Calendar, MessageSquare, ShieldCheck, Tag, Info, CheckCheck, Trash2 } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Bell, CalendarCheck, CheckCheck, CreditCard, Info, MessageSquare, ShieldCheck, Tag, Trash2 } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
+import { PageHeader } from '../components/layout/PageHeader';
+import { GlassButton } from '../components/GlassButton';
+import { SignInBanner } from '../components/SignInBanner';
+import { useNotifications, type AppNotification } from '../lib/useNotifications';
+import { isOwner } from '../types/roles';
 
-interface Notification {
-  id: string;
-  type: 'booking' | 'message' | 'system' | 'promo';
-  title: string;
-  message: string;
-  time: string;
-  isRead: boolean;
+const TYPE_STYLE: Record<string, { icon: React.ReactNode; tint: string }> = {
+  booking: { icon: <CalendarCheck size={20} />, tint: 'var(--color-accent)' },
+  payment: { icon: <CreditCard size={20} />, tint: 'var(--color-accent)' },
+  message: { icon: <MessageSquare size={20} />, tint: 'var(--color-info)' },
+  system: { icon: <ShieldCheck size={20} />, tint: 'var(--color-info)' },
+  promo: { icon: <Tag size={20} />, tint: 'var(--color-warning)' },
+};
+
+function timeAgo(iso: string): string {
+  const mins = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+  if (mins < 1) return 'Just now';
+  if (mins < 60) return `${mins} min ago`;
+  const hrs = Math.round(mins / 60);
+  if (hrs < 24) return `${hrs} hr ago`;
+  const days = Math.round(hrs / 24);
+  if (days < 7) return `${days} ${days === 1 ? 'day' : 'days'} ago`;
+  return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-const INITIAL_NOTIFICATIONS: Notification[] = [
-  {
-    id: '1',
-    type: 'booking',
-    title: 'Room Viewing Confirmed',
-    message: 'Your reservation request for Private Single Room at Pentagon Annex has been acknowledged for Friday 2:00 PM.',
-    time: '2 hours ago',
-    isRead: false,
-  },
-  {
-    id: '2',
-    type: 'message',
-    title: 'Message from Mrs. Sarah Jenkins',
-    message: 'We have reserved your slot. Water is 24/7 borehole and WiFi is unlimited.',
-    time: '5 hours ago',
-    isRead: false,
-  },
-  {
-    id: '3',
-    type: 'system',
-    title: 'UG Legon Student Status Verified',
-    message: 'Your student profile (Alex Owusu, Level 300) has been verified. You can book rooms without preliminary deposit.',
-    time: '1 day ago',
-    isRead: true,
-  },
-  {
-    id: '4',
-    type: 'promo',
-    title: 'Semester Early Bird Discount',
-    message: 'Pentagon Annex and Bani Hostel are offering 5% cashback on full academic year upfront payments.',
-    time: '2 days ago',
-    isRead: true,
-  },
-  {
-    id: '5',
-    type: 'booking',
-    title: '360° Virtual Tour Available',
-    message: 'A high-definition 360° panorama tour is now active for Evandy Residence Master Suite.',
-    time: '3 days ago',
-    isRead: true,
-  },
-];
+const dayKey = (iso: string) => {
+  const d = new Date(iso), t = new Date();
+  const same = (a: Date, b: Date) => a.toDateString() === b.toDateString();
+  const y = new Date(); y.setDate(t.getDate() - 1);
+  return same(d, t) ? 'Today' : same(d, y) ? 'Yesterday' : 'Earlier';
+};
 
 export const Notifications: React.FC = () => {
-  const { showToast } = useAppContext();
-  const [notifications, setNotifications] = useState<Notification[]>(INITIAL_NOTIFICATIONS);
-  const [live, setLive] = useState(false);
+  const navigate = useNavigate();
+  const { showToast, profile } = useAppContext();
+  const { signedIn, items, loading, error, unread, reload, setRead, markAllRead, remove } = useNotifications();
+  const [filter, setFilter] = useState<'all' | 'unread'>('all');
 
-  // Real notifications for signed-in users (demo data is only shown to logged-out/demo visitors)
-  useEffect(() => {
-    let channel: any;
-    const ago = (iso: string) => {
-      const m = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
-      return m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} hr ago` : `${Math.round(m / 1440)} d ago`;
-    };
-    const map = (r: any): Notification => ({
-      id: r.id, type: r.type === 'payment' ? 'booking' : r.type, title: r.title,
-      message: r.message, time: ago(r.created_at), isRead: r.is_read,
-    });
-    (async () => {
-      const { data: sess } = await supabase.auth.getSession();
-      const uid = sess.session?.user.id;
-      if (!uid) return;
-      const { data, error } = await supabase.from('notifications').select('*')
-        .order('created_at', { ascending: false }).limit(100);
-      if (error) return;
-      setLive(true);
-      setNotifications((data || []).map(map));
-      channel = supabase.channel('notifs-' + uid)
-        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${uid}` },
-          (p: any) => setNotifications((prev) => [map(p.new), ...prev]))
-        .subscribe();
-    })();
-    return () => { if (channel) supabase.removeChannel(channel); };
-  }, []);
-  const [activeTab, setActiveTab] = useState<'all' | 'unread'>('all');
+  const list = filter === 'unread' ? items.filter((n) => !n.isRead) : items;
+  const groups = useMemo(() => {
+    const order = ['Today', 'Yesterday', 'Earlier'];
+    const map = new Map<string, AppNotification[]>();
+    list.forEach((n) => { const k = dayKey(n.createdAt); map.set(k, [...(map.get(k) || []), n]); });
+    return order.filter((k) => map.has(k)).map((k) => ({ label: k, rows: map.get(k)! }));
+  }, [list]);
 
-  const unreadCount = notifications.filter((n) => !n.isRead).length;
-
-  const markAllAsRead = () => {
-    setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
-    if (live) supabase.from('notifications').update({ is_read: true }).eq('is_read', false).then(() => {});
-    showToast('All notifications marked as read');
+  const target = (n: AppNotification): string | null => {
+    if (n.type === 'booking' || n.type === 'payment') return isOwner(profile?.role) ? '/host/reservations' : '/bookings';
+    return null;
   };
 
-  const toggleReadStatus = (id: string) => {
-    if (live) { const cur = notifications.find((n) => n.id === id); supabase.from('notifications').update({ is_read: !cur?.isRead }).eq('id', id).then(() => {}); }
-    setNotifications((prev) =>
-      prev.map((n) => (n.id === id ? { ...n, isRead: !n.isRead } : n))
-    );
+  const open = async (n: AppNotification) => {
+    if (!n.isRead) setRead(n.id, true);
+    const to = target(n);
+    if (to) navigate(to);
   };
 
-  const deleteNotification = (id: string) => {
-    if (live) supabase.from('notifications').delete().eq('id', id).then(() => {});
-    setNotifications((prev) => prev.filter((n) => n.id !== id));
-    showToast('Notification removed');
+  const onMarkAll = async () => {
+    const ok = await markAllRead();
+    showToast(ok ? 'All notifications marked as read' : 'Could not update. Please try again.');
   };
 
-  const filteredNotifications = notifications.filter((n) =>
-    activeTab === 'unread' ? !n.isRead : true
-  );
-
-  const getIcon = (type: string) => {
-    switch (type) {
-      case 'booking':
-        return <Calendar size={16} className="text-teal-700" />;
-      case 'message':
-        return <MessageSquare size={16} className="text-blue-700" />;
-      case 'system':
-        return <ShieldCheck size={16} className="text-emerald-700" />;
-      case 'promo':
-        return <Tag size={16} className="text-amber-700" />;
-      default:
-        return <Info size={16} className="text-[var(--color-text-primary)]" />;
-    }
-  };
-
-  const getIconBg = (type: string) => {
-    switch (type) {
-      case 'booking':
-        return 'bg-teal-50 border-teal-200';
-      case 'message':
-        return 'bg-blue-50 border-blue-200';
-      case 'system':
-        return 'bg-emerald-50 border-emerald-200';
-      case 'promo':
-        return 'bg-amber-50 border-amber-200';
-      default:
-        return 'bg-[var(--color-surface-2)] border-slate-200';
-    }
+  const onDelete = async (id: string) => {
+    const ok = await remove(id);
+    showToast(ok ? 'Notification removed' : 'Could not remove it. Please try again.');
   };
 
   return (
-    <div className="w-full flex-1 flex flex-col bg-[var(--color-bg)] font-sans">
-      {/* Top Header Bar */}
-      <div className="border-b border-[var(--color-border)] bg-[var(--color-surface)] sticky top-16 z-20">
-        <div className="max-w-4xl mx-auto px-[var(--page-gutter)] py-5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <span className="text-[11px] font-semibold tracking-wider uppercase text-[var(--color-accent)]">
-                  Updates & Alerts
-                </span>
-                <span className="text-slate-300">·</span>
-                <span className="text-[11px] text-[var(--color-text-secondary)] font-medium">
-                  {unreadCount} unread
-                </span>
-              </div>
-              <h1 className="text-2xl sm:text-3xl font-heading font-extrabold text-[var(--color-heading)] tracking-tight">
-                Notifications
-              </h1>
-            </div>
-
-            <div className="flex items-center gap-2">
-              {unreadCount > 0 && (
-                <button
-                  onClick={markAllAsRead}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-xs font-semibold text-[var(--color-text-primary)] hover:border-slate-400 transition-colors cursor-pointer"
-                >
-                  <CheckCheck size={14} />
-                  <span>Mark all read</span>
+    <div className="w-full min-h-screen bg-[var(--color-bg)] text-[var(--color-text-primary)] animate-fadeIn">
+      <PageHeader title="Notifications" showBackButton onBack={() => navigate(-1)} />
+      <div className="max-w-2xl mx-auto px-[var(--page-gutter)] pt-2 pb-32 flex flex-col gap-5">
+        {!signedIn ? (
+          <SignInBanner />
+        ) : (
+          <>
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex gap-2" role="tablist" aria-label="Filter notifications">
+                <button type="button" className="sk-chip" data-active={filter === 'all'} aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>All</button>
+                <button type="button" className="sk-chip" data-active={filter === 'unread'} aria-pressed={filter === 'unread'} onClick={() => setFilter('unread')}>
+                  Unread{unread > 0 ? ` (${unread})` : ''}
                 </button>
+              </div>
+              {unread > 0 && (
+                <GlassButton type="button" className="sk-btn sk-btn-sm sk-btn-soft" onClick={onMarkAll}>
+                  <CheckCheck size={16} /> Mark all read
+                </GlassButton>
               )}
             </div>
-          </div>
 
-          {/* Sub Navigation */}
-          <div className="flex items-center gap-2 mt-4">
-            <button
-              onClick={() => setActiveTab('all')}
-              className={`px-3 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                activeTab === 'all'
-                  ? 'bg-slate-900 text-white'
-                  : 'bg-[var(--color-surface)] text-[var(--color-text-secondary)] border border-[var(--color-border)] hover:border-slate-400'
-              }`}
-            >
-              All Notifications ({notifications.length})
-            </button>
-            <button
-              onClick={() => setActiveTab('unread')}
-              className={`px-3 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                activeTab === 'unread'
-                  ? 'bg-slate-900 text-white'
-                  : 'bg-[var(--color-surface)] text-[var(--color-text-secondary)] border border-[var(--color-border)] hover:border-slate-400'
-              }`}
-            >
-              Unread ({unreadCount})
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div className="max-w-4xl mx-auto w-full px-[var(--page-gutter)] py-6 flex-1">
-        {filteredNotifications.length === 0 ? (
-          <div className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl p-12 text-center max-w-md mx-auto my-12">
-            <h3 className="text-base font-bold text-[var(--color-heading)] mb-1">
-              You're all caught up!
-            </h3>
-            <p className="text-xs text-[var(--color-text-secondary)]">
-              No new alerts right now. We'll notify you whenever there are new booking updates or price drops.
-            </p>
-          </div>
-        ) : (
-          <div className="space-y-3">
-            {filteredNotifications.map((n) => (
-              <div
-                key={n.id}
-                onClick={() => toggleReadStatus(n.id)}
-                className={`p-4 rounded-xl border transition-all cursor-pointer flex items-start gap-3.5 bg-[var(--color-surface)] ${
-                  !n.isRead
-                    ? 'border-[var(--color-accent)] ring-1 ring-[var(--color-accent)]/15 shadow-xs'
-                    : 'border-[var(--color-border)] hover:border-slate-300'
-                }`}
-              >
-                <div
-                  className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 mt-0.5 ${getIconBg(
-                    n.type
-                  )}`}
-                >
-                  {getIcon(n.type)}
-                </div>
-
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between gap-2">
-                    <h3
-                      className={`text-xs font-bold truncate ${
-                        !n.isRead ? 'text-[var(--color-heading)]' : 'text-[var(--color-text-primary)]'
-                      }`}
-                    >
-                      {n.title}
-                    </h3>
-                    <span className="text-[11px] text-[var(--color-text-secondary)] font-medium shrink-0">
-                      {n.time}
-                    </span>
-                  </div>
-
-                  <p className="text-xs text-[var(--color-text-secondary)] mt-1 leading-relaxed">
-                    {n.message}
-                  </p>
-                </div>
-
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    deleteNotification(n.id);
-                  }}
-                  className="text-slate-300 hover:text-rose-500 p-1 transition-colors shrink-0"
-                  title="Remove"
-                >
-                  <Trash2 size={14} />
-                </button>
+            {loading ? (
+              <div className="sk-card py-10 px-6 text-center text-[14px] text-[var(--color-text-secondary)]">Loading your notifications…</div>
+            ) : error ? (
+              <div className="sk-card py-10 px-6 text-center flex flex-col items-center gap-3">
+                <p className="text-[14px] text-[var(--color-text-secondary)]">We couldn’t load your notifications.</p>
+                <GlassButton type="button" className="sk-btn" onClick={reload}>Try again</GlassButton>
               </div>
-            ))}
-          </div>
+            ) : list.length === 0 ? (
+              <div className="sk-card py-10 px-6 text-center flex flex-col items-center gap-2">
+                <Bell size={44} strokeWidth={1.5} className="text-[var(--color-accent)]" />
+                <h2 className="text-[17px] font-semibold">{items.length === 0 ? 'No notifications yet' : 'You’re all caught up'}</h2>
+                <p className="text-[14px] text-[var(--color-text-secondary)] max-w-sm leading-relaxed">
+                  {items.length === 0 ? 'Payment receipts, booking updates and important messages will show up here.' : 'You have no unread notifications.'}
+                </p>
+              </div>
+            ) : (
+              groups.map((g) => (
+                <section key={g.label} aria-label={g.label} className="flex flex-col gap-2">
+                  <h2 className="px-1 text-[13px] font-semibold text-[var(--color-text-secondary)]">{g.label}</h2>
+                  <div className="sk-list">
+                    {g.rows.map((n) => {
+                      const st = TYPE_STYLE[n.type] || { icon: <Info size={20} />, tint: 'var(--color-text-secondary)' };
+                      return (
+                        <div key={n.id} className="flex items-start gap-3 p-4 bg-[var(--color-card-bg)]">
+                          <button type="button" onClick={() => open(n)} className="flex flex-1 min-w-0 items-start gap-3 text-left cursor-pointer" aria-label={`${n.title}. ${n.isRead ? 'Read' : 'Unread'}`}>
+                            <span className="w-11 h-11 shrink-0 flex items-center justify-center rounded-[var(--radius-tile)]"
+                              style={{ background: `color-mix(in srgb, ${st.tint} 14%, var(--color-card-bg))`, color: st.tint }}>
+                              {st.icon}
+                            </span>
+                            <span className="flex-1 min-w-0">
+                              <span className="flex items-center gap-2">
+                                <span className={`text-[15px] truncate ${n.isRead ? 'font-medium' : 'font-bold'}`}>{n.title}</span>
+                                {!n.isRead && <span className="w-2 h-2 rounded-full shrink-0 bg-[var(--color-accent)]" aria-hidden />}
+                              </span>
+                              <span className="block text-[14px] leading-snug text-[var(--color-text-secondary)] mt-0.5">{n.message}</span>
+                              <span className="block text-[12px] text-[var(--color-text-secondary)] mt-1.5" title={new Date(n.createdAt).toLocaleString()}>{timeAgo(n.createdAt)}</span>
+                            </span>
+                          </button>
+                          <button type="button" onClick={() => onDelete(n.id)} className="sk-iconbtn shrink-0 text-[var(--color-text-secondary)]" aria-label="Remove notification">
+                            <Trash2 size={17} />
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
+              ))
+            )}
+          </>
         )}
       </div>
     </div>

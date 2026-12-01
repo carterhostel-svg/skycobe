@@ -39,7 +39,7 @@ export const HostelCard: React.FC<HostelCardProps> = ({
   return (
     <div 
       onClick={() => onViewDetails(property.id)}
-      className="group relative w-full rounded-[var(--radius-xl)] bg-[#1e2126] transition-all duration-300 overflow-hidden shadow-[var(--shadow-float-val)] hover:shadow-[var(--shadow-float-val)] cursor-pointer"
+      className="group relative w-full rounded-[var(--radius-sheet)] bg-[#1e2126] transition-all duration-300 overflow-hidden shadow-[var(--shadow-float-val)] hover:shadow-[var(--shadow-float-val)] cursor-pointer"
     >
       <div className="relative w-full h-[390px] sm:h-[430px] overflow-hidden">
         <img
@@ -92,7 +92,7 @@ export const HostelCard: React.FC<HostelCardProps> = ({
                 e.stopPropagation();
                 onReserve(property);
               }}
-              className="shrink-0 px-7 py-3.5 sm:px-8 sm:py-3.5 rounded-full bg-[var(--color-button)] hover:bg-[var(--color-button-hover)] text-[var(--color-button-text)] font-semibold text-[14px] sm:text-[15px] tracking-normal transition-all duration-200 transform hover:scale-[1.03] active:scale-95 shadow-md cursor-pointer whitespace-nowrap"
+              className="shrink-0 px-7 py-3.5 sm:px-8 sm:py-3.5 rounded-[var(--radius-control)] bg-[var(--color-button)] hover:bg-[var(--color-button-hover)] text-[var(--color-button-text)] font-semibold text-[14px] sm:text-[15px] tracking-normal transition-all duration-200 transform hover:scale-[1.03] active:scale-95 shadow-md cursor-pointer whitespace-nowrap"
             >
               Book Now
             </GlassButton>

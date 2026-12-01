@@ -177,7 +177,7 @@ export const PhotoModal: React.FC<PhotoModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
       <div 
-        className="bg-card-bg w-full max-w-lg rounded-[var(--radius-xl)] shadow-[var(--shadow-float-val)] overflow-hidden flex flex-col max-h-[90vh]"
+        className="bg-card-bg w-full max-w-lg rounded-[var(--radius-sheet)] shadow-[var(--shadow-float-val)] overflow-hidden flex flex-col max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
