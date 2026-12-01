@@ -186,7 +186,7 @@ export const Home: React.FC = () => {
         </header>
 
         {/* ── Search + filter ───────────────────────────────────────────── */}
-        <div className="flex items-center gap-2 h-[52px] pl-4 pr-1.5 rounded-full bg-[var(--color-surface)] border border-[rgba(17,19,21,0.08)] shadow-[0_1px_2px_rgba(17,19,21,0.05)] focus-within:ring-2 focus-within:ring-[var(--color-accent)]">
+        <div className="flex items-center gap-2 h-[52px] pl-4 pr-1.5 rounded-full bg-[var(--color-surface)] border border-[rgba(17,19,21,0.08)] shadow-[0_1px_2px_rgba(17,19,21,0.05)]">
           <Search size={20} className="shrink-0 text-[var(--color-text-secondary)]" aria-hidden="true" />
           <input
             type="text"
@@ -194,7 +194,7 @@ export const Home: React.FC = () => {
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search hostels, areas, or prices…"
             aria-label="Search hostels, areas, or prices"
-            className="flex-1 min-w-0 h-full bg-transparent outline-none text-[16px] text-[var(--color-text-primary)] placeholder:text-[var(--color-text-disabled)]"
+            className="sk-search-input flex-1 min-w-0 h-full bg-transparent outline-none text-[16px] text-[var(--color-text-primary)] placeholder:text-[var(--color-text-disabled)]"
           />
           {searchQuery && (
             <button type="button" onClick={() => setSearchQuery('')} aria-label="Clear search"

@@ -138,6 +138,8 @@ body { letter-spacing: -0.003em; }
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 .sk-input::placeholder { color: var(--color-text-disabled); }
+.sk-search-input:focus,
+.sk-search-input:focus-visible { outline: none; box-shadow: none; }
 .sk-input:focus { box-shadow: 0 0 0 2px var(--color-accent); }
 .sk-input-canvas { background: var(--color-surface); } /* use when the field sits directly on the grey canvas */
 .sk-input[aria-invalid="true"] { box-shadow: 0 0 0 2px var(--color-error); }
