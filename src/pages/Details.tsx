@@ -78,44 +78,41 @@ export const Details: React.FC = () => {
   const [activeRoomMode, setActiveRoomMode] = useState<number>(0);
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
 
-  const fallbackRooms = [
-    {
-      name: "Private Single Studio",
-      size: "En-suite Bathroom & Balcony",
-      occ: "1 student",
-      price: formatPrice(Math.round(property.priceNum * 1.35), ''),
-      avail: property.avail || "Available",
-      img: property.images?.[0] || property.img,
-    },
-    {
-      name: "2-in-a-Room Standard",
-      size: "Shared Bathroom & Study Desk",
-      occ: "2 students",
-      price: formatPrice(property.priceNum, ''),
-      avail: "Available",
-      img: property.images?.[1] || property.img,
-    },
-    {
-      name: "4-in-a-Room Shared Flat",
-      size: "Spacious Room with Dedicated Wardrobes",
-      occ: "4 students",
-      price: formatPrice(Math.round(property.priceNum * 0.65), ''),
-      avail: "Few spots left",
-      img: property.images?.[2] || property.img,
-    }
-  ];
+  type Tier = { name: string; size: string; occ: string; priceNum: number; avail: string; img: string; premium?: boolean };
+  const imgAt = (i: number) => property.images?.[i] || property.img;
 
-  const roomsToDisplay = property.roomTiers && property.roomTiers.length > 0 
-    ? property.roomTiers.map((r: any, idx: number) => ({
-        name: r.label || r.name || `Tier ${idx + 1}`,
-        size: r.hasBath === 'Private' ? 'Private Ensuite Bathroom' : 'Shared Clean Bathroom',
-        occ: r.type === '1-in-a-room' ? '1 student' : r.type === '2-in-a-room' ? '2 students' : '4 students',
-        price: formatPrice(r.pricePerSem || property.priceNum, ''),
-        avail: r.availableCount ? `${r.availableCount} rooms left` : "Available",
-        img: property.images?.[idx] || property.img,
-        premium: (r.pricePerSem || property.priceNum) >= PREMIUM_TIER_MIN_PRICE,
-      }))
-    : fallbackRooms;
+  const baseTiers: Tier[] =
+    property.roomTiers && property.roomTiers.length > 0
+      ? property.roomTiers.map((r: any, idx: number) => ({
+          name: r.label || r.name || `Tier ${idx + 1}`,
+          size: r.hasBath === 'Private' ? 'Private Ensuite Bathroom' : 'Shared Clean Bathroom',
+          occ: r.type === '1-in-a-room' ? '1 student' : r.type === '2-in-a-room' ? '2 students' : '4 students',
+          priceNum: Math.round(r.pricePerSem || property.priceNum),
+          avail: r.availableCount ? `${r.availableCount} rooms left` : 'Available',
+          img: imgAt(idx),
+        }))
+      : (property as any).dbId && Array.isArray((property as any).rooms) && (property as any).rooms.length > 0
+      ? (property as any).rooms.map((r: any, idx: number) => ({
+          name: r.room_type || `Room ${idx + 1}`,
+          size: Number(r.capacity) > 1 ? 'Shared room' : 'Private room',
+          occ: `${Number(r.capacity) || 1} student${Number(r.capacity) > 1 ? 's' : ''}`,
+          priceNum: Math.round(Number(r.price)),
+          avail: Number(r.quantity) > 0 && Number(r.quantity) <= 3 ? 'Few spots left' : 'Available',
+          img: r.image_url || imgAt(idx),
+        }))
+      : [
+          { name: 'Private Single Studio', size: 'En-suite Bathroom & Balcony', occ: '1 student', priceNum: Math.round(property.priceNum * 1.35), avail: property.avail || 'Available', img: imgAt(0) },
+          { name: '2-in-a-Room Standard', size: 'Shared Bathroom & Study Desk', occ: '2 students', priceNum: property.priceNum, avail: 'Available', img: imgAt(1) },
+          { name: '4-in-a-Room Shared Flat', size: 'Spacious Room with Dedicated Wardrobes', occ: '4 students', priceNum: Math.round(property.priceNum * 0.65), avail: 'Few spots left', img: imgAt(2) },
+        ];
+
+  // Premium = the top of the range: within 15% of the most expensive tier (a lone tier needs a high price)
+  const maxTier = Math.max(...baseTiers.map((t) => t.priceNum));
+  const roomsToDisplay = baseTiers.map((t) => ({
+    ...t,
+    price: formatPrice(t.priceNum, ''),
+    premium: t.priceNum >= maxTier * 0.85 && (baseTiers.length > 1 || t.priceNum >= PREMIUM_TIER_MIN_PRICE),
+  }));
 
   const selectedRoom = roomsToDisplay[activeRoomMode] || roomsToDisplay[0];
 
@@ -283,7 +280,7 @@ export const Details: React.FC = () => {
                   role="radio"
                   aria-checked={isSelected}
                   onClick={() => setActiveRoomMode(idx)}
-                  className={`relative overflow-hidden isolate w-full p-4 rounded-[var(--radius-card)] text-left cursor-pointer flex items-center gap-4 transition-colors ${
+                  className={`relative overflow-hidden isolate w-full h-[132px] px-4 rounded-[var(--radius-compact)] text-left cursor-pointer flex items-center gap-4 transition-colors ${
                     room.premium
                       ? `text-white shadow-[0_10px_28px_rgba(17,19,21,0.28)] ${isSelected ? "ring-2 ring-[var(--color-accent)]" : ""}`
                       : isSelected
@@ -293,41 +290,31 @@ export const Details: React.FC = () => {
                 >
                   {room.premium && (
                     <>
-                      <img
-                        src={room.img}
-                        alt=""
-                        aria-hidden="true"
-                        className="absolute inset-0 -z-10 w-full h-full object-cover"
-                      />
-                      <span
-                        aria-hidden="true"
-                        className="absolute inset-0 -z-10 bg-gradient-to-r from-black/80 via-black/60 to-black/35"
-                      />
+                      <img src={room.img} alt="" aria-hidden="true" className="absolute inset-0 -z-10 w-full h-full object-cover" />
+                      <span aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-black/85 via-black/65 to-black/40" />
                     </>
                   )}
                   <span
                     className={`w-6 h-6 rounded-full shrink-0 flex items-center justify-center ${
-                      isSelected
-                        ? "bg-[var(--color-accent)] text-[var(--color-on-accent)]"
-                        : "bg-[var(--color-surface-2)]"
+                      isSelected ? "bg-[var(--color-accent)] text-[var(--color-on-accent)]" : room.premium ? "bg-white/25" : "bg-[var(--color-surface-2)]"
                     }`}
                   >
                     {isSelected && <Check size={14} strokeWidth={3} />}
                   </span>
 
                   <span className="flex-1 min-w-0">
-                    {room.premium && (
-                      <span className="inline-flex items-center gap-1 mb-1 px-2 py-0.5 rounded-full bg-white/20 backdrop-blur-sm text-[11px] font-bold uppercase tracking-wider">
-                        <Crown size={10} /> Premium
-                      </span>
-                    )}
-                    <span className="block text-[16px] font-semibold leading-snug">{room.name}</span>
-                    <span className={`block text-[13px] mt-0.5 ${room.premium ? "text-white/80" : "text-[var(--color-text-secondary)]"}`}>
+                    <span className="block text-[16px] font-semibold leading-snug line-clamp-2">{room.name}</span>
+                    <span className={`block text-[13px] leading-snug mt-1 line-clamp-2 ${room.premium ? "text-white/80" : "text-[var(--color-text-secondary)]"}`}>
                       {room.occ} · {room.size}
                     </span>
                   </span>
 
-                  <span className="text-right shrink-0">
+                  <span className="text-right shrink-0 flex flex-col items-end gap-0.5 max-w-[42%]">
+                    {room.premium && (
+                      <span className="inline-flex items-center gap-1 mb-0.5 px-2 py-0.5 rounded-full bg-white/20 backdrop-blur-sm text-[10px] font-bold uppercase tracking-wider">
+                        <Crown size={10} /> Premium
+                      </span>
+                    )}
                     <span className="block text-[16px] font-bold tabular-nums">{room.price}</span>
                     <span className={`block text-[12px] font-semibold ${room.premium ? "text-white/90" : "text-[var(--color-accent-ink)]"}`}>{room.avail}</span>
                   </span>
