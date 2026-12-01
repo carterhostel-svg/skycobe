@@ -51,7 +51,7 @@ export const HostReservations: React.FC = () => {
                   <span className="shrink-0 h-7 px-3 rounded-full text-[12px] font-semibold inline-flex items-center" style={{ background: t.bg, color: t.fg }}>{b.status}</span>
                 </div>
                 <dl className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-[14px]">
-                  {[['Reference', b.bookingRef], ['Term', b.semester], ['Check-in', b.checkInDate], ['Amount', money(b.total)]].map(([k, v]) => (
+                  {[['Reference', b.bookingRef], ['Term', b.semester], ['Gender', b.gender ? b.gender[0].toUpperCase() + b.gender.slice(1) : '—'], ['You receive', b.hostAmount != null ? money(b.hostAmount) : '—']].map(([k, v]) => (
                     <div key={k} className="min-w-0"><dt className="text-[12px] text-[var(--color-text-secondary)]">{k}</dt><dd className="font-semibold truncate tabular-nums">{v}</dd></div>
                   ))}
                 </dl>

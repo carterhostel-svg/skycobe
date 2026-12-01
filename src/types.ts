@@ -1,4 +1,5 @@
 export interface Property {
+  utilityFees?: { label: string; amount: number }[];
   id: number | string;
   name: string;
   loc: string; // e.g., 'Legon · 3 min to main gate'

@@ -1,3 +1,4 @@
+import { studentRent, cleanFees } from '../../server/fees';
 import { supabase } from "../lib/supabase";
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import { AppState, ViewState, Property, HostelBooking } from '../types';
@@ -467,7 +468,11 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         if (error) throw error;
         
         if (data && data.length > 0) {
-          const dbProperties = data.map(h => ({
+          const dbProperties = data.map(h => {
+            // Students see one price: the host's price plus the platform share. Raw price stays in host_price.
+            const rooms = (h.rooms || []).map((r: any) => ({ ...r, host_price: Number(r.price), price: studentRent(Number(r.price)) }));
+            const from = rooms.length > 0 ? rooms[0].price : 5000;
+            return {
             id: h.id, 
             name: h.name,
             loc: h.location || h.digital_address || "Accra",
@@ -477,10 +482,11 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
             images: [h.image_url, ...(h.rooms?.map((r: any) => r.image_url).filter(Boolean) || [])],
             amenities: h.amenities || [],
             policies: h.policies || "",
-            rooms: h.rooms || [],
+            rooms,
+            utilityFees: cleanFees(h.utility_fees),
             videoTour: h.video_url,
-            price: h.rooms && h.rooms.length > 0 ? `GH₵${h.rooms[0].price}` : "GH₵5,000",
-            priceNum: h.rooms && h.rooms.length > 0 ? h.rooms[0].price : 5000,
+            price: `GH₵${from}`,
+            priceNum: from,
             pricing_tag: h.rooms && h.rooms.length > 0 && h.rooms[0].pricing_tag ? h.rooms[0].pricing_tag : '/sem',
             rating: 0.0,
             reviews: 0,
@@ -491,7 +497,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
             desc: h.description,
             dbId: h.id,
             manager_id: h.manager_id
-          }));
+            };
+          });
           
           setProperties(prev => [...prev.filter(p => !dbProperties.find(d => d.name === p.name)), ...dbProperties]);
         }

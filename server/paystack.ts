@@ -35,18 +35,19 @@ export async function initialize(req: any, res: any) {
 
   const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body || {};
   const { propertyId, hostelId, roomId, tierType, semester, studentName, studentId, studentPhone } = body;
+  const gender = ['male', 'female'].includes(String(body.gender)) ? String(body.gender) : null;
   if (!studentName || !semester || !String(studentPhone || '').trim() || !String(studentId || '').trim())
     return res.status(400).json({ error: 'Please fill in your name, student ID and phone number.' });
 
   const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   const dbId = [hostelId, propertyId].map(String).find((v) => UUID.test(v)) || null;
-  let priced: { propertyId: number | null; hostelId: string | null; name: string; loc: string; img: string | null; tierLabel: string; total: number; managerId: string | null } | null = null;
+  let priced: { propertyId: number | null; hostelId: string | null; name: string; loc: string; img: string | null; tierLabel: string; total: number; managerId: string | null; hostAmount: number | null } | null = null;
   if (dbId) {
     const h = await priceHostel(dbId, roomId);
-    if (h) priced = { propertyId: null, hostelId: h.hostelId, name: h.name, loc: h.loc, img: h.img, tierLabel: h.tierLabel, total: h.total, managerId: h.managerId };
+    if (h) priced = { propertyId: null, hostelId: h.hostelId, name: h.name, loc: h.loc, img: h.img, tierLabel: h.tierLabel, total: h.total, managerId: h.managerId, hostAmount: h.hostPrice + h.fees.reduce((n, f) => n + f.amount, 0) };
   } else {
     const c = priceBooking(propertyId, tierType);
-    if (c) priced = { propertyId: c.property.id, hostelId: null, name: c.property.name, loc: c.property.loc, img: null, tierLabel: c.tierLabel, total: c.total, managerId: null };
+    if (c) priced = { propertyId: c.property.id, hostelId: null, name: c.property.name, loc: c.property.loc, img: null, tierLabel: c.tierLabel, total: c.total, managerId: null, hostAmount: null };
   }
   if (!priced) return res.status(400).json({ error: 'That room is no longer available. Please pick another.' });
   if (priced.managerId && priced.managerId === user.id) return res.status(400).json({ error: 'You cannot book a room in your own listing.' });
@@ -61,6 +62,9 @@ export async function initialize(req: any, res: any) {
     total_amount: priced.total, status: 'Pending Payment', booking_ref: reference,
   }).select('id').single();
   if (bErr) { console.error(bErr); return res.status(500).json({ error: 'Could not create booking.' }); }
+
+  // Best-effort extras (gender, host's share). Ignored if the columns are not migrated yet, so payment never breaks.
+  await admin.from('bookings').update({ gender, host_amount: priced.hostAmount }).eq('id', booking.id);
 
   const { error: pErr } = await admin.from('payments').insert({
     user_id: user.id, booking_id: booking.id, reference, amount: priced.total, currency: 'GHS', status: 'pending',

@@ -25,8 +25,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
 
   const [selectedTierIndex, setSelectedTierIndex] = useState(0);
   const [semester, setSemester] = useState('First Semester (Academic Year 2026/2027)');
-  const [roommatePref, setRoommatePref] = useState<'match' | 'friend' | 'single'>('match');
-  const [friendId, setFriendId] = useState('');
+  const [gender, setGender] = useState<'male' | 'female' | ''>('');
   const [studentName, setStudentName] = useState(profile?.full_name || '');
   const [studentId, setStudentId] = useState('');
   const [studentPhone, setStudentPhone] = useState(profile?.phone || '');
@@ -51,12 +50,15 @@ export const BookingModal: React.FC<BookingModalProps> = ({
 
   const activeTier = roomTiers[selectedTierIndex] || roomTiers[0];
   const rentPrice = Math.round(activeTier.pricePerSem);
-  const utilityDeposit = 350;
-  const maintenanceFee = 150;
-  const totalAmount = rentPrice + utilityDeposit + maintenanceFee;
+  // Hostels listed by hosts carry the host's own extra fees; the demo hostels keep the standard two.
+  const extraFees: { label: string; amount: number }[] = (property as any).dbId
+    ? ((property as any).utilityFees || [])
+    : [{ label: 'Generator & water deposit', amount: 350 }, { label: 'Maintenance & security levy', amount: 150 }];
+  const totalAmount = rentPrice + extraFees.reduce((n, f) => n + f.amount, 0);
 
   const handleConfirmReservation = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!gender) { showToast('Please select your gender.'); return; }
     setSubmitting(true);
     try {
       const { data } = await supabase.auth.getSession();
@@ -71,7 +73,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({
           propertyId: property.id, hostelId: (property as any).dbId || null, roomId: activeTier.roomId || null, tierType: activeTier.type, semester,
-          studentName, studentId, studentPhone,
+          studentName, studentId, studentPhone, gender,
         }),
       });
       const j = await res.json().catch(() => ({}));
@@ -268,39 +270,25 @@ export const BookingModal: React.FC<BookingModalProps> = ({
               </div>
             </div>
 
-            {/* 3 · Roommate */}
+            {/* 3 · Gender (used to place you with the right roommates) */}
             <fieldset>
-              <legend className="sk-label">Roommate preference</legend>
-              <div className="flex flex-wrap gap-2.5" role="radiogroup">
-                {([
-                  ['match', 'Auto-match'],
-                  ['friend', 'Pair a friend'],
-                  ['single', 'Solo room'],
-                ] as const).map(([value, label]) => (
+              <legend className="sk-label">Gender<span className="sk-req">*</span></legend>
+              <div className="flex flex-wrap gap-2.5" role="radiogroup" aria-label="Gender">
+                {([['male', 'Male'], ['female', 'Female']] as const).map(([value, label]) => (
                   <button
                     key={value}
                     type="button"
                     role="radio"
-                    aria-checked={roommatePref === value}
-                    aria-pressed={roommatePref === value}
-                    onClick={() => setRoommatePref(value)}
+                    aria-checked={gender === value}
+                    aria-pressed={gender === value}
+                    data-active={gender === value}
+                    onClick={() => setGender(value)}
                     className="sk-chip"
                   >
                     {label}
                   </button>
                 ))}
               </div>
-
-              {roommatePref === 'friend' && (
-                <input
-                  type="text"
-                  placeholder="Friend's Student ID, e.g. 10984890"
-                  aria-label="Friend's Student ID"
-                  value={friendId}
-                  onChange={(e) => setFriendId(e.target.value)}
-                  className="sk-input mt-3"
-                />
-              )}
             </fieldset>
 
             {/* 4 · Student details (name and ID are now separate fields) */}
@@ -350,14 +338,12 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                 <span>Semester accommodation fee</span>
                 <span className="font-semibold text-[var(--color-modal-text)] tabular-nums">{formatPrice(rentPrice, '')}</span>
               </div>
-              <div className="flex justify-between gap-3 text-[var(--color-modal-subtext)]">
-                <span>Generator &amp; water deposit</span>
-                <span className="font-semibold text-[var(--color-modal-text)] tabular-nums">GH₵350</span>
-              </div>
-              <div className="flex justify-between gap-3 text-[var(--color-modal-subtext)]">
-                <span>Maintenance &amp; security levy</span>
-                <span className="font-semibold text-[var(--color-modal-text)] tabular-nums">GH₵150</span>
-              </div>
+              {extraFees.map((f) => (
+                <div key={f.label} className="flex justify-between gap-3 text-[var(--color-modal-subtext)]">
+                  <span>{f.label}</span>
+                  <span className="font-semibold text-[var(--color-modal-text)] tabular-nums">{formatPrice(f.amount, '')}</span>
+                </div>
+              ))}
               <div className="flex justify-between items-baseline gap-3 pt-3">
                 <span className="font-semibold">Total due</span>
                 <span className="text-[20px] font-bold text-[var(--color-accent-ink)] tabular-nums">{formatPrice(totalAmount, '')}</span>

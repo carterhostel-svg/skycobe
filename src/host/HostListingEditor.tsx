@@ -4,7 +4,7 @@ import { ArrowLeft, Check, ImagePlus, MapPin, Plus, ShieldCheck, Trash2 } from '
 import { useAppContext } from '../context/AppContext';
 import { GlassButton } from '../components/GlassButton';
 import {
-  AMENITY_OPTIONS, emptyListing, listingFromProperty, newRoom, proximityLabel, saveListing, verifyGhanaPost,
+  AMENITY_OPTIONS, PLATFORM_FEE_RATE, studentRent, emptyListing, listingFromProperty, newRoom, proximityLabel, saveListing, verifyGhanaPost,
   type ListingForm, type RoomForm,
 } from '../lib/hostApi';
 import { Field, money } from './ui';
@@ -157,16 +157,24 @@ export const HostListingEditor: React.FC = () => {
 
       {step === 2 && (
         <section className="flex flex-col gap-4">
+          <div className="rounded-[var(--radius-card)] bg-[var(--color-accent-muted)] text-[var(--color-accent-ink)] p-4 text-[14px] leading-relaxed">
+            <strong>How pricing works.</strong> Castige adds a {Math.round(PLATFORM_FEE_RATE * 100)}% service fee on top of the price you set. Students see one combined price, and you receive your full listed price.
+          </div>
           {form.rooms.map((r, i) => (
             <div key={r.id} className="sk-card p-5 flex flex-col gap-4">
               <div className="flex items-center justify-between"><h2 className="sk-section-title">Room type {i + 1}</h2>
                 {form.rooms.length > 1 && <button type="button" className="sk-iconbtn text-[var(--color-error)]" aria-label="Remove room type" onClick={() => set('rooms', form.rooms.filter((x) => x.id !== r.id))}><Trash2 size={18} /></button>}</div>
               <Field label="Name"><input className={input} value={r.name} onChange={(e) => setRoom(r.id, { name: e.target.value })} placeholder="e.g. 2-in-a-Room En-suite" /></Field>
               <div className="grid grid-cols-3 gap-3">
-                <Field label="Price (GH₵)"><input className={input} type="number" min={0} inputMode="numeric" value={r.price || ''} onChange={(e) => setRoom(r.id, { price: Number(e.target.value) })} /></Field>
+                <Field label="Your price (GH₵)"><input className={input} type="number" min={0} inputMode="numeric" value={r.price || ''} onChange={(e) => setRoom(r.id, { price: Number(e.target.value) })} /></Field>
                 <Field label="Beds / room"><input className={input} type="number" min={1} max={12} inputMode="numeric" value={r.capacity || ''} onChange={(e) => setRoom(r.id, { capacity: Number(e.target.value) })} /></Field>
                 <Field label="Rooms"><input className={input} type="number" min={1} inputMode="numeric" value={r.quantity || ''} onChange={(e) => setRoom(r.id, { quantity: Number(e.target.value) })} /></Field>
               </div>
+              {r.price > 0 && (
+                <p className="text-[13px] text-[var(--color-text-secondary)] -mt-1">
+                  You receive <strong className="text-[var(--color-text-primary)]">{money(r.price)}</strong> · students pay <strong className="text-[var(--color-text-primary)]">{money(studentRent(r.price))}</strong>
+                </p>
+              )}
               <PhotoPicker label="Add a room photo" preview={r.imagePreview} onPick={(f, url) => setRoom(r.id, { imageFile: f, imagePreview: url })} />
             </div>
           ))}
@@ -184,6 +192,24 @@ export const HostListingEditor: React.FC = () => {
                   return <button key={a} type="button" className="sk-chip" data-active={on} aria-pressed={on} onClick={() => set('amenities', on ? form.amenities.filter((x) => x !== a) : [...form.amenities, a])}>{on && <Check size={14} />} {a}</button>;
                 })}
               </div></div>
+            <div className="flex flex-col gap-3">
+              <div>
+                <span className="text-[14px] font-semibold">Extra fees</span>
+                <p className="text-[12px] text-[var(--color-text-secondary)] mt-0.5">Charged once per semester on top of rent, and shown to students at checkout. For example: Generator &amp; water deposit, Security levy.</p>
+              </div>
+              {form.utilityFees.map((f, i) => (
+                <div key={i} className="grid grid-cols-[1fr_120px_44px] gap-2 items-center">
+                  <input className={input} placeholder="e.g. Generator & water deposit" aria-label="Fee name" value={f.label}
+                    onChange={(e) => set('utilityFees', form.utilityFees.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))} />
+                  <input className={input} type="number" min={0} inputMode="numeric" placeholder="GH₵" aria-label="Fee amount" value={f.amount || ''}
+                    onChange={(e) => set('utilityFees', form.utilityFees.map((x, j) => (j === i ? { ...x, amount: Number(e.target.value) } : x)))} />
+                  <button type="button" className="sk-iconbtn text-[var(--color-error)]" aria-label="Remove fee" onClick={() => set('utilityFees', form.utilityFees.filter((_, j) => j !== i))}><Trash2 size={18} /></button>
+                </div>
+              ))}
+              {form.utilityFees.length < 8 && (
+                <GlassButton className="sk-btn sk-btn-sm sk-btn-soft self-start" onClick={() => set('utilityFees', [...form.utilityFees, { label: '', amount: 0 }])}><Plus size={16} /> Add a fee</GlassButton>
+              )}
+            </div>
             <Field label="House rules & policies" hint="Visitors, curfew, deposits, cancellations…"><textarea className="sk-input min-h-28 py-3" value={form.policies} onChange={(e) => set('policies', e.target.value)} /></Field>
             <Field label="Video tour link (optional)"><input className={input} type="url" value={form.videoTour} onChange={(e) => set('videoTour', e.target.value)} placeholder="https://" /></Field>
           </section>
@@ -191,7 +217,7 @@ export const HostListingEditor: React.FC = () => {
             {form.coverPreview && <img src={form.coverPreview} alt="" className="w-20 h-20 rounded-[var(--radius-input)] object-cover shrink-0" />}
             <div className="min-w-0"><h2 className="text-[17px] font-bold truncate">{form.title || 'Untitled'}</h2>
               <p className="text-[14px] text-[var(--color-text-secondary)] truncate">{form.location}</p>
-              <p className="text-[14px] font-semibold mt-1">{form.rooms.length} room type{form.rooms.length === 1 ? '' : 's'} · from {money(Math.min(...form.rooms.map((r) => r.price || 0)))}</p></div>
+              <p className="text-[14px] font-semibold mt-1">{form.rooms.length} room type{form.rooms.length === 1 ? '' : 's'} · you receive from {money(Math.min(...form.rooms.map((r) => r.price || 0)))}</p></div>
           </section>
         </>
       )}
