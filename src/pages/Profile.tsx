@@ -122,7 +122,7 @@ export const Profile: React.FC = () => {
 
         <SignInBanner />
         {isRealUser(user) && (
-          <button type="button" className="sk-btn sk-btn-soft" onClick={signOutAll}>Sign out</button>
+          <GlassButton type="button" className="sk-btn sk-btn-soft" onClick={signOutAll}>Sign out</GlassButton>
         )}
 
         {/* ── Shortcuts ────────────────────────────────────────────────── */}

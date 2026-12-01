@@ -138,7 +138,7 @@ export const Support: React.FC = () => {
               <p className="text-[14px] text-[var(--color-text-secondary)] max-w-sm leading-relaxed">
                 Your reference is <strong className="text-[var(--color-text-primary)]">{sentRef}</strong>. We sent a copy to your email and will reply there.
               </p>
-              <button type="button" className="sk-btn sk-btn-soft sk-btn-sm mt-2" onClick={() => setSentRef('')}>Send another message</button>
+              <GlassButton type="button" className="sk-btn sk-btn-soft sk-btn-sm mt-2" onClick={() => setSentRef('')}>Send another message</GlassButton>
             </div>
           ) : (
             <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
@@ -186,9 +186,9 @@ export const Support: React.FC = () => {
 
           {(CONTACT_EMAIL || CONTACT_PHONE || waLink) && (
             <div className="flex flex-wrap gap-2 pt-4 border-t border-[var(--color-border)]">
-              {CONTACT_EMAIL && <a className="sk-btn sk-btn-soft sk-btn-sm" href={`mailto:${CONTACT_EMAIL}`}><Mail size={16} /> Email</a>}
-              {waLink && <a className="sk-btn sk-btn-soft sk-btn-sm" href={waLink} target="_blank" rel="noreferrer"><MessageCircle size={16} /> WhatsApp</a>}
-              {CONTACT_PHONE && <a className="sk-btn sk-btn-soft sk-btn-sm" href={`tel:${CONTACT_PHONE.replace(/\s/g, '')}`}><Phone size={16} /> Call</a>}
+              {CONTACT_EMAIL && <GlassButton type="button" className="sk-btn sk-btn-soft sk-btn-sm" onClick={() => { window.location.href = `mailto:${CONTACT_EMAIL}`; }}><Mail size={16} /> Email</GlassButton>}
+              {waLink && <GlassButton type="button" className="sk-btn sk-btn-soft sk-btn-sm" onClick={() => window.open(waLink, '_blank', 'noopener')}><MessageCircle size={16} /> WhatsApp</GlassButton>}
+              {CONTACT_PHONE && <GlassButton type="button" className="sk-btn sk-btn-soft sk-btn-sm" onClick={() => { window.location.href = `tel:${CONTACT_PHONE.replace(/\s/g, '')}`; }}><Phone size={16} /> Call</GlassButton>}
             </div>
           )}
         </section>
@@ -214,7 +214,7 @@ export const Support: React.FC = () => {
           </section>
         )}
 
-        <button type="button" className="text-[14px] font-semibold text-[var(--color-accent-ink)] self-center" onClick={() => navigate('/help')}>Browse the full help center</button>
+        <GlassButton type="button" className="sk-btn sk-btn-soft sk-btn-sm self-center" onClick={() => navigate('/help')}>Browse the full help center</GlassButton>
       </div>
     </div>
   );

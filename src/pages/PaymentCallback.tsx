@@ -4,6 +4,7 @@ import { CheckCircle2, Loader2, XCircle } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { PROPERTIES } from '../data';
 import { useAppContext } from '../context/AppContext';
+import { GlassButton } from '../components/GlassButton';
 
 export const PaymentCallback: React.FC = () => {
   const [params] = useSearchParams();
@@ -54,9 +55,9 @@ export const PaymentCallback: React.FC = () => {
       <h1 className="text-[22px] font-bold">{view.title}</h1>
       <p className="text-[15px] opacity-70 max-w-sm">{view.text}</p>
       {state !== 'checking' && (
-        <button className="sk-btn mt-4" onClick={() => navigate(state === 'success' ? '/bookings' : '/explore')}>
+        <GlassButton type="button" className="sk-btn mt-4" onClick={() => navigate(state === 'success' ? '/bookings' : '/explore')}>
           {state === 'success' ? 'View my bookings' : 'Back to browsing'}
-        </button>
+        </GlassButton>
       )}
     </div>
   );

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { supabase } from '../lib/supabase';
+import { GlassButton } from '../components/GlassButton';
 
 export const ResetPassword: React.FC = () => {
   const navigate = useNavigate();
@@ -36,12 +37,12 @@ export const ResetPassword: React.FC = () => {
             <input type="password" autoComplete="new-password" placeholder="New password (8+ characters)"
               value={password} onChange={(e) => setPassword(e.target.value)}
               className="w-full rounded-xl border border-[var(--color-border)] bg-transparent px-4 py-3 text-[16px]" />
-            <button type="submit" disabled={busy} className="sk-btn">{busy ? 'Saving…' : 'Save password'}</button>
+            <GlassButton type="submit" disabled={busy} className="sk-btn">{busy ? 'Saving…' : 'Save password'}</GlassButton>
           </>
         ) : (
           <p className="text-[15px] opacity-70">This reset link is invalid or has expired. Go back to sign in and tap “Forgot password?” again.</p>
         )}
-        <button type="button" className="sk-btn sk-btn-soft" onClick={() => navigate('/login')}>Back to sign in</button>
+        <GlassButton type="button" className="sk-btn sk-btn-soft" onClick={() => navigate('/login')}>Back to sign in</GlassButton>
       </form>
     </div>
   );

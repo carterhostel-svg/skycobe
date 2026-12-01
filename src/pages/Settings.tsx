@@ -107,7 +107,7 @@ const AccountSection: React.FC = () => {
         )}
         <div className="flex flex-col gap-2 items-start">
           <p className="text-[15px] font-semibold">Profile photo</p>
-          <button type="button" className="sk-btn sk-btn-soft sk-btn-sm" onClick={() => navigate('/edit-profile')}>Change photo</button>
+          <GlassButton type="button" className="sk-btn sk-btn-soft sk-btn-sm" onClick={() => navigate('/edit-profile')}>Change photo</GlassButton>
         </div>
       </div>
 
@@ -193,7 +193,7 @@ const SecuritySection: React.FC = () => {
       <div className="flex flex-col gap-3 border-t border-[var(--color-border)] pt-6">
         <div className="flex items-center gap-2"><LogOut size={18} className="text-[var(--color-accent)]" /><h3 className="text-[16px] font-semibold">Signed-in devices</h3></div>
         <p className="text-[14px] leading-relaxed text-[var(--color-text-secondary)]">Lost a phone or used a shared computer? Sign out of Skycobe on every device, including this one.</p>
-        <div><button type="button" className="sk-btn sk-btn-danger-soft" onClick={signOutEverywhere}>Sign out of all devices</button></div>
+        <div><GlassButton type="button" className="sk-btn sk-btn-danger-soft" onClick={signOutEverywhere}>Sign out of all devices</GlassButton></div>
       </div>
     </div>
   );
@@ -285,7 +285,7 @@ const PaymentsSection: React.FC = () => {
       ) : error ? (
         <div className="sk-card py-8 px-6 text-center flex flex-col items-center gap-3">
           <p className="text-[14px] text-[var(--color-text-secondary)]">We couldn't load your payments.</p>
-          <button type="button" className="sk-btn sk-btn-soft sk-btn-sm" onClick={load}>Try again</button>
+          <GlassButton type="button" className="sk-btn sk-btn-soft sk-btn-sm" onClick={load}>Try again</GlassButton>
         </div>
       ) : rows.length === 0 ? (
         <div className="sk-card py-10 px-6 text-center">

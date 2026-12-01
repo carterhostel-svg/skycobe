@@ -2,6 +2,7 @@ import React from 'react';
 import { LogIn } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 import { goToLogin, isRealUser } from '../lib/auth';
+import { GlassButton } from './GlassButton';
 
 /** Shown to logged-out and demo visitors so they can reach sign in / sign up. */
 export const SignInBanner: React.FC = () => {
@@ -16,8 +17,8 @@ export const SignInBanner: React.FC = () => {
         </p>
       </div>
       <div className="flex gap-2.5">
-        <button type="button" className="sk-btn flex-1" onClick={() => goToLogin('/login')}>Log in</button>
-        <button type="button" className="sk-btn sk-btn-soft flex-1" onClick={() => goToLogin('/signup')}>Sign up</button>
+        <GlassButton type="button" className="sk-btn flex-1" onClick={() => goToLogin('/login')}>Log in</GlassButton>
+        <GlassButton type="button" className="sk-btn sk-btn-soft flex-1" onClick={() => goToLogin('/signup')}>Sign up</GlassButton>
       </div>
     </div>
   );
