@@ -2,6 +2,7 @@ import { admin, adminConfigured } from './supabaseAdmin.js';
 import { sendEmail, layout, esc } from './email.js';
 
 import { SITE } from './siteUrl.js';
+import { allowAuthEmail } from './rateLimit.js';
 const body = (req: any) => (typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {});
 const validEmail = (e: any) => typeof e === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim());
 
@@ -20,6 +21,7 @@ export async function authSignup(req: any, res: any) {
   const { email, password, fullName, role, referralCode } = body(req);
   if (!validEmail(email)) return res.status(400).json({ error: 'Enter a valid email address.' });
   if (typeof password !== 'string' || password.length < 8) return res.status(400).json({ error: 'Password must be at least 8 characters.' });
+  if (!allowAuthEmail(req, email, 'signup')) return res.status(429).json({ error: 'Too many attempts. Please wait a minute and try again.' });
   const accountRole = role === 'manager' ? 'manager' : 'student';
   const name = String(fullName || '').trim();
 
@@ -53,6 +55,7 @@ export async function authResend(req: any, res: any) {
   if (!adminConfigured) return res.status(500).json({ error: 'Server not configured' });
   const { email } = body(req);
   if (!validEmail(email)) return res.status(400).json({ error: 'Enter a valid email address.' });
+  if (!allowAuthEmail(req, email, 'resend')) return res.status(200).json({ ok: true });
   try {
     const { data } = await admin.auth.admin.generateLink({ type: 'magiclink', email: email.trim(), options: { redirectTo: `${SITE}/auth/callback` } });
     if (data?.properties?.action_link) await sendVerification(email.trim(), data.properties.action_link, '');
@@ -66,6 +69,7 @@ export async function authForgot(req: any, res: any) {
   if (!adminConfigured) return res.status(500).json({ error: 'Server not configured' });
   const { email } = body(req);
   if (!validEmail(email)) return res.status(400).json({ error: 'Enter a valid email address.' });
+  if (!allowAuthEmail(req, email, 'forgot')) return res.status(200).json({ ok: true });
   try {
     const { data } = await admin.auth.admin.generateLink({ type: 'recovery', email: email.trim(), options: { redirectTo: `${SITE}/reset-password` } });
     const link = data?.properties?.action_link;
