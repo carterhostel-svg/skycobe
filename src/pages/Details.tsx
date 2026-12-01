@@ -235,23 +235,31 @@ export const Details: React.FC = () => {
         </div>
 
         {/* ── Quick stats ──────────────────────────────────────────────── */}
-        <div className="grid grid-cols-3 gap-3">
-          {[
-            { icon: Clock, value: property.walkingMin ? `${property.walkingMin} mins` : '6-10 min', label: 'Walk' },
-            { icon: MapPin, value: property.walkingMin ? `${property.walkingMin * 60}m` : '350m', label: 'Distance' },
-            { icon: Star, value: `${property.rating}`, label: 'Rating', fill: true },
-          ].map(({ icon: Icon, value, label, fill }) => (
-            <div key={label} className="sk-card p-3.5 flex flex-col items-start gap-2.5">
-              <span className="w-9 h-9 rounded-full bg-[var(--color-accent-muted)] text-[var(--color-accent-ink)] flex items-center justify-center">
-                <Icon size={17} strokeWidth={2.1} className={fill ? 'fill-current' : ''} />
-              </span>
-              <span className="flex flex-col min-w-0">
-                <span className="text-[16px] font-bold tabular-nums truncate leading-tight">{value}</span>
-                <span className="text-[13px] text-[var(--color-text-secondary)]">{label}</span>
-              </span>
+        {(() => {
+          const mins = Number(property.walkingMin) || 0;
+          const metres = mins * 80; // ~80 m per minute on foot
+          const rated = Number(property.rating) > 0;
+          const stats = [
+            { icon: Clock, value: mins ? `${mins} min` : '—', label: 'Walk to campus' },
+            { icon: MapPin, value: mins ? (metres >= 1000 ? `${(metres / 1000).toFixed(1)} km` : `${metres} m`) : '—', label: 'Distance' },
+            { icon: Star, value: rated ? Number(property.rating).toFixed(1) : 'New', label: rated ? `${property.reviews || 0} reviews` : 'No reviews yet', fill: true },
+          ];
+          return (
+            <div className="grid grid-cols-3 gap-3">
+              {stats.map(({ icon: Icon, value, label, fill }) => (
+                <div key={label} className="rounded-[var(--radius-compact)] bg-[var(--color-surface)] shadow-[var(--shadow-card-val)] p-4 min-h-[116px] flex flex-col justify-between gap-3 min-w-0">
+                  <span className="w-9 h-9 rounded-full bg-[var(--color-accent-muted)] text-[var(--color-accent-ink)] flex items-center justify-center">
+                    <Icon size={17} strokeWidth={2.1} className={fill ? 'fill-current' : ''} />
+                  </span>
+                  <span className="flex flex-col min-w-0">
+                    <span className="text-[19px] font-bold tabular-nums leading-tight truncate">{value}</span>
+                    <span className="text-[12px] leading-snug text-[var(--color-text-secondary)] truncate">{label}</span>
+                  </span>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
+          );
+        })()}
 
         {/* ── About ────────────────────────────────────────────────────── */}
         <section className="flex flex-col gap-2.5">
