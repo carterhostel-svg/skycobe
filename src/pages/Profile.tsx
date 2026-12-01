@@ -15,6 +15,7 @@ import {
   X,
   Sliders,
   Pencil,
+  Camera,
   GraduationCap,
   IdCard,
   Mail,
@@ -29,6 +30,7 @@ import {
   Lock
 } from 'lucide-react';
 import defaultAvatar from '../assets/images/student_alex_avatar_1793064702975.jpg';
+import { IMAGES } from '../assets/images';
 import { useAppContext } from '../context/AppContext';
 import { useTheme, type ThemeMode } from '../context/ThemeContext';
 import { formatPrice } from '../lib/formatPrice';
@@ -37,12 +39,17 @@ import { HostelBooking } from '../types';
 import { GlassButton } from '../components/GlassButton';
 import { ReservationCard } from '../components/ReservationCard';
 import { ReservationModal } from '../components/ReservationModal';
+import { PhotoModal } from '../components/profile/PhotoModal';
 export const Profile: React.FC = () => {
-  const { bookings, cancelBooking, savedProperties, showToast, user, profile } = useAppContext();
+  const { bookings, cancelBooking, savedProperties, showToast, user, profile, refreshProfile } = useAppContext();
   const { resolved, setMode } = useTheme();
   const navigate = useNavigate();
 
   const [activeVoucher, setActiveVoucher] = useState<HostelBooking | null>(null);
+  const [coverModalOpen, setCoverModalOpen] = useState(false);
+  const [coverLoaded, setCoverLoaded] = useState(false);
+  const [coverBroken, setCoverBroken] = useState(false);
+  const [avatarBroken, setAvatarBroken] = useState(false);
 
   // Student Profile Info
   const student = {
@@ -54,6 +61,15 @@ export const Profile: React.FC = () => {
     department: 'Department of Computer Science',
     level: user?.user_metadata?.level ? `Level ${user.user_metadata.level}` : 'Level 300',
     avatar: profile?.avatar_url || user?.user_metadata?.avatar_url || defaultAvatar,
+    cover: profile?.cover_url || user?.user_metadata?.cover_url || IMAGES.campusQuad,
+  };
+  // A saved cover whose link has died falls back to the campus default instead of a broken image.
+  const coverSrc = coverBroken ? IMAGES.campusQuad : student.cover;
+  const avatarSrc = avatarBroken ? defaultAvatar : student.avatar;
+
+  const handleChangeCover = () => {
+    if (user) setCoverModalOpen(true);
+    else showToast('Sign in to change your cover photo');
   };
 
   const handleCopy = (text: string, label: string) => {
@@ -88,31 +104,62 @@ export const Profile: React.FC = () => {
     <div className="w-full min-h-screen bg-[var(--color-bg)] text-[var(--color-text-primary)] font-sans pb-32">
       <div className="max-w-2xl mx-auto px-[var(--page-gutter)] pt-6 flex flex-col gap-6">
 
-        <h1 className="text-[24px] font-bold tracking-[-0.015em]">Profile</h1>
+        {/* ── Cover + identity ─────────────────────────────────────────── */}
+        <section className="sk-card overflow-hidden">
+          <div className="relative h-40 sm:h-52 bg-[var(--color-surface-2)]">
+            <img
+              key={coverSrc}
+              src={coverSrc}
+              alt=""
+              decoding="async"
+              fetchPriority="high"
+              onLoad={() => setCoverLoaded(true)}
+              onError={() => { if (!coverBroken) { setCoverBroken(true); setCoverLoaded(false); } }}
+              className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ${coverLoaded ? 'opacity-100' : 'opacity-0'}`}
+            />
+            {/* soft scrim so the title and button stay readable on any photo */}
+            <div className="absolute inset-0 bg-gradient-to-b from-[var(--color-overlay)] via-transparent to-transparent pointer-events-none" />
 
-        {/* ── Identity card ────────────────────────────────────────────── */}
-        <section className="sk-card p-5 flex items-center gap-4">
-          <img
-            src={student.avatar}
-            alt={student.name}
-            className="w-[72px] h-[72px] rounded-full object-cover shrink-0"
-          />
-          <div className="flex-1 min-w-0">
-            <h2 className="text-[19px] font-bold uppercase tracking-[0.01em] leading-tight truncate">{student.name}</h2>
-            <p className="text-[14px] text-[var(--color-text-secondary)] tabular-nums mt-0.5 truncate">{student.phone}</p>
-            <span className="sk-badge mt-2">
-              <ShieldCheck size={13} /> Verified student
-            </span>
+            <h1 className="absolute left-5 top-4 text-[24px] font-bold tracking-[-0.015em] text-[var(--color-island-text)] [text-shadow:0_1px_8px_var(--color-overlay)]">
+              Profile
+            </h1>
+
+            <GlassButton
+              variant="white"
+              type="button"
+              onClick={handleChangeCover}
+              className="sk-btn sk-btn-sm absolute right-4 top-4 text-[var(--color-text-primary)]"
+              aria-label="Change cover photo"
+            >
+              <Camera size={16} />
+              Change cover
+            </GlassButton>
           </div>
-          <GlassButton variant="soft"
-            type="button"
-            onClick={() => navigate('/edit-profile')}
-            className="sk-iconbtn w-11 h-11 shrink-0 bg-[var(--color-surface-2)] hover:bg-[var(--color-surface-hover)]"
-            aria-label="Edit profile"
-            title="Edit profile"
-          >
-            <Pencil size={18} />
-          </GlassButton>
+
+          <div className="px-5 pb-5 flex items-end gap-4">
+            <img
+              src={avatarSrc}
+              alt={student.name}
+              onError={() => setAvatarBroken(true)}
+              className="-mt-11 w-[88px] h-[88px] rounded-full object-cover shrink-0 shadow-[var(--shadow-float-val)] bg-[var(--color-surface-2)]"
+            />
+            <div className="flex-1 min-w-0 pt-3">
+              <h2 className="text-[19px] font-bold uppercase tracking-[0.01em] leading-tight truncate">{student.name}</h2>
+              <p className="text-[14px] text-[var(--color-text-secondary)] tabular-nums mt-0.5 truncate">{student.phone}</p>
+              <span className="sk-badge mt-2">
+                <ShieldCheck size={13} /> Verified student
+              </span>
+            </div>
+            <GlassButton variant="soft"
+              type="button"
+              onClick={() => navigate('/edit-profile')}
+              className="sk-iconbtn w-11 h-11 shrink-0 bg-[var(--color-surface-2)] hover:bg-[var(--color-surface-hover)]"
+              aria-label="Edit profile"
+              title="Edit profile"
+            >
+              <Pencil size={18} />
+            </GlassButton>
+          </div>
         </section>
 
         {/* ── Shortcuts ────────────────────────────────────────────────── */}
@@ -289,6 +336,21 @@ export const Profile: React.FC = () => {
       </div>
 
       {/* ── Reservation details modal ───────────────────────────────────── */}
+      {user && coverModalOpen && (
+        <PhotoModal
+          isOpen
+          onClose={() => setCoverModalOpen(false)}
+          userId={user.id}
+          type="cover"
+          currentUrl={student.cover}
+          onSuccess={async () => {
+            setCoverBroken(false);
+            setCoverLoaded(false);
+            await refreshProfile();
+          }}
+        />
+      )}
+
       {activeVoucher && (
         <ReservationModal
           booking={activeVoucher}
