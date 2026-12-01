@@ -3,6 +3,10 @@ import { supabase } from './supabase';
 import { uploadHostelMedia } from './storage';
 import { distanceLabel, findNearestCampus, type NearestCampus } from './campuses';
 import type { Property } from '../types';
+import { cleanFees, studentRent, type UtilityFee } from '../../server/fees';
+
+export { PLATFORM_FEE_RATE, studentRent } from '../../server/fees';
+export type { UtilityFee };
 
 export const AMENITY_OPTIONS = ['WiFi', 'Generator', 'Water', 'AC', 'Kitchen', 'Study Room', 'Security'] as const;
 const PLACEHOLDER_IMG = 'https://loremflickr.com/600/400/bedroom?lock=305';
@@ -33,13 +37,20 @@ export interface ListingForm {
   amenities: string[];
   policies: string;
   videoTour: string;
+  utilityFees: UtilityFee[];
 }
+
+/** The host's own lowest room price (what they listed), not the student price. */
+export const hostFromPrice = (p: Property) => {
+  const prices = ((p.rooms as any[]) || []).map((r) => Number(r.host_price ?? r.price)).filter((n) => n > 0);
+  return prices.length ? Math.min(...prices) : p.priceNum;
+};
 
 export const newRoom = (): RoomForm => ({ id: crypto.randomUUID(), name: '', quantity: 1, capacity: 1, price: 0 });
 
 export const emptyListing = (): ListingForm => ({
   title: '', description: '', ghanaPostGPS: '', location: '',
-  rooms: [newRoom()], amenities: [], policies: '', videoTour: '',
+  rooms: [newRoom()], amenities: [], policies: '', videoTour: '', utilityFees: [],
 });
 
 export function listingFromProperty(p: Property): ListingForm {
@@ -54,13 +65,14 @@ export function listingFromProperty(p: Property): ListingForm {
     amenities: p.amenities || [],
     policies: p.policies || '',
     videoTour: p.videoTour || '',
+    utilityFees: (p.utilityFees || []).map((f) => ({ ...f })),
     rooms: p.rooms?.length
       ? p.rooms.map((r: any, i: number) => ({
           id: String(r.id ?? i),
           name: r.room_type,
           quantity: Number(r.quantity),
           capacity: Number(r.capacity),
-          price: Number(r.price),
+          price: Number(r.host_price ?? r.price),
           imagePreview: r.image_url,
         }))
       : [newRoom()],
@@ -159,16 +171,18 @@ export async function saveListing(form: ListingForm, existing?: Property): Promi
     image_url: coverUrl,
   };
 
-  let row: any;
-  if (existing?.dbId) {
-    const { data, error } = await supabase.from('hostels').update(payload).eq('id', existing.dbId).select().single();
-    if (error) throw error;
-    row = data;
-  } else {
-    const { data, error } = await supabase.from('hostels').insert({ ...payload, id: hostelId }).select().single();
-    if (error) throw error;
-    row = data;
+  const fees = cleanFees(form.utilityFees);
+  const write = async (body: any) =>
+    existing?.dbId
+      ? supabase.from('hostels').update(body).eq('id', existing.dbId).select().single()
+      : supabase.from('hostels').insert({ ...body, id: hostelId }).select().single();
+
+  let { data: row, error: wErr } = await write({ ...payload, utility_fees: fees });
+  if (wErr && /utility_fees/i.test(wErr.message || '')) {
+    // Column not migrated yet: save the listing without the extra fees rather than failing
+    ({ data: row, error: wErr } = await write(payload));
   }
+  if (wErr) throw wErr;
 
   const roomRows: any[] = [];
   const roomImages: string[] = [];
@@ -187,7 +201,9 @@ export async function saveListing(form: ListingForm, existing?: Property): Promi
     if (error) throw error;
   }
 
-  const from = Math.min(...form.rooms.map((r) => Number(r.price) || 0)) || 0;
+  const hostFrom = Math.min(...form.rooms.map((r) => Number(r.price) || 0)) || 0;
+  const from = studentRent(hostFrom);
+  const studentRooms = roomRows.map((r) => ({ ...r, host_price: r.price, price: studentRent(r.price) }));
   return {
     ...(existing || {}),
     id: row.id,
@@ -208,7 +224,8 @@ export async function saveListing(form: ListingForm, existing?: Property): Promi
     desc: form.description,
     amenities: form.amenities,
     policies: form.policies,
-    rooms: roomRows,
+    rooms: studentRooms,
+    utilityFees: fees,
     videoTour: form.videoTour,
     images: [coverUrl, ...roomImages].filter(Boolean),
   } as Property;
@@ -233,6 +250,8 @@ export interface HostBooking {
   studentName: string;
   studentIdNumber: string;
   studentPhone: string;
+  gender: string | null;
+  hostAmount: number | null; // what the host receives (rent + their fees), without the platform share
   status: string; // 'Confirmed' | 'Pending Payment' | 'Payment Failed'
   createdAt: string;
 }
@@ -244,7 +263,8 @@ export async function fetchHostBookings(hostelIds: string[]): Promise<HostBookin
   return (data || []).map((r: any) => ({
     id: r.id, hostelId: r.hostel_id, bookingRef: r.booking_ref, roomType: r.room_type, semester: r.semester,
     checkInDate: r.check_in_date, total: Number(r.total_amount), studentName: r.student_name,
-    studentIdNumber: r.student_id, studentPhone: r.student_phone, status: r.status, createdAt: r.created_at,
+    studentIdNumber: r.student_id, studentPhone: r.student_phone, gender: r.gender ?? null,
+    hostAmount: r.host_amount != null ? Number(r.host_amount) : null, status: r.status, createdAt: r.created_at,
   }));
 }
 

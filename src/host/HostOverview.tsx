@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { BedDouble, Building2, CalendarCheck, Plus, Wallet } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 import { GlassButton } from '../components/GlassButton';
+import { hostFromPrice } from '../lib/hostApi';
 import { HostPage, Stat, Empty, money } from './ui';
 import { useHostBookings, useHostListings } from './useHost';
 
@@ -14,7 +15,7 @@ export const HostOverview: React.FC = () => {
 
   const rooms = listings.flatMap((l) => (l.rooms as any[]) || []);
   const beds = rooms.reduce((n, r) => n + Number(r.quantity) * Number(r.capacity), 0);
-  const potential = rooms.reduce((n, r) => n + Number(r.quantity) * Number(r.capacity) * Number(r.price), 0);
+  const potential = rooms.reduce((n, r) => n + Number(r.quantity) * Number(r.capacity) * Number(r.host_price ?? r.price), 0);
   const confirmed = bookings.filter((b) => b.status === 'Confirmed');
   const recent = bookings.filter((b) => b.status !== 'Payment Failed');
   const name = profile?.first_name || profile?.full_name?.split(' ')[0];
@@ -71,7 +72,7 @@ export const HostOverview: React.FC = () => {
                   <img src={l.img} alt="" className="w-12 h-12 rounded-[var(--radius-input)] object-cover bg-[var(--color-surface-2)] shrink-0" />
                   <div className="flex-1 min-w-0 text-left">
                     <span className="block font-semibold truncate">{l.name}</span>
-                    <span className="block text-[13px] text-[var(--color-text-secondary)] truncate">From {money(l.priceNum)}</span>
+                    <span className="block text-[13px] text-[var(--color-text-secondary)] truncate">From {money(hostFromPrice(l))}</span>
                   </div>
                 </button>
               ))}

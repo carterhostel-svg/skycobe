@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Building2, Eye, MapPin, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 import { GlassButton } from '../components/GlassButton';
-import { deleteListing } from '../lib/hostApi';
+import { deleteListing, hostFromPrice } from '../lib/hostApi';
 import { HostPage, Empty, money } from './ui';
 import { useHostListings } from './useHost';
 
@@ -55,7 +55,7 @@ export const HostListings: React.FC = () => {
                   </div>
                 </div>
                 <div className="grid grid-cols-3 text-center py-3.5 px-2">
-                  {[['Room types', rooms.length], ['Beds', beds], ['From', money(l.priceNum)]].map(([k, v]) => (
+                  {[['Room types', rooms.length], ['Beds', beds], ['From', money(hostFromPrice(l))]].map(([k, v]) => (
                     <div key={k as string} className="min-w-0 px-1">
                       <div className="text-[16px] font-bold tabular-nums truncate">{v}</div>
                       <div className="text-[12px] text-[var(--color-text-secondary)]">{k}</div>
