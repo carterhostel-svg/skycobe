@@ -22,6 +22,8 @@ import { ErrorBoundary } from "./ErrorBoundary";
 import { AuthCallback } from "./components/AuthCallback";
 import { RoleGuard } from "./components/guards/RoleGuard";
 import { OWNER_ROLES } from "./types/roles";
+import { ResetPassword } from './pages/ResetPassword';
+import { PaymentCallback } from './pages/PaymentCallback';
 import { Notifications } from "./pages/Notifications";
 import { Settings } from "./pages/Settings";
 import { Support } from "./pages/Support";
@@ -29,7 +31,13 @@ import { CampusGuide } from "./pages/CampusGuide";
 import { SeeAll } from "./pages/SeeAll";
 import { RecentlyViewedPage } from "./pages/RecentlyViewedPage";
 import { PropertyReviews } from "./pages/PropertyReviews";
-import { ManagerDashboard } from "./pages/ManagerDashboard";
+import { HostShell } from "./host/HostShell";
+import { HostOverview } from "./host/HostOverview";
+import { HostListings } from "./host/HostListings";
+import { HostListingEditor } from "./host/HostListingEditor";
+import { HostReservations } from "./host/HostReservations";
+import { HostReviews } from "./host/HostReviews";
+import { HostAccount } from "./host/HostAccount";
 import { NotAuthorisedPage } from "./pages/NotAuthorisedPage";
 import { Bookings } from "./pages/Bookings";
 import { Help } from "./pages/Help";
@@ -37,6 +45,8 @@ import { About } from "./pages/About";
 import { Terms } from "./pages/Terms";
 import { Privacy } from "./pages/Privacy";
 import { NotFound } from "./pages/NotFound";
+
+import { WelcomeNotifier } from './components/WelcomeNotifier';
 
 const AppContent: React.FC = () => {
   const { user, profileLoading } = useAppContext();
@@ -129,6 +139,8 @@ const AppContent: React.FC = () => {
         <Route path="/login" element={<SignUp />} />
         <Route path="/signup" element={<SignUp />} />
         <Route path="/auth/callback" element={<AuthCallback />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/payment/callback" element={<PaymentCallback />} />
 
         {/* Student account */}
         <Route path="/bookings" element={<AppShell><Bookings /></AppShell>} />
@@ -141,16 +153,18 @@ const AppContent: React.FC = () => {
         <Route path="/see-all/:type" element={<AppShell><SeeAll /></AppShell>} />
         <Route path="/reviews/:propertyId" element={<AppShell><PropertyReviews /></AppShell>} />
 
-        {/* Hostel owners */}
-        <Route
-          path="/manager/dashboard"
-          element={
-            <RoleGuard allowedRoles={OWNER_ROLES}>
-              <AppShell><ManagerDashboard /></AppShell>
-            </RoleGuard>
-          }
-        />
-        <Route path="/manager/*" element={<Navigate to="/manager/dashboard" replace />} />
+        {/* Host side (hostel owners) */}
+        <Route path="/host" element={<RoleGuard allowedRoles={OWNER_ROLES} redirectTo="/"><HostShell /></RoleGuard>}>
+          <Route index element={<HostOverview />} />
+          <Route path="listings" element={<HostListings />} />
+          <Route path="listings/new" element={<HostListingEditor />} />
+          <Route path="listings/:id/edit" element={<HostListingEditor />} />
+          <Route path="reservations" element={<HostReservations />} />
+          <Route path="reviews" element={<HostReviews />} />
+          <Route path="account" element={<HostAccount />} />
+        </Route>
+        {/* Old URLs (still used by sign-in redirects) */}
+        <Route path="/manager/*" element={<Navigate to="/host" replace />} />
 
         {/* Help & legal */}
         <Route path="/support" element={<AppShell><Support /></AppShell>} />
@@ -181,6 +195,7 @@ export default function App() {
     <BrowserRouter>
       <AppProvider>
         <ErrorBoundary>
+          <WelcomeNotifier />
           <AppContent />
         </ErrorBoundary>
       </AppProvider>

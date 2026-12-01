@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { X, CheckCircle2, ShieldCheck, MapPin, Award, ArrowRight, Copy, ChevronDown, Loader2 } from 'lucide-react';
 import { ExtendedProperty } from '../data';
 import { useAppContext } from '../context/AppContext';
+import { supabase } from '../lib/supabase';
+import { goToLogin } from '../lib/auth';
 import { formatPrice } from '../lib/formatPrice';
 
 import { GlassButton } from './GlassButton';
@@ -18,26 +20,34 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   onClose,
   property,
 }) => {
-  const { addBooking, showToast, profile } = useAppContext();
+  const { showToast, profile } = useAppContext();
   const navigate = useNavigate();
 
   const [selectedTierIndex, setSelectedTierIndex] = useState(0);
   const [semester, setSemester] = useState('First Semester (Academic Year 2026/2027)');
   const [roommatePref, setRoommatePref] = useState<'match' | 'friend' | 'single'>('match');
   const [friendId, setFriendId] = useState('');
-  const [studentName, setStudentName] = useState(profile?.full_name || 'Alex Owusu');
-  const [studentId, setStudentId] = useState('10984721');
-  const [studentPhone, setStudentPhone] = useState(profile?.phone || '+233 55 123 4567');
+  const [studentName, setStudentName] = useState(profile?.full_name || '');
+  const [studentId, setStudentId] = useState('');
+  const [studentPhone, setStudentPhone] = useState(profile?.phone || '');
   const [submitting, setSubmitting] = useState(false);
   const [confirmedBooking, setConfirmedBooking] = useState<any>(null);
 
+  useEffect(() => {
+    if (profile?.full_name) setStudentName((v) => v || profile.full_name);
+    if (profile?.phone) setStudentPhone((v) => v || profile.phone);
+  }, [profile?.full_name, profile?.phone]);
+
   if (!isOpen || !property) return null;
 
-  const roomTiers = property.roomTiers || [
-    { type: '1-in-a-room', label: '1 in a Room (En-Suite)', pricePerSem: property.priceNum * 1.4, availableCount: 2, hasAc: true, hasBath: 'Private' },
-    { type: '2-in-a-room', label: '2 in a Room (Standard)', pricePerSem: property.priceNum, availableCount: 4, hasAc: true, hasBath: 'Private' },
-    { type: '4-in-a-room', label: '4 in a Room (Budget)', pricePerSem: property.priceNum * 0.65, availableCount: 8, hasAc: false, hasBath: 'Shared' },
-  ];
+  const dbRooms: any[] | null = (property as any).dbId && Array.isArray((property as any).rooms) && (property as any).rooms.length ? (property as any).rooms : null;
+  const roomTiers: any[] = property.roomTiers || (dbRooms
+    ? dbRooms.map((r: any) => ({ type: String(r.id), roomId: String(r.id), label: r.room_type, pricePerSem: Number(r.price), capacity: Number(r.capacity) || 1, dbRoom: true }))
+    : [
+        { type: '1-in-a-room', label: '1 in a Room (En-Suite)', pricePerSem: property.priceNum * 1.4, availableCount: 2, hasAc: true, hasBath: 'Private' },
+        { type: '2-in-a-room', label: '2 in a Room (Standard)', pricePerSem: property.priceNum, availableCount: 4, hasAc: true, hasBath: 'Private' },
+        { type: '4-in-a-room', label: '4 in a Room (Budget)', pricePerSem: property.priceNum * 0.65, availableCount: 8, hasAc: false, hasBath: 'Shared' },
+      ]);
 
   const activeTier = roomTiers[selectedTierIndex] || roomTiers[0];
   const rentPrice = Math.round(activeTier.pricePerSem);
@@ -45,31 +55,32 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   const maintenanceFee = 150;
   const totalAmount = rentPrice + utilityDeposit + maintenanceFee;
 
-  const handleConfirmReservation = (e: React.FormEvent) => {
+  const handleConfirmReservation = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
-
-    setTimeout(() => {
-      const newBooking = addBooking({
-        propertyId: property.id,
-        propertyName: property.name,
-        propertyLoc: property.loc,
-        propertyImg: property.img,
-        roomType: activeTier.label,
-        semester,
-        totalPrice: totalAmount,
-        depositPaid: 2000,
-        studentName,
-        studentId,
-        studentPhone,
-        status: 'Confirmed',
-        checkInDate: '28 Aug 2026',
+    try {
+      const { data } = await supabase.auth.getSession();
+      const token = data.session?.access_token;
+      if (!token) {
+        showToast('Please sign in to pay for a room.');
+        goToLogin('/login');
+        return;
+      }
+      const res = await fetch('/api/paystack/initialize', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          propertyId: property.id, hostelId: (property as any).dbId || null, roomId: activeTier.roomId || null, tierType: activeTier.type, semester,
+          studentName, studentId, studentPhone,
+        }),
       });
-
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok || !j.authorization_url) throw new Error(j.error || 'Could not start payment');
+      window.location.href = j.authorization_url; // Paystack checkout (card / MoMo / bank)
+    } catch (err: any) {
+      showToast(err.message || 'Payment could not be started');
       setSubmitting(false);
-      setConfirmedBooking(newBooking);
-      showToast(`Room reserved successfully at ${property.name}!`);
-    }, 600);
+    }
   };
 
   const handleCopyCode = (code: string) => {
@@ -91,7 +102,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       aria-label="Reserve a room"
     >
       <div
-        className="relative w-full max-w-xl sk-on-white bg-[var(--color-modal-bg)] rounded-t-[24px] sm:rounded-[var(--radius-xl)] shadow-[var(--shadow-float-val)] overflow-hidden sm:my-8 max-h-[94dvh] sm:max-h-none flex flex-col text-[var(--color-modal-text)] animate-fadeIn"
+        className="relative w-full max-w-xl sk-on-white bg-[var(--color-modal-bg)] rounded-t-[24px] sm:rounded-[var(--radius-sheet)] shadow-[var(--shadow-float-val)] overflow-hidden sm:my-8 max-h-[94dvh] sm:max-h-none flex flex-col text-[var(--color-modal-text)] animate-fadeIn"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header — reference pattern: centered title, plain controls */}
@@ -223,9 +234,9 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                     >
                       <div className="flex items-center justify-between gap-3 sm:block">
                         <div>
-                          <div className="text-[15px] font-semibold">{tierLabel(tier.type)}</div>
+                          <div className="text-[15px] font-semibold">{tier.dbRoom ? tier.label : tierLabel(tier.type)}</div>
                           <div className="text-[12px] text-[var(--color-modal-subtext)] mt-0.5">
-                            {tier.hasBath} bath · {tier.hasAc ? 'AC' : 'Fan'}
+                            {tier.dbRoom ? `Sleeps ${tier.capacity}` : `${tier.hasBath} bath · ${tier.hasAc ? 'AC' : 'Fan'}`}
                           </div>
                         </div>
                         <div className="sm:mt-2 text-[15px] font-bold tabular-nums whitespace-nowrap">
@@ -302,7 +313,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                   required
                   value={studentName}
                   onChange={(e) => setStudentName(e.target.value)}
-                  placeholder="e.g. Alex Owusu"
+                  placeholder="Your full name"
                   className="sk-input"
                 />
               </div>
@@ -367,7 +378,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                 ) : (
                   <>
                     <Award size={18} />
-                    Confirm &amp; lock room
+                    Pay {formatPrice(totalAmount, '')} with Paystack
                   </>
                 )}
               </GlassButton>

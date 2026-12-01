@@ -1,3 +1,4 @@
+import { PROPERTIES } from '../data';
 import React, { useEffect, useState } from 'react';
 import { BedDouble, CalendarDays, Copy, DoorOpen, MapPin, Phone, QrCode, ShieldCheck, Trash2, User, X } from 'lucide-react';
 import type { HostelBooking } from '../types';
@@ -68,7 +69,7 @@ export const ReservationModal: React.FC<Props> = ({ booking, onClose, onCancel, 
       aria-label={`Reservation at ${booking.propertyName}`}
     >
       <div
-        className="relative w-full max-w-md max-h-[92dvh] flex flex-col bg-[var(--color-modal-bg)] rounded-t-[var(--radius-xl)] sm:rounded-[var(--radius-xl)] shadow-[var(--shadow-float-val)] overflow-hidden animate-fadeIn"
+        className="relative w-full max-w-md max-h-[92dvh] flex flex-col bg-[var(--color-modal-bg)] rounded-t-[var(--radius-sheet)] sm:rounded-[var(--radius-sheet)] shadow-[var(--shadow-float-val)] overflow-hidden animate-fadeIn"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -84,7 +85,7 @@ export const ReservationModal: React.FC<Props> = ({ booking, onClose, onCancel, 
         <div className="overflow-y-auto px-5 sm:px-6 pb-4 flex flex-col gap-5">
           {/* Hostel */}
           <div className="flex items-center gap-3.5">
-            <img src={booking.propertyImg} alt="" className="w-16 h-16 rounded-[var(--radius-input)] object-cover shrink-0 bg-[var(--color-surface-2)]" />
+            <img src={booking.propertyImg || PROPERTIES.find((p) => p.id === booking.propertyId)?.img} alt="" className="w-16 h-16 rounded-[var(--radius-input)] object-cover shrink-0 bg-[var(--color-surface-2)]" />
             <div className="min-w-0 flex-1">
               <h4 className="text-[17px] font-bold leading-snug truncate">{booking.propertyName}</h4>
               <p className="flex items-center gap-1 text-[14px] text-[var(--color-text-secondary)] mt-0.5">
@@ -136,7 +137,9 @@ export const ReservationModal: React.FC<Props> = ({ booking, onClose, onCancel, 
 
         {/* Footer actions */}
         <div className="shrink-0 flex items-center gap-3 p-4 sm:px-6 bg-[var(--color-modal-bg)] border-t border-[var(--color-surface-2)]">
-          {confirming ? (
+          {booking.status === 'Cancelled' || booking.status === 'Checked In' ? (
+            <GlassButton type="button" className="sk-btn sk-btn-sm flex-1" onClick={onClose}>Done</GlassButton>
+          ) : confirming ? (
             <>
               <p className="flex-1 text-[14px] text-[var(--color-text-secondary)] leading-snug">Cancel this reservation?</p>
               <GlassButton type="button" className="sk-btn sk-btn-sm sk-btn-soft" onClick={() => setConfirming(false)}>Keep</GlassButton>

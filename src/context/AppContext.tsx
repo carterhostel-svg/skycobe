@@ -27,7 +27,7 @@ interface AppContextType extends AppState, ViewState {
   
   // Student Hostel Bookings
   bookings: HostelBooking[];
-  addBooking: (booking: Omit<HostelBooking, 'id' | 'bookedAt' | 'bookingRef' | 'status'> & { status?: 'Confirmed' | 'Pending Review' | 'Checked In' }) => HostelBooking;
+  addBooking: (booking: Omit<HostelBooking, 'id' | 'bookedAt' | 'bookingRef' | 'status'> & { status?: 'Confirmed' | 'Pending Review' | 'Checked In' | 'Cancelled' }) => HostelBooking;
   cancelBooking: (id: string) => void;
   
   // Payment & Referral additions
@@ -78,29 +78,10 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       const stored = localStorage.getItem('skycobe_student_bookings');
       if (stored) return JSON.parse(stored);
     } catch (e) {}
-    return [
-      {
-        id: 'book-1',
-        propertyId: 1,
-        propertyName: 'Akuafo Hall Annex (Platinum Wing)',
-        propertyLoc: 'UG Legon · 3 min walk to Balme Library',
-        propertyImg: IMAGES.heroResidence,
-        roomType: '2-in-a-Room Premium En-Suite',
-        semester: 'First Semester (Academic Year 2026/2027)',
-        totalPrice: 5200,
-        depositPaid: 2000,
-        studentName: 'Alex Owusu',
-        studentId: '10984721',
-        studentPhone: '+233 55 123 4567',
-        bookedAt: '2026-08-15',
-        status: 'Confirmed',
-        bookingRef: 'HAV-UG-8821',
-        checkInDate: '28 Aug 2026',
-      }
-    ];
+    return [];
   });
 
-  const addBooking = (bookingData: Omit<HostelBooking, 'id' | 'bookedAt' | 'bookingRef' | 'status'> & { status?: 'Confirmed' | 'Pending Review' | 'Checked In' }): HostelBooking => {
+  const addBooking = (bookingData: Omit<HostelBooking, 'id' | 'bookedAt' | 'bookingRef' | 'status'> & { status?: 'Confirmed' | 'Pending Review' | 'Checked In' | 'Cancelled' }): HostelBooking => {
     const randomNum = Math.floor(1000 + Math.random() * 9000);
     const newBooking: HostelBooking = {
       ...bookingData,

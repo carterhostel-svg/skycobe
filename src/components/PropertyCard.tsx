@@ -38,7 +38,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
     return (
       <div
         onClick={handleCardClick}
-        className="group flex w-full bg-[var(--color-surface)] rounded-2xl p-2.5 gap-3.5 transition-all duration-200 hover:shadow-sm cursor-pointer"
+        className="group flex w-full bg-[var(--color-surface)] rounded-[var(--radius-card)] p-2.5 gap-3.5 transition-all duration-200 hover:shadow-sm cursor-pointer"
       >
         <div className="w-28 sm:w-32 h-24 shrink-0 relative rounded-xl overflow-hidden bg-[var(--color-surface-2)]">
           <img
@@ -97,7 +97,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
   return (
     <div
       onClick={handleCardClick}
-      className="group flex flex-col bg-[var(--color-surface)] rounded-2xl overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-md cursor-pointer"
+      className="group flex flex-col bg-[var(--color-surface)] rounded-[var(--radius-card)] overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-md cursor-pointer"
     >
       {/* Visual Image Container (65-70% visual presence) */}
       <div className="w-full aspect-[4/3] relative overflow-hidden bg-[var(--color-surface-2)]">

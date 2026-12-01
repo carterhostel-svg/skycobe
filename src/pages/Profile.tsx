@@ -1,3 +1,5 @@
+import { SignInBanner } from '../components/SignInBanner';
+import { isRealUser, signOutAll } from '../lib/auth';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -34,6 +36,7 @@ import { IMAGES } from '../assets/images';
 import { useAppContext } from '../context/AppContext';
 import { useTheme, type ThemeMode } from '../context/ThemeContext';
 import { formatPrice } from '../lib/formatPrice';
+import { MORE_LINK_GROUPS } from '../lib/moreLinks';
 import { HostelBooking } from '../types';
 
 import { GlassButton } from '../components/GlassButton';
@@ -44,6 +47,8 @@ export const Profile: React.FC = () => {
   const { bookings, cancelBooking, savedProperties, showToast, user, profile, refreshProfile } = useAppContext();
   const { resolved, setMode } = useTheme();
   const navigate = useNavigate();
+
+  const moreGroups = MORE_LINK_GROUPS;
 
   const [activeVoucher, setActiveVoucher] = useState<HostelBooking | null>(null);
   const [coverModalOpen, setCoverModalOpen] = useState(false);
@@ -162,6 +167,11 @@ export const Profile: React.FC = () => {
           </div>
         </section>
 
+        <SignInBanner />
+        {isRealUser(user) && (
+          <GlassButton type="button" className="sk-btn sk-btn-soft" onClick={signOutAll}>Sign out</GlassButton>
+        )}
+
         {/* ── Shortcuts ────────────────────────────────────────────────── */}
         <div className="grid grid-cols-2 gap-3">
           <GlassButton type="button" onClick={() => navigate('/saved')} className="sk-btn sk-btn-soft">
@@ -279,24 +289,7 @@ export const Profile: React.FC = () => {
 
         {/* ── More: links to every other screen ───────────────────────────── */}
         <section className="flex flex-col gap-3">
-          {[
-            { title: 'Account', items: [
-              { icon: CalendarCheck, label: 'My bookings', to: '/bookings' },
-              { icon: Bell, label: 'Notifications', to: '/notifications' },
-              { icon: History, label: 'Recently viewed', to: '/recently-viewed' },
-              { icon: Settings2, label: 'Settings', to: '/settings' },
-            ]},
-            { title: 'Discover', items: [
-              { icon: GraduationCap, label: 'Campus guide', to: '/campus-guide' },
-            ]},
-            { title: 'Help & legal', items: [
-              { icon: HelpCircle, label: 'Help center', to: '/help' },
-              { icon: LifeBuoy, label: 'Contact support', to: '/support' },
-              { icon: Info, label: 'About Skycobe', to: '/about' },
-              { icon: FileText, label: 'Terms of service', to: '/terms' },
-              { icon: Lock, label: 'Privacy policy', to: '/privacy' },
-            ]},
-          ].map((group) => (
+          {moreGroups.map((group) => (
             <div key={group.title} className="flex flex-col gap-2">
               <h2 className="sk-section-title">{group.title}</h2>
               <div className="sk-list">

@@ -38,7 +38,7 @@ export interface HostelBooking {
   studentId: string;
   studentPhone: string;
   bookedAt: string;
-  status: 'Confirmed' | 'Pending Review' | 'Checked In';
+  status: 'Confirmed' | 'Pending Review' | 'Checked In' | 'Cancelled';
   bookingRef: string;
   checkInDate: string;
 }

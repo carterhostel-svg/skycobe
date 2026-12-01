@@ -1,0 +1,80 @@
+import { admin, adminConfigured } from './supabaseAdmin.js';
+import { sendEmail, layout, esc } from './email.js';
+
+import { SITE } from './siteUrl.js';
+const body = (req: any) => (typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {});
+const validEmail = (e: any) => typeof e === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim());
+
+async function sendVerification(email: string, link: string, name: string) {
+  return sendEmail(email, 'Confirm your SKYCOBE account', layout('Confirm your email',
+    `<p>Hi <strong>${esc(name || 'there')}</strong>,</p>
+     <p>Thanks for signing up to SKYCOBE. Tap the button below to confirm your email and activate your account.</p>
+     <p style="font-size:13px;color:#6b7686">If you didn't create this account, you can ignore this email.</p>`,
+    { label: 'Confirm my email', path: link }));
+}
+
+/** POST /api/auth/signup — creates an UNCONFIRMED user and emails the verification link through Brevo. */
+export async function authSignup(req: any, res: any) {
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+  if (!adminConfigured) return res.status(500).json({ error: 'Server not configured' });
+  const { email, password, fullName, role, referralCode } = body(req);
+  if (!validEmail(email)) return res.status(400).json({ error: 'Enter a valid email address.' });
+  if (typeof password !== 'string' || password.length < 8) return res.status(400).json({ error: 'Password must be at least 8 characters.' });
+  const accountRole = role === 'manager' ? 'manager' : 'student';
+  const name = String(fullName || '').trim();
+
+  const { data, error } = await admin.auth.admin.generateLink({
+    type: 'signup',
+    email: email.trim(),
+    password,
+    options: {
+      redirectTo: `${SITE}/auth/callback`,
+      data: {
+        first_name: name.split(' ')[0] || '', last_name: name.split(' ').slice(1).join(' ') || '',
+        full_name: name, account_type: accountRole, role: accountRole, referred_by: referralCode || null,
+      },
+    },
+  });
+  if (error || !data?.properties?.action_link) {
+    const msg = (error?.message || '').toLowerCase();
+    if (msg.includes('already') || msg.includes('registered') || msg.includes('exists'))
+      return res.status(409).json({ error: 'That email already has an account. Try signing in.' });
+    console.error('signup generateLink failed:', error?.message);
+    return res.status(500).json({ error: 'Could not create the account. Please try again.' });
+  }
+  const sent = await sendVerification(email.trim(), data.properties.action_link, name);
+  if (!sent.ok) return res.status(502).json({ error: 'Account created, but we could not send the confirmation email. Tap "Resend" on the sign-in page.' });
+  return res.status(200).json({ ok: true, userId: data.user?.id });
+}
+
+/** POST /api/auth/resend — re-sends a confirmation / sign-in link. Same response whether or not the email exists. */
+export async function authResend(req: any, res: any) {
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+  if (!adminConfigured) return res.status(500).json({ error: 'Server not configured' });
+  const { email } = body(req);
+  if (!validEmail(email)) return res.status(400).json({ error: 'Enter a valid email address.' });
+  try {
+    const { data } = await admin.auth.admin.generateLink({ type: 'magiclink', email: email.trim(), options: { redirectTo: `${SITE}/auth/callback` } });
+    if (data?.properties?.action_link) await sendVerification(email.trim(), data.properties.action_link, '');
+  } catch (e) { console.error('resend failed:', e); }
+  return res.status(200).json({ ok: true });
+}
+
+/** POST /api/auth/forgot — password reset email through Brevo. Same response whether or not the email exists. */
+export async function authForgot(req: any, res: any) {
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+  if (!adminConfigured) return res.status(500).json({ error: 'Server not configured' });
+  const { email } = body(req);
+  if (!validEmail(email)) return res.status(400).json({ error: 'Enter a valid email address.' });
+  try {
+    const { data } = await admin.auth.admin.generateLink({ type: 'recovery', email: email.trim(), options: { redirectTo: `${SITE}/reset-password` } });
+    const link = data?.properties?.action_link;
+    if (link) {
+      await sendEmail(email.trim(), 'Reset your SKYCOBE password', layout('Reset your password',
+        `<p>We got a request to reset your SKYCOBE password. Tap the button below to choose a new one.</p>
+         <p style="font-size:13px;color:#6b7686">If you didn't ask for this, you can ignore this email — your password won't change.</p>`,
+        { label: 'Choose a new password', path: link }));
+    }
+  } catch (e) { console.error('forgot failed:', e); }
+  return res.status(200).json({ ok: true });
+}

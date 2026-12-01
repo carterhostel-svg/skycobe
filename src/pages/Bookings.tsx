@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CalendarCheck } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
@@ -6,23 +6,42 @@ import { PageHeader } from '../components/layout/PageHeader';
 import { ReservationCard } from '../components/ReservationCard';
 import { ReservationModal } from '../components/ReservationModal';
 import type { HostelBooking } from '../types';
+import { isRealUser } from '../lib/auth';
+import { cancelBookingOnServer, fetchMyBookings } from '../lib/bookingsApi';
 import { GlassButton } from '../components/GlassButton';
 
-const FILTERS: Array<'All' | HostelBooking['status']> = ['All', 'Confirmed', 'Pending Review', 'Checked In'];
+const FILTERS: Array<'All' | HostelBooking['status']> = ['All', 'Confirmed', 'Pending Review', 'Checked In', 'Cancelled'];
 
 export const Bookings: React.FC = () => {
   const navigate = useNavigate();
-  const { bookings, cancelBooking, showToast } = useAppContext();
+  const { bookings: localBookings, cancelBooking, showToast, user, properties } = useAppContext();
+  const real = isRealUser(user);
+  const [remote, setRemote] = useState<HostelBooking[]>([]);
+  const [loading, setLoading] = useState(real);
+  const [loadError, setLoadError] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>('All');
 
+  const load = useCallback(async () => {
+    if (!real) { setLoading(false); return; }
+    try { setRemote(await fetchMyBookings(user.id, properties)); setLoadError(false); }
+    catch { setLoadError(true); }
+    finally { setLoading(false); }
+  }, [real, user?.id, properties]);
+  useEffect(() => { load(); }, [load]);
+
+  const bookings = real ? remote : localBookings;
   const active = bookings.find((x) => x.id === activeId) ?? null;
   const list = filter === 'All' ? bookings : bookings.filter((b) => b.status === filter);
 
-  const handleCancel = (b: HostelBooking) => {
-    cancelBooking(b.id);
-    setActiveId(null);
-    showToast(`Reservation at ${b.propertyName} cancelled`);
+  const handleCancel = async (b: HostelBooking) => {
+    try {
+      if (real) { await cancelBookingOnServer(b.id); await load(); } else { cancelBooking(b.id); }
+      setActiveId(null);
+      showToast(`Reservation at ${b.propertyName} cancelled`);
+    } catch (e: any) {
+      showToast(e?.message || 'Could not cancel. Please try again.');
+    }
   };
 
   return (
@@ -37,7 +56,14 @@ export const Bookings: React.FC = () => {
           ))}
         </div>
 
-        {list.length === 0 ? (
+        {loading ? (
+          <div className="sk-card py-10 px-6 text-center text-[14px] text-[var(--color-text-secondary)]">Loading your bookings…</div>
+        ) : loadError ? (
+          <div className="sk-card py-10 px-6 text-center flex flex-col items-center gap-3">
+            <p className="text-[14px] text-[var(--color-text-secondary)]">We couldn’t load your bookings.</p>
+            <GlassButton type="button" className="sk-btn" onClick={load}>Try again</GlassButton>
+          </div>
+        ) : list.length === 0 ? (
           <div className="sk-card py-10 px-6 text-center flex flex-col items-center gap-2">
             <CalendarCheck size={44} strokeWidth={1.5} className="text-[var(--color-accent)]" />
             <h2 className="text-[17px] font-semibold">{bookings.length === 0 ? 'No bookings yet' : 'Nothing here'}</h2>

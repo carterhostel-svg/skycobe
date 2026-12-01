@@ -314,7 +314,7 @@ const CreateReviewForm: React.FC<{
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       onSubmit={handleSubmit}
-      className="bg-[var(--color-surface)] border border-slate-200 rounded-[var(--radius-xl)] p-8 sm:p-10 mb-16 relative"
+      className="bg-[var(--color-surface)] border border-slate-200 rounded-[var(--radius-sheet)] p-8 sm:p-10 mb-16 relative"
     >
       <button 
         type="button" 

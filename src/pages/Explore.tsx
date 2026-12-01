@@ -247,7 +247,7 @@ export const Explore: React.FC = () => {
 
       {/* ── 2. DESKTOP FLOATING SIDEBAR EXPLORER (lg+) ────────────────────── */}
       {isSidebarOpen ? (
-        <aside className="hidden lg:flex flex-col absolute top-4 left-4 bottom-5 w-[356px] xl:w-[392px] z-20 rounded-[var(--radius-xl)] bg-[var(--color-surface)]/95 backdrop-blur-xl shadow-[0_18px_48px_rgba(17,19,21,0.14)] overflow-hidden">
+        <aside className="hidden lg:flex flex-col absolute top-4 left-4 bottom-5 w-[356px] xl:w-[392px] z-20 rounded-[var(--radius-sheet)] bg-[var(--color-surface)]/95 backdrop-blur-xl shadow-[0_18px_48px_rgba(17,19,21,0.14)] overflow-hidden">
           {/* Header & Controls */}
           <div className="p-4 pb-3 space-y-3 shrink-0">
             <div className="flex items-center justify-between gap-2">
@@ -288,7 +288,7 @@ export const Explore: React.FC = () => {
 
             {/* Search & Quick Filter Trigger */}
             <div className="flex items-center gap-2">
-              <div className="flex-1 flex items-center gap-2.5 px-3.5 py-2.5 rounded-full bg-[var(--color-surface-2)]">
+              <div className="flex-1 flex items-center gap-2.5 px-3.5 py-2.5 rounded-[var(--radius-control)] bg-[var(--color-surface-2)]">
                 <Search
                   size={15}
                   className="text-[var(--color-text-secondary)] shrink-0"
@@ -418,7 +418,7 @@ export const Explore: React.FC = () => {
                     setMaxBudget(9500);
                     setMaxWalkMin(15);
                   }}
-                  className="mt-3 px-4 py-2 rounded-full bg-[var(--color-button)] text-[var(--color-button-text)] text-[12px] font-semibold cursor-pointer"
+                  className="mt-3 px-4 py-2 rounded-[var(--radius-control)] bg-[var(--color-button)] text-[var(--color-button-text)] text-[12px] font-semibold cursor-pointer"
                 >
                   Reset Filters
                 </GlassButton>
@@ -511,7 +511,7 @@ export const Explore: React.FC = () => {
                               e.stopPropagation();
                               handleOpenDetails(property.id);
                             }}
-                            className={`px-2.5 py-1.5 rounded-full text-[11px] font-semibold transition cursor-pointer whitespace-nowrap ${
+                            className={`px-2.5 py-1.5 rounded-[var(--radius-control)] text-[11px] font-semibold transition cursor-pointer whitespace-nowrap ${
                               isSelected
                                 ? 'bg-[var(--color-surface)] text-[var(--color-text-primary)] hover:opacity-85'
                                 : 'bg-[var(--color-surface)] text-[var(--color-text-primary)] hover:opacity-85'
@@ -525,7 +525,7 @@ export const Explore: React.FC = () => {
                               e.stopPropagation();
                               handleOpenBooking(property);
                             }}
-                            className="px-3 py-1.5 rounded-full bg-[var(--color-button)] hover:bg-[var(--color-button-hover)] text-[var(--color-button-text)] text-[11px] font-semibold transition cursor-pointer whitespace-nowrap"
+                            className="px-3 py-1.5 rounded-[var(--radius-control)] bg-[var(--color-button)] hover:bg-[var(--color-button-hover)] text-[var(--color-button-text)] text-[11px] font-semibold transition cursor-pointer whitespace-nowrap"
                           >
                             Book
                           </GlassButton>
@@ -543,7 +543,7 @@ export const Explore: React.FC = () => {
           type="button"
           onClick={() => setIsSidebarOpen(true)}
           aria-label="Open hostel list"
-          className="hidden lg:flex items-center gap-2 absolute top-4 left-4 z-20 px-4 py-2.5 rounded-full bg-white/95 backdrop-blur-md text-[var(--color-island-bg)] text-[13px] font-semibold shadow-[var(--shadow-float-val)] hover:bg-[var(--color-surface)] transition cursor-pointer"
+          className="hidden lg:flex items-center gap-2 absolute top-4 left-4 z-20 px-4 py-2.5 rounded-[var(--radius-control)] bg-white/95 backdrop-blur-md text-[var(--color-island-bg)] text-[13px] font-semibold shadow-[var(--shadow-float-val)] hover:bg-[var(--color-surface)] transition cursor-pointer"
         >
           <PanelLeftOpen size={16} />
           <span>Hostels ({visibleHostels.length})</span>
@@ -662,7 +662,7 @@ export const Explore: React.FC = () => {
         </div>
 
         {/* Compact Zoom Stack + Recenter */}
-        <div className="flex flex-col rounded-2xl bg-white/95 backdrop-blur-md shadow-[var(--shadow-float-val)] overflow-hidden">
+        <div className="flex flex-col rounded-[var(--radius-card)] bg-white/95 backdrop-blur-md shadow-[var(--shadow-float-val)] overflow-hidden">
           <button
             type="button"
             onClick={handleZoomIn}
@@ -695,7 +695,7 @@ export const Explore: React.FC = () => {
 
       {/* ── 5. ACTIVE LANDMARK INFO PILL (IF CLICKED) ──────────────────────── */}
       {activeLandmark && (
-        <div className="hidden lg:flex items-center justify-between gap-3 absolute bottom-5 right-5 z-20 w-[330px] rounded-[var(--radius-xl)] bg-white/96 backdrop-blur-xl p-4 shadow-[var(--shadow-float-val)]">
+        <div className="hidden lg:flex items-center justify-between gap-3 absolute bottom-5 right-5 z-20 w-[330px] rounded-[var(--radius-sheet)] bg-white/96 backdrop-blur-xl p-4 shadow-[var(--shadow-float-val)]">
           <div className="min-w-0">
             <span className="text-[11px] font-semibold uppercase tracking-wide text-[var(--color-text-secondary)]">
               {activeLandmark.category}
@@ -745,14 +745,14 @@ export const Explore: React.FC = () => {
             <button
               type="button"
               onClick={() => handleOpenDetails(selectedHostel.id)}
-              className="px-3.5 py-2 rounded-full bg-[var(--color-surface-2)] hover:bg-[var(--color-surface-hover)] text-[var(--color-text-primary)] text-[12px] font-semibold transition cursor-pointer"
+              className="px-3.5 py-2 rounded-[var(--radius-control)] bg-[var(--color-surface-2)] hover:bg-[var(--color-surface-hover)] text-[var(--color-text-primary)] text-[12px] font-semibold transition cursor-pointer"
             >
               View
             </button>
             <GlassButton
               type="button"
               onClick={() => handleOpenBooking(selectedHostel)}
-              className="px-3.5 py-2 rounded-full bg-[var(--color-button)] hover:bg-[var(--color-button-hover)] text-[var(--color-button-text)] text-[12px] font-semibold transition cursor-pointer"
+              className="px-3.5 py-2 rounded-[var(--radius-control)] bg-[var(--color-button)] hover:bg-[var(--color-button-hover)] text-[var(--color-button-text)] text-[12px] font-semibold transition cursor-pointer"
             >
               Book
             </GlassButton>
@@ -763,7 +763,7 @@ export const Explore: React.FC = () => {
       {/* ── 7. MOBILE BOTTOM PEEK CARD (SITS CLEANLY ABOVE NAV DOCK) ────────── */}
       {activeLandmark ? (
         <div className="lg:hidden absolute bottom-[88px] left-3 right-3 z-20">
-          <div className="rounded-[var(--radius-xl)] bg-white/96 backdrop-blur-xl p-4 shadow-[0_14px_36px_rgba(17,19,21,0.2)] flex items-center justify-between gap-3">
+          <div className="rounded-[var(--radius-sheet)] bg-white/96 backdrop-blur-xl p-4 shadow-[0_14px_36px_rgba(17,19,21,0.2)] flex items-center justify-between gap-3">
             <div className="min-w-0">
               <span className="text-[11px] font-semibold uppercase tracking-wide text-[var(--color-text-secondary)]">
                 {activeLandmark.category}
@@ -826,7 +826,7 @@ export const Explore: React.FC = () => {
               <GlassButton
                 type="button"
                 onClick={() => handleOpenBooking(selectedHostel)}
-                className="px-4 py-2.5 rounded-full bg-[var(--color-button)] hover:bg-[var(--color-button-hover)] text-[var(--color-button-text)] text-[12px] font-semibold transition cursor-pointer whitespace-nowrap"
+                className="px-4 py-2.5 rounded-[var(--radius-control)] bg-[var(--color-button)] hover:bg-[var(--color-button-hover)] text-[var(--color-button-text)] text-[12px] font-semibold transition cursor-pointer whitespace-nowrap"
               >
                 Book
               </GlassButton>
@@ -926,7 +926,7 @@ export const Explore: React.FC = () => {
                             setIsMobileListOpen(false);
                             handleOpenBooking(property);
                           }}
-                          className="px-3.5 py-1.5 rounded-full bg-[var(--color-button)] text-[var(--color-button-text)] text-[12px] font-semibold cursor-pointer"
+                          className="px-3.5 py-1.5 rounded-[var(--radius-control)] bg-[var(--color-button)] text-[var(--color-button-text)] text-[12px] font-semibold cursor-pointer"
                         >
                           Book
                         </GlassButton>

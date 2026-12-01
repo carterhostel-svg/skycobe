@@ -85,10 +85,12 @@
   --shadow-float-val:       0 12px 32px rgba(20, 24, 26, 0.12);
 
   /* ── Shape ─────────────────────────────────────────────────────────────── */
-  --radius-sm:              8px;   /* tags, tiny thumbnails                         */
-  --radius-input:           12px;  /* inputs, small tiles                           */
-  --radius-card:            40px;  /* every card, sheet, modal — the app tray radius */
-  --radius-xl:              40px;  /* same value, kept as an alias for sheets/modals */
+  --radius-sm:              8px;   /* tags, small badges                            */
+  --radius-input:           14px;  /* inputs, text areas                            */
+  --radius-control:         14px;  /* buttons, chips, search bars, segmented controls */
+  --radius-tile:            18px;  /* thumbnails, icon tiles, panels inside a card   */
+  --radius-card:            40px;  /* every card — the app tray radius               */
+  --radius-sheet:           40px;  /* bottom sheets and modals                       */
   --radius-pill:            999px;
 
   /* ── Spacing scale (4px base): 4 8 12 16 24 32 48 ─────────────────────── */

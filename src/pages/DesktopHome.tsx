@@ -194,7 +194,7 @@ export const DesktopHome: React.FC = () => {
           <div className="px-[var(--page-gutter)] relative z-10 mb-4 mt-6 max-w-4xl mx-auto w-full">
             <button 
               onClick={() => navigate("/explore")}
-              className="w-full bg-card-bg rounded-2xl p-4 flex items-center gap-3 shadow-sm border border-border-subtle transition-all hover:shadow-md hover:border-[var(--color-accent-muted)] text-left group"
+              className="w-full bg-card-bg rounded-[var(--radius-card)] p-4 flex items-center gap-3 shadow-sm border border-border-subtle transition-all hover:shadow-md hover:border-[var(--color-accent-muted)] text-left group"
             >
               <MapPin size={22} className="text-[var(--color-accent)] group-hover:scale-110 transition-transform" />
               <span className="text-base font-semibold text-text-muted flex-1 group-hover:text-text-primary transition-colors">Where do you want to live?</span>
@@ -207,7 +207,7 @@ export const DesktopHome: React.FC = () => {
               <button
                 key={f.id}
                 onClick={() => setActiveFilter(f.id)}
-                className={`flex flex-row items-center gap-1.5 shrink-0 px-4 py-2.5 rounded-full text-[14px] font-medium transition-all border ${
+                className={`flex flex-row items-center gap-1.5 shrink-0 px-4 py-2.5 rounded-[var(--radius-control)] text-[14px] font-medium transition-all border ${
                   activeFilter === f.id 
                     ? 'bg-[var(--color-button)] text-white border-transparent shadow-[var(--shadow-button)]' 
                     : 'bg-card-bg text-text-secondary border-border-subtle hover:bg-[var(--color-surface-hover)] hover:text-text-primary'
@@ -290,7 +290,7 @@ export const DesktopHome: React.FC = () => {
                 }}
               >
                 {featuredProperties.map((feat, i) => (
-                  <div key={i} className="w-[85vw] sm:w-[400px] lg:w-[420px] shrink-0 snap-center flex flex-col bg-card-bg border border-border-subtle rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+                  <div key={i} className="w-[85vw] sm:w-[400px] lg:w-[420px] shrink-0 snap-center flex flex-col bg-card-bg border border-border-subtle rounded-[var(--radius-card)] overflow-hidden shadow-sm hover:shadow-md transition-shadow">
                     <img src={feat.img} alt={feat.name} className="w-full h-48 sm:h-52 object-cover" />
                     <div className="p-5 flex flex-col flex-1">
                       <span className={`inline-flex items-center self-start text-xs font-bold px-2.5 py-1 rounded-md mb-3 uppercase tracking-wider ${
