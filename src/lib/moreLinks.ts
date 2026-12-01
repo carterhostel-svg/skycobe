@@ -43,7 +43,7 @@ export const MORE_LINK_GROUPS: MoreLinkGroup[] = [
     items: [
       { icon: HelpCircle, label: 'Help center', to: '/help' },
       { icon: LifeBuoy, label: 'Contact support', to: '/support' },
-      { icon: Info, label: 'About Skycobe', to: '/about' },
+      { icon: Info, label: 'About Castige', to: '/about' },
       { icon: FileText, label: 'Terms of service', to: '/terms' },
       { icon: Lock, label: 'Privacy policy', to: '/privacy' },
     ],

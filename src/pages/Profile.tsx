@@ -324,7 +324,7 @@ export const Profile: React.FC = () => {
 
         <p className="text-center text-[14px] text-[var(--color-text-secondary)] leading-relaxed pt-2">
           Made in <span aria-label="Ghana">🇬🇭</span> with <span aria-label="love">❤️</span><br />
-          SKYCOBE · Student housing
+          CASTIGE · Student housing
         </p>
       </div>
 

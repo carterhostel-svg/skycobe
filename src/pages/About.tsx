@@ -14,8 +14,8 @@ export const About: React.FC = () => {
   const navigate = useNavigate();
   return (
     <StaticPage
-      title="About Skycobe"
-      intro="Skycobe helps students in Accra find, compare and reserve hostel rooms with confidence."
+      title="About Castige"
+      intro="Castige helps students in Accra find, compare and reserve hostel rooms with confidence."
     >
       <div className="grid gap-3 sm:grid-cols-3">
         {PILLARS.map(({ icon: Icon, title, text }) => (

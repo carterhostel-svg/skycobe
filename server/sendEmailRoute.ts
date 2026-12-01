@@ -8,6 +8,6 @@ export async function sendEmailRoute(req: any, res: any) {
   if (!user?.email) return res.status(401).json({ error: 'Sign in required' });
   const { template, name } = (typeof req.body === 'string' ? JSON.parse(req.body) : req.body) || {};
   if (template !== 'welcome') return res.status(400).json({ error: 'Unknown template' });
-  const r = await sendEmail(user.email, 'Welcome to SKYCOBE!', layout('Welcome to SKYCOBE!', welcomeBody(name || ''), { label: 'Explore rooms', path: '/explore' }));
+  const r = await sendEmail(user.email, 'Welcome to CASTIGE!', layout('Welcome to CASTIGE!', welcomeBody(name || ''), { label: 'Explore rooms', path: '/explore' }));
   return res.status(r.ok ? 200 : 500).json(r.ok ? { success: true } : { error: r.error });
 }

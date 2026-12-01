@@ -1,4 +1,4 @@
-// Liquid Vapor Glass (JavaScript / Three.js WebGL implementation for SKYCOBE)
+// Liquid Vapor Glass (JavaScript / Three.js WebGL implementation for CASTIGE)
 //
 // Derived verbatim from Blur my Shell / Liquid Vapor Glass (GPL-3.0):
 //   - Pass 1 (VAPOR_GLSL): Simplex FBM "wave" + ridged "vapor" + 4-wave "water" Jacobian caustics

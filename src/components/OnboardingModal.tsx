@@ -134,7 +134,7 @@ export function OnboardingModal() {
       toast.success(
         isHost
           ? 'Welcome, Manager! Navigating to your property management dashboard.'
-          : 'Welcome to SKYCOBE! Enjoy exploring your student accommodations.'
+          : 'Welcome to CASTIGE! Enjoy exploring your student accommodations.'
       );
 
       const targetPath = isHost ? '/manager/dashboard' : '/student/dashboard';
@@ -185,7 +185,7 @@ export function OnboardingModal() {
             <span>Account Personalization</span>
           </div>
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--color-heading)]">
-            How will you use SKYCOBE?
+            How will you use CASTIGE?
           </h2>
           <p className="text-[0.88rem] text-[var(--color-text-secondary)] mt-1.5 max-w-sm mx-auto">
             Choose whether you are looking for hostels as a student or managing properties as a hostel owner.

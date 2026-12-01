@@ -16,9 +16,9 @@ export const HostShell: React.FC = () => {
       {/* Desktop sidebar */}
       <aside className="hidden lg:flex flex-col sticky top-0 h-dvh p-5 gap-6 bg-[var(--color-surface)]">
         <div className="flex items-center gap-3 px-2 pt-1">
-          <span className="w-10 h-10 rounded-full bg-[var(--color-button)] text-[var(--color-button-text)] flex items-center justify-center font-bold">S</span>
+          <span className="w-10 h-10 rounded-full bg-[var(--color-button)] text-[var(--color-button-text)] flex items-center justify-center font-bold">C</span>
           <div className="leading-tight">
-            <span className="block text-[17px] font-bold">Skycobe</span>
+            <span className="block text-[17px] font-bold">Castige</span>
             <span className="block text-[12px] text-[var(--color-text-secondary)]">Host portal</span>
           </div>
         </div>

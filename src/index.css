@@ -92,7 +92,7 @@ body {
 
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   SKYCOBE UI PRIMITIVES — shared by every screen
+   CASTIGE UI PRIMITIVES — shared by every screen
    (white card + hairline border · 48px inputs · pill primary button)
    ═══════════════════════════════════════════════════════════════════════════ */
 ::selection { background: var(--color-accent); color: var(--color-on-accent); }

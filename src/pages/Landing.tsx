@@ -10,7 +10,7 @@ const SLIDES = [
   },
   {
     id: 2,
-    title: "Get insights, tours, and bookings. All in the new SKYCOBE app.",
+    title: "Get insights, tours, and bookings. All in the new CASTIGE app.",
     videoSrc: "https://wqsaewmgjhlikynheqmo.supabase.co/storage/v1/object/public/hostel-media/gemini_generated_video_befef30a.mp4",
   }
 ];
@@ -80,7 +80,7 @@ export function Landing() {
           <div className="w-6 h-6 rounded bg-gradient-to-br from-[#c0843c] to-[#1e2936] flex items-center justify-center font-bold text-xs" style={{ fontFamily: 'Georgia, serif' }}>
             S
           </div>
-          <span className="text-[13px] font-medium text-white/80">Welcome to SKYCOBE</span>
+          <span className="text-[13px] font-medium text-white/80">Welcome to CASTIGE</span>
         </div>
         
         {/* Skip button if needed, but we can put Log In here */}

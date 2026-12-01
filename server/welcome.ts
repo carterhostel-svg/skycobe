@@ -2,7 +2,7 @@ import { admin, adminConfigured, getUser } from './supabaseAdmin.js';
 import { notifyUser } from './notify.js';
 import { layout, welcomeBody } from './email.js';
 
-const TITLE = 'Welcome to SKYCOBE!';
+const TITLE = 'Welcome to CASTIGE!';
 
 /** POST /api/welcome — idempotent: sends the welcome email + in-app notification once per user. */
 export async function welcome(req: any, res: any) {

@@ -5,7 +5,7 @@ export const BUILD_ID = 'auth-brevo-v2';
 const mask = (e: string) => e.replace(/^(.{2}).*(@.*)$/, '$1***$2');
 const parseFrom = (from: string) => {
   const m = from.match(/^\s*"?([^"<]*?)"?\s*<([^>]+)>\s*$/);
-  return m ? { name: m[1].trim() || 'SKYCOBE', email: m[2].trim() } : { name: 'SKYCOBE', email: from.trim() };
+  return m ? { name: m[1].trim() || 'CASTIGE', email: m[2].trim() } : { name: 'CASTIGE', email: from.trim() };
 };
 
 /**
@@ -62,7 +62,7 @@ export async function health(req: any, res: any) {
       const r = await fetch('https://api.brevo.com/v3/smtp/email', {
         method: 'POST',
         headers: { 'api-key': e.BREVO_API_KEY, 'Content-Type': 'application/json', accept: 'application/json' },
-        body: JSON.stringify({ sender: from, to: [{ email: from.email }], subject: 'SKYCOBE test email', htmlContent: '<p>If you can read this, Brevo sending works. 🎉</p>' }),
+        body: JSON.stringify({ sender: from, to: [{ email: from.email }], subject: 'CASTIGE test email', htmlContent: '<p>If you can read this, Brevo sending works. 🎉</p>' }),
       });
       const body = await r.text();
       add('Test email send', r.ok, `HTTP ${r.status} to ${mask(from.email)} — Brevo said: ${body.slice(0, 300)}`);
@@ -91,5 +91,5 @@ export async function health(req: any, res: any) {
 
   const failed = checks.filter((c) => c.ok === false).length;
   res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-  res.status(200).send(`SKYCOBE HEALTH CHECK — ${new Date().toISOString()}\nResult: ${failed ? failed + ' problem(s)' : 'no problems found'}\n\n${log.join('\n')}\n`);
+  res.status(200).send(`CASTIGE HEALTH CHECK — ${new Date().toISOString()}\nResult: ${failed ? failed + ' problem(s)' : 'no problems found'}\n\n${log.join('\n')}\n`);
 }

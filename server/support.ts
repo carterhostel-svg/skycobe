@@ -79,7 +79,7 @@ export async function support(req: any, res: any) {
     `We got your message · ${ref}`,
     layout(
       'We got your message',
-      `<p>Hi ${esc(name)},</p><p>Thanks for contacting SKYCOBE. Your request <strong>${esc(ref)}</strong> is with our team and we will reply to this email address.</p>
+      `<p>Hi ${esc(name)},</p><p>Thanks for contacting CASTIGE. Your request <strong>${esc(ref)}</strong> is with our team and we will reply to this email address.</p>
        <p style="white-space:pre-wrap;background:#f4f6fa;border-radius:10px;padding:14px;margin:14px 0">${esc(message)}</p>`,
     ),
   );

@@ -49,7 +49,7 @@ function SkyCobeLogo({ subtitle }: { subtitle: string }) {
         <span className="text-[34px] font-bold leading-none tracking-tighter">S</span>
       </div>
       <h1 className="text-[24px] font-bold tracking-[-0.015em] text-[var(--color-text-primary)]">
-        Welcome to SKYCOBE
+        Welcome to CASTIGE
       </h1>
       <p className="text-[15px] text-[var(--color-text-secondary)] mt-1.5">{subtitle}</p>
     </div>

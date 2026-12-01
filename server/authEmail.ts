@@ -6,9 +6,9 @@ const body = (req: any) => (typeof req.body === 'string' ? JSON.parse(req.body |
 const validEmail = (e: any) => typeof e === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim());
 
 async function sendVerification(email: string, link: string, name: string) {
-  return sendEmail(email, 'Confirm your SKYCOBE account', layout('Confirm your email',
+  return sendEmail(email, 'Confirm your CASTIGE account', layout('Confirm your email',
     `<p>Hi <strong>${esc(name || 'there')}</strong>,</p>
-     <p>Thanks for signing up to SKYCOBE. Tap the button below to confirm your email and activate your account.</p>
+     <p>Thanks for signing up to CASTIGE. Tap the button below to confirm your email and activate your account.</p>
      <p style="font-size:13px;color:#6b7686">If you didn't create this account, you can ignore this email.</p>`,
     { label: 'Confirm my email', path: link }));
 }
@@ -70,8 +70,8 @@ export async function authForgot(req: any, res: any) {
     const { data } = await admin.auth.admin.generateLink({ type: 'recovery', email: email.trim(), options: { redirectTo: `${SITE}/reset-password` } });
     const link = data?.properties?.action_link;
     if (link) {
-      await sendEmail(email.trim(), 'Reset your SKYCOBE password', layout('Reset your password',
-        `<p>We got a request to reset your SKYCOBE password. Tap the button below to choose a new one.</p>
+      await sendEmail(email.trim(), 'Reset your CASTIGE password', layout('Reset your password',
+        `<p>We got a request to reset your CASTIGE password. Tap the button below to choose a new one.</p>
          <p style="font-size:13px;color:#6b7686">If you didn't ask for this, you can ignore this email — your password won't change.</p>`,
         { label: 'Choose a new password', path: link }));
     }

@@ -46,7 +46,7 @@ export const MobileHome: React.FC = () => {
       <main className="cards-scroll-area">
         {/* Brand top center */}
         <div className="top-brand">
-          <i className="fa-solid fa-circle"></i> Skycobe
+          <i className="fa-solid fa-circle"></i> Castige
         </div>
 
         {/* Header */}

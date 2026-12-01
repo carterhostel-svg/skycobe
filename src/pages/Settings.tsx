@@ -185,14 +185,14 @@ const SecuritySection: React.FC = () => {
         <div className="sk-card p-4 flex gap-3 items-start bg-[var(--color-surface-2)]">
           <ShieldCheck size={20} className="text-[var(--color-accent)] shrink-0 mt-0.5" />
           <p className="text-[14px] leading-relaxed text-[var(--color-text-secondary)]">
-            You sign in with {provider === 'google' ? 'Google' : provider}, so there is no Skycobe password to change. Manage your password with that account.
+            You sign in with {provider === 'google' ? 'Google' : provider}, so there is no Castige password to change. Manage your password with that account.
           </p>
         </div>
       )}
 
       <div className="flex flex-col gap-3 border-t border-[var(--color-border)] pt-6">
         <div className="flex items-center gap-2"><LogOut size={18} className="text-[var(--color-accent)]" /><h3 className="text-[16px] font-semibold">Signed-in devices</h3></div>
-        <p className="text-[14px] leading-relaxed text-[var(--color-text-secondary)]">Lost a phone or used a shared computer? Sign out of Skycobe on every device, including this one.</p>
+        <p className="text-[14px] leading-relaxed text-[var(--color-text-secondary)]">Lost a phone or used a shared computer? Sign out of Castige on every device, including this one.</p>
         <div><GlassButton type="button" className="sk-btn sk-btn-danger-soft" onClick={signOutEverywhere}>Sign out of all devices</GlassButton></div>
       </div>
     </div>
@@ -274,7 +274,7 @@ const PaymentsSection: React.FC = () => {
       <div className="sk-card p-4 flex gap-3 items-start bg-[var(--color-surface-2)]">
         <CreditCard size={20} className="text-[var(--color-accent)] shrink-0 mt-0.5" />
         <p className="text-[14px] leading-relaxed text-[var(--color-text-secondary)]">
-          Payments are handled securely by Paystack with Mobile Money or card. Skycobe never sees or stores your card or MoMo details, so there is nothing to save here.
+          Payments are handled securely by Paystack with Mobile Money or card. Castige never sees or stores your card or MoMo details, so there is nothing to save here.
         </p>
       </div>
 

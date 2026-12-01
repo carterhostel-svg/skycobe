@@ -10,18 +10,18 @@ export function layout(title: string, bodyHtml: string, cta?: { label: string; p
     : '';
   return `<!doctype html><html><body style="margin:0;background:#f4f6fa">
   <div style="font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:560px;margin:0 auto;padding:24px">
-    <div style="padding:0 4px 16px;font-size:22px;font-weight:800;letter-spacing:1px;color:#0b1f3a">SKYCOBE</div>
+    <div style="padding:0 4px 16px;font-size:22px;font-weight:800;letter-spacing:1px;color:#0b1f3a">CASTIGE</div>
     <div style="background:#ffffff;border-radius:16px;padding:28px;color:#1b2430;line-height:1.55;font-size:15px">
       <h2 style="margin:0 0 14px;font-size:22px;color:#0b1f3a">${esc(title)}</h2>
       ${bodyHtml}${button}
     </div>
-    <p style="font-size:12px;color:#8a94a6;text-align:center;margin:18px 8px 0">SKYCOBE · Student housing in Ghana<br/>You're receiving this because of activity on your SKYCOBE account.</p>
+    <p style="font-size:12px;color:#8a94a6;text-align:center;margin:18px 8px 0">CASTIGE · Student housing in Ghana<br/>You're receiving this because of activity on your CASTIGE account.</p>
   </div></body></html>`;
 }
 
 export function welcomeBody(name: string) {
   return `<p>Hi <strong>${esc(name || 'there')}</strong>,</p>
-  <p>Welcome to SKYCOBE — we're glad to have you! Here's what you can do:</p>
+  <p>Welcome to CASTIGE — we're glad to have you! Here's what you can do:</p>
   <ul style="padding-left:18px;margin:12px 0">
     <li>Browse verified student hostels near your campus</li>
     <li>Take 360° virtual tours before you visit</li>
@@ -48,7 +48,7 @@ export function receiptBody(r: { name?: string; amount: string; property?: strin
 
 function parseFrom(from: string) {
   const m = from.match(/^\s*"?([^"<]*?)"?\s*<([^>]+)>\s*$/);
-  return m ? { name: m[1].trim() || 'SKYCOBE', email: m[2].trim() } : { name: 'SKYCOBE', email: from.trim() };
+  return m ? { name: m[1].trim() || 'CASTIGE', email: m[2].trim() } : { name: 'CASTIGE', email: from.trim() };
 }
 
 async function sendViaBrevo(to: string, subject: string, html: string) {

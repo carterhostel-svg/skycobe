@@ -15,7 +15,7 @@ export const FAQS: Faq[] = [
   { category: 'Booking', q: 'Can I cancel a reservation?', a: 'Open My bookings and choose the reservation. Refund terms depend on the property, so check them before you pay. If you have already paid, contact support with your booking reference.' },
   { category: 'Booking', q: 'How do I see hostels near my campus?', a: 'Use the Explore map. Pick your campus, and the walking rings show 500 m and 1 km from campus.' },
   { category: 'Payments', q: 'What is included in the price I pay?', a: 'You pay the room price for the semester plus a GH₵350 utility deposit and a GH₵150 maintenance fee. The full total is shown before you confirm.' },
-  { category: 'Payments', q: 'How do I pay?', a: 'Payments run through Paystack with Mobile Money or card. Skycobe never sees or stores your card or MoMo details.' },
+  { category: 'Payments', q: 'How do I pay?', a: 'Payments run through Paystack with Mobile Money or card. Castige never sees or stores your card or MoMo details.' },
   { category: 'Payments', q: 'What if my payment fails or I was charged but see no booking?', a: 'A reservation is only confirmed once Paystack confirms the payment. If money left your account but the booking is missing, wait a few minutes, then open Settings, Payments to find your payment reference and send it to us through the form on the Support page.' },
   { category: 'Payments', q: 'Will I get a receipt?', a: 'Yes. After every payment you get an email receipt and a notification in the app. You can also see all your payments under Settings, Payments.' },
   { category: 'Account', q: 'How do I change my name or phone number?', a: 'Open Settings, then Account. For your photo and campus details, use Edit profile.' },

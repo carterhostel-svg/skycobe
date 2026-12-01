@@ -1,6 +1,6 @@
 {
-  "name": "SKYCOBE",
-  "description": "Find your perfect student property with SKYCOBE",
+  "name": "CASTIGE",
+  "description": "Find your perfect student property with CASTIGE",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"

@@ -175,7 +175,7 @@ export function AuthForm({ type }: AuthFormProps) {
         </h2>
         <p className="text-[var(--color-text-secondary)] text-[14px] mt-1">
           {isLogin 
-            ? 'Sign in to continue to SkyCobe.' 
+            ? 'Sign in to continue to Castige.' 
             : `Signing up as a ${role === 'manager' ? 'Manager' : 'Student'}.`}
         </p>
       </div>

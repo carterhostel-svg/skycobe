@@ -5,7 +5,7 @@ export const Privacy: React.FC = () => (
   <StaticPage
     title="Privacy Policy"
     updated="November 2026"
-    intro="This policy describes what information Skycobe collects, why we collect it and the choices you have."
+    intro="This policy describes what information Castige collects, why we collect it and the choices you have."
   >
     <StaticSection title="Information we collect">
       <p>Account details you give us (name, email, phone, student ID), your bookings and saved hostels, and basic usage data that helps us improve the app. If you allow location access, we use it only to show hostels near you.</p>
