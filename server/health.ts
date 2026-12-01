@@ -55,8 +55,13 @@ export async function health(req: any, res: any) {
     } catch (err: any) { add('Brevo reachable', false, err?.message || 'network error'); }
   }
 
+  if (senderEmail.includes('@')) {
+    const free = /@(gmail|googlemail|yahoo|ymail|outlook|hotmail|live|msn|icloud|me|aol|proton|protonmail)\./i.test(senderEmail);
+    add('EMAIL_FROM on your own domain', !free, free ? `${mask(senderEmail)} is a free-mail address. Brevo cannot authenticate it, so mail is flagged. Use noreply@yourdomain (Brevo mail is skipped until you do; auth emails use the Supabase fallback)` : 'ok');
+  }
+
   // Real test email (only ever to your own sender address)
-  if (req.query?.test && e.BREVO_API_KEY && senderEmail.includes('@')) {
+  if (req.query?.test && e.BREVO_API_KEY && senderEmail.includes('@') && !/@(gmail|googlemail|yahoo|ymail|outlook|hotmail|live|msn|icloud|me|aol|proton|protonmail)\./i.test(senderEmail)) {
     try {
       const from = parseFrom(e.EMAIL_FROM!);
       const r = await fetch('https://api.brevo.com/v3/smtp/email', {

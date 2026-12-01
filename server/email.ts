@@ -51,9 +51,16 @@ function parseFrom(from: string) {
   return m ? { name: m[1].trim() || 'CASTIGE', email: m[2].trim() } : { name: 'CASTIGE', email: from.trim() };
 }
 
+/** Free-mail addresses can't be authenticated by Brevo (SPF/DKIM/DMARC belong to Google, Yahoo, …), so mail "from" them is rejected or flagged. */
+export const FREE_MAIL_SENDER = /@(gmail|googlemail|yahoo|ymail|outlook|hotmail|live|msn|icloud|me|aol|proton|protonmail)\./i;
+
 async function sendViaBrevo(to: string, subject: string, html: string) {
   const sender = parseFrom((process.env.EMAIL_FROM || '').trim());
   if (!sender.email.includes('@')) return { ok: false as const, error: 'EMAIL_FROM must be your verified Brevo sender' };
+  if (FREE_MAIL_SENDER.test(sender.email)) {
+    console.warn('EMAIL_FROM is a free-mail address (' + sender.email + '); not sending via Brevo. Use an address on your own domain.');
+    return { ok: false as const, error: 'EMAIL_FROM is a free-mail address. Use an address on your own domain.' };
+  }
   const res = await fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
     headers: { 'api-key': process.env.BREVO_API_KEY!.trim(), 'Content-Type': 'application/json', accept: 'application/json' },
