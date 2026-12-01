@@ -20,6 +20,7 @@ import { HostelCard } from '../components/HostelCard';
 import { BookingModal } from '../components/BookingModal';
 
 import { GlassButton } from '../components/GlassButton';
+import { FilterSheet, DEFAULT_FILTERS, countActiveFilters, type FilterState } from '../components/FilterSheet';
 const CATEGORIES = [
   { id: 'all', label: 'All Hostels' },
   { id: 'legon', label: 'Legon' },
@@ -41,15 +42,10 @@ export const Home: React.FC = () => {
 
   // Search & Filter State
   const [searchQuery, setSearchQuery] = useState('');
-  const [activeCategory, setActiveCategory] = useState('all');
-  const [showFilterDrawer, setShowFilterDrawer] = useState(false);
-  
-  // Advanced filters
-  const [maxBudget, setMaxBudget] = useState<number>(9000);
-  const [maxWalkingMin, setMaxWalkingMin] = useState<number>(15);
-  const [requireGenerator, setRequireGenerator] = useState(false);
-  const [requireAc, setRequireAc] = useState(false);
-  const [sortBy, setSortBy] = useState<'recommended' | 'price-asc' | 'price-desc' | 'walk-time'>('recommended');
+  const [showFilters, setShowFilters] = useState(false);
+  const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
+  const { category: activeCategory, maxBudget, maxWalkingMin, requireGenerator, requireAc, sortBy } = filters;
+  const activeFilterCount = countActiveFilters(filters);
 
   // Booking Modal State
   const [modalProperty, setModalProperty] = useState<ExtendedProperty | null>(null);
@@ -75,11 +71,13 @@ export const Home: React.FC = () => {
 
     // Search Query
     if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      list = list.filter(
-        (p) =>
-          p.name.toLowerCase().includes(q) ||
-          p.loc.toLowerCase().includes(q)
+      const q = searchQuery.toLowerCase().trim();
+      const priceCap = Number(q.replace(/[^0-9]/g, ''));
+      const looksLikePrice = priceCap >= 100 && /^[\s\d,.gh₵cedis]+$/i.test(q);
+      list = list.filter((p) =>
+        looksLikePrice
+          ? p.priceNum <= priceCap
+          : p.name.toLowerCase().includes(q) || p.loc.toLowerCase().includes(q)
       );
     }
 
@@ -136,13 +134,6 @@ export const Home: React.FC = () => {
     showToast(`Switched to ${nextLabel}`);
   };
 
-  const resetAdvanced = () => {
-    setMaxBudget(9000);
-    setMaxWalkingMin(15);
-    setRequireGenerator(false);
-    setRequireAc(false);
-  };
-
   return (
     <div className="w-full min-h-screen bg-[var(--color-bg)] text-[var(--color-text-primary)]">
       <div className="max-w-5xl mx-auto px-[var(--page-gutter)] pt-5 pb-32 flex flex-col gap-5">
@@ -195,133 +186,35 @@ export const Home: React.FC = () => {
         </header>
 
         {/* ── Search + filter ───────────────────────────────────────────── */}
-        <div className="flex items-center gap-3">
-          <div className="relative flex-1">
-            <Search size={19} className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--color-text-secondary)] pointer-events-none" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search hostel or area"
-              aria-label="Search hostels"
-              className="sk-input sk-input-canvas pl-11 pr-11"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                aria-label="Clear search"
-                className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-2)] cursor-pointer"
-              >
-                <X size={16} />
-              </button>
-            )}
-          </div>
-
+        <div className="flex items-center gap-2 h-[52px] pl-4 pr-1.5 rounded-full bg-[var(--color-surface)] border border-[rgba(17,19,21,0.08)] shadow-[0_1px_2px_rgba(17,19,21,0.05)] focus-within:ring-2 focus-within:ring-[var(--color-accent)]">
+          <Search size={20} className="shrink-0 text-[var(--color-text-secondary)]" aria-hidden="true" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search hostels, areas, or prices…"
+            aria-label="Search hostels, areas, or prices"
+            className="flex-1 min-w-0 h-full bg-transparent outline-none text-[16px] text-[var(--color-text-primary)] placeholder:text-[var(--color-text-disabled)]"
+          />
+          {searchQuery && (
+            <button type="button" onClick={() => setSearchQuery('')} aria-label="Clear search"
+              className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-2)] cursor-pointer shrink-0">
+              <X size={16} />
+            </button>
+          )}
           <GlassButton
-            variant={showFilterDrawer ? 'primary' : 'white'}
+            variant="primary"
             type="button"
-            onClick={() => setShowFilterDrawer(!showFilterDrawer)}
-            aria-label="Filter Options"
-            aria-expanded={showFilterDrawer}
-            className={`w-12 h-12 rounded-full flex items-center justify-center shrink-0 cursor-pointer ${showFilterDrawer ? 'text-[var(--color-button-text)]' : 'text-[var(--color-text-primary)]'}`}
+            onClick={() => setShowFilters(true)}
+            aria-label={activeFilterCount ? `Filters, ${activeFilterCount} active` : 'Filters'}
+            aria-haspopup="dialog"
+            className="relative w-10 h-10 rounded-full flex items-center justify-center shrink-0 cursor-pointer bg-[var(--color-button)] text-[var(--color-button-text)]"
           >
-            <SlidersHorizontal size={19} />
+            <SlidersHorizontal size={18} />
+            {activeFilterCount > 0 && (
+              <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--color-accent)] text-[var(--color-on-accent)] text-[11px] font-bold flex items-center justify-center tabular-nums">{activeFilterCount}</span>
+            )}
           </GlassButton>
-        </div>
-
-        {/* ── Advanced filters ──────────────────────────────────────────── */}
-        {showFilterDrawer && (
-          <section className="sk-card p-5 animate-fadeIn flex flex-col gap-5" aria-label="Refine search">
-            <div className="flex items-center justify-between">
-              <h2 className="sk-section-title">Refine search</h2>
-              <button
-                type="button"
-                onClick={resetAdvanced}
-                className="text-[15px] font-semibold text-[var(--color-accent-ink)] hover:underline cursor-pointer"
-              >
-                Reset all
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-              <div className="flex flex-col gap-2">
-                <div className="flex justify-between items-baseline">
-                  <label htmlFor="max-budget" className="text-[15px] font-semibold">Max budget</label>
-                  <span className="text-[15px] text-[var(--color-accent-ink)] font-bold tabular-nums">GH₵ {maxBudget.toLocaleString()}</span>
-                </div>
-                <input
-                  id="max-budget"
-                  type="range"
-                  min="2000"
-                  max="12000"
-                  step="500"
-                  value={maxBudget}
-                  onChange={(e) => setMaxBudget(Number(e.target.value))}
-                  className="sk-range"
-                  style={{ '--fill': `${((maxBudget - 2000) / (12000 - 2000)) * 100}%` } as React.CSSProperties}
-                />
-              </div>
-
-              <div className="flex flex-col gap-2">
-                <div className="flex justify-between items-baseline">
-                  <label htmlFor="max-walk" className="text-[15px] font-semibold">Max walk</label>
-                  <span className="text-[15px] text-[var(--color-accent-ink)] font-bold tabular-nums">{maxWalkingMin} mins</span>
-                </div>
-                <input
-                  id="max-walk"
-                  type="range"
-                  min="3"
-                  max="20"
-                  step="1"
-                  value={maxWalkingMin}
-                  onChange={(e) => setMaxWalkingMin(Number(e.target.value))}
-                  className="sk-range"
-                  style={{ '--fill': `${((maxWalkingMin - 3) / (20 - 3)) * 100}%` } as React.CSSProperties}
-                />
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2.5">
-              <button
-                type="button"
-                aria-pressed={requireGenerator}
-                onClick={() => setRequireGenerator(!requireGenerator)}
-                className="sk-chip"
-              >
-                <Zap size={15} />
-                Standby generator
-              </button>
-              <button
-                type="button"
-                aria-pressed={requireAc}
-                onClick={() => setRequireAc(!requireAc)}
-                className="sk-chip"
-              >
-                <Snowflake size={15} />
-                Air conditioned
-              </button>
-            </div>
-          </section>
-        )}
-
-        {/* ── Campus chips ──────────────────────────────────────────────── */}
-        <div className="overflow-x-auto scrollbar-hide -mx-5 px-5 sm:mx-0 sm:px-0" role="tablist" aria-label="Campus">
-          <div className="flex items-center gap-2.5 pb-0.5">
-            {CATEGORIES.map((cat) => (
-              <button
-                key={cat.id}
-                type="button"
-                role="tab"
-                aria-selected={activeCategory === cat.id}
-                data-active={activeCategory === cat.id}
-                onClick={() => setActiveCategory(cat.id)}
-                className="sk-chip"
-              >
-                {cat.label}
-              </button>
-            ))}
-          </div>
         </div>
 
         {/* ── Section header ────────────────────────────────────────────── */}
@@ -336,7 +229,7 @@ export const Home: React.FC = () => {
           <button
             type="button"
             onClick={() => {
-              setActiveCategory('all');
+              setFilters((f) => ({ ...f, category: 'all' }));
               setSearchQuery('');
             }}
             className="text-[15px] font-semibold text-[var(--color-accent-ink)] hover:underline cursor-pointer"
@@ -357,9 +250,7 @@ export const Home: React.FC = () => {
               type="button"
               onClick={() => {
                 setSearchQuery('');
-                setActiveCategory('all');
-                setMaxBudget(9000);
-                setMaxWalkingMin(15);
+                setFilters(DEFAULT_FILTERS);
               }}
               className="sk-btn mt-5"
             >
@@ -383,6 +274,15 @@ export const Home: React.FC = () => {
         )}
 
       </div>
+
+      <FilterSheet
+        open={showFilters}
+        onClose={() => setShowFilters(false)}
+        filters={filters}
+        onChange={setFilters}
+        categories={CATEGORIES}
+        resultCount={filteredProperties.length}
+      />
 
       {/* ── DIRECT BOOKING MODAL ────────────────────────────────────────── */}
       {isModalOpen && modalProperty && (
